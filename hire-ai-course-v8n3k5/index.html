@@ -92,6 +92,32 @@ main{padding:28px max(24px,env(safe-area-inset-right,0px)) 80px clamp(24px,4vw,5
 .file{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:.9rem}
 .file i{width:36px;height:36px;border-radius:10px;background:var(--cobalt-soft);color:var(--cobalt);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.72rem}
 .file small{display:block;color:var(--dim);font-size:.78rem}
+.intro{font-size:1.08rem;color:var(--slate);max-width:68ch}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--mist);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-weight:600;font-size:.86rem;cursor:pointer;color:var(--slate)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--cobalt);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.steps b{font-weight:700}
+.copy{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.copy-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--mist);border-bottom:1px solid var(--line)}
+.copy-h b{font-size:.9rem}
+.copy-h button{border:0;background:var(--cobalt);color:#fff;font-weight:700;font-size:.84rem;padding:8px 14px;border-radius:9px;cursor:pointer}
+.copy pre{margin:0;padding:14px;max-height:320px;overflow:auto;white-space:pre-wrap;font:500 .84rem/1.6 ui-monospace,Consolas,monospace;color:var(--navy);background:#fff}
+.after{color:var(--slate);border-left:3px solid var(--sun);padding-left:12px}
+.rules{display:grid;gap:10px}
+.rules div{display:grid;gap:2px;padding:12px 14px;border-radius:12px;background:var(--mist)}
+.rules b{font-size:.95rem}
+.rules span{color:var(--slate);font-size:.9rem}
+.checks{display:grid;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{width:18px;height:18px;margin-top:3px;accent-color:var(--ok);flex:none}
+.trouble{display:grid;gap:8px}
+.trouble details{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.trouble summary{cursor:pointer;padding:12px 0;font-weight:600}
+.trouble p{color:var(--slate);padding-bottom:12px}
+a.file{text-decoration:none;grid-template-columns:36px 1fr auto}
+a.file em{font-style:normal;font-weight:700;font-size:.82rem;color:var(--cobalt)}
+a.file:hover,a.file.on{border-color:var(--cobalt)}
 .nav2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
 .nav2 a{display:grid;gap:2px;text-decoration:none;padding:12px 16px;border-radius:12px;border:1px solid var(--line);max-width:48%;min-width:0}
 .nav2 a:hover{border-color:var(--cobalt)}
@@ -161,11 +187,51 @@ const COURSE=[
   {t:'Keep client data out',m:4,s:'outline',goal:'A brain that is safe to share with any hire.',steps:['What never goes in: names, ID numbers, account details','How hires look things up instead','POPIA and GDPR basics in one minute']},
   {t:'Load it into your project',m:3,s:'outline',goal:'Every future hire reads the brain without you pasting it again.',steps:['Add the brain as a project file','Test it with one question','Update it when your prices change']}]},
  {id:'m3',n:'3',t:'Your first hire: the Personal Assistant',d:'From blank page to your first morning briefing.',role:'abby',ls:[
-  {t:'Paste the kit and do the interview',m:10,s:'outline',goal:'Your assistant writes its own job description from your answers.',steps:['Paste the hiring kit','Answer its 10 questions','Read back the job description it writes'],files:['personal-assistant.md']},
-  {t:'Connect Gmail and your calendar',m:10,s:'outline',goal:'Your assistant can read your inbox and diary, and only draft, never send.',steps:['Connect Gmail or Outlook','Connect Google or Microsoft Calendar','Set every connection to read and draft only']},
-  {t:'The 7:00 briefing on a schedule',m:10,s:'outline',goal:'A briefing lands in your inbox every weekday at 7:00.',steps:['Create the scheduled task','Pick what goes in the briefing','Run it once now to test']},
-  {t:'Approvals: what never runs alone',m:6,s:'outline',goal:'Clear rules for what waits for your yes.',steps:['Draft-only replies','Never touch money or delete anything','Flag anything about pricing to you']},
-  {t:'Week-one tune-up',m:4,s:'outline',goal:'Fix the three things that usually go wrong in week one.',steps:['Too long? Cap the briefing','Missed a VIP? Add them','Wrong tone? Add one example']}]},
+  {t:'Paste the kit and do the interview',m:10,s:'scripted',
+   goal:'Your assistant interviews you, then writes its own job description, briefing layout and daily task.',
+   intro:'Most people open a chat and type "help me with my email". That gets you advice. A hire is different: it knows your business, your people and your rules before it starts. You don\'t write any of that yourself. The kit makes the assistant ask you, one question at a time, and then it writes its own job description from your answers.',
+   files:[{f:'personal-assistant-chatgpt.md',k:'chatgpt'},{f:'personal-assistant-claude.md',k:'claude'}],
+   tool:{chatgpt:['In the left sidebar, click <b>Projects</b>, then <b>New project</b>. Name it <b>Personal Assistant</b>.','Open the project, click <b>Add files</b> and add your company brain document from Module 2.','Start a new chat <b>inside the project</b> and paste the interview prompt below.','Answer the 10 questions. Typing is fine; the microphone button is faster.'],
+         claude:['In the left sidebar, click <b>Projects</b>, then <b>Create project</b>. Name it <b>Personal Assistant</b>.','Add your company brain document from Module 2 to the project knowledge.','Start a new chat <b>inside the project</b> and paste the interview prompt below.','Answer the 10 questions. Typing is fine; the microphone button is faster.']},
+   copy:{label:'Interview prompt',section:'Interview prompt'},
+   after:'When the interview ends it writes five parts, A to E: your assistant\'s job description, the layout of your briefing, the never-alone list, the daily task you will schedule in lesson 3, and a test run on your real inbox. Keep that chat open. You need parts A, B and D in the next two lessons.',
+   check:['A project called Personal Assistant','Your company brain added to it','All 10 questions answered','Parts A to E written out'],
+   trouble:[['It asked all ten questions at once','Reply: "One at a time, please." It will start again from question 1.'],['It guessed things about my business','Check the company brain is in the project, then say: "Only use what I told you or what is in my company brain."'],['I don\'t have a company brain yet','Go back to Module 2 first. It takes 25 minutes and every later hire uses it.'],['The test run (part E) says it can\'t see my email','That\'s expected. You connect Gmail and Calendar in the next lesson.']]},
+  {t:'Connect Gmail and your calendar',m:10,s:'scripted',
+   goal:'Your assistant can read your inbox and calendar and save drafts. It cannot send.',
+   intro:'Now your assistant gets access to its work: your inbox and your calendar. You will also give it its job description, so every chat in this project starts with your rules. The rule that matters most: it drafts, you send.',
+   tool:{chatgpt:['Open the project settings and paste parts <b>A</b> and <b>B</b> into <b>Instructions</b>.','Open <b>Settings</b>, then <b>Apps</b> (some accounts show <b>Plugins</b> or <b>Connectors</b>).','Connect <b>Gmail</b> and <b>Google Calendar</b> with the account you work from. Outlook users: connect <b>Outlook Email</b> and <b>Outlook Calendar</b>.','Start a new chat in the project and ask the check question below.'],
+         claude:['Open the project and paste parts <b>A</b> and <b>B</b> into <b>Project instructions</b>.','Open <b>Customize</b>, then <b>Connectors</b>.','Add <b>Gmail</b> and <b>Google Calendar</b> (they may show as <b>Google Workspace</b>) and sign in with the account you work from.','Leave Claude on <b>ask before acting</b>, not Auto mode, for this hire.','Start a new chat in the project and ask the check question below.']},
+   copy:{label:'Check question',text:'What can you do in my Gmail and Calendar? List read, draft and send separately. Then show me the 5 most recent emails that need a reply from me.'},
+   after:'It should say it can read and draft. If it says it can also send, that\'s fine: your job description already says "Never send, forward or delete an email. Only draft." The five emails it lists are your proof it can see the right inbox.',
+   check:['Job description (A and B) pasted into the project','Gmail connected','Calendar connected','It answered the check question with your real emails'],
+   trouble:[['It says it can\'t see my email','Start a new chat inside the project; old chats don\'t pick up new connections. Still nothing? Disconnect and reconnect, and check you chose the right Google account.'],['My work Google account blocks the connection','Your Google Workspace admin has to approve the app once. Send them the name of the app the error shows.'],['I use Outlook, not Gmail','Use the Outlook connectors. Everything else in this module works the same.'],['I\'m nervous about giving it my inbox','Good instinct. It only drafts, you can disconnect in ten seconds, and lesson 4 covers exactly what it may never do.']]},
+  {t:'The 7:00 briefing on a schedule',m:10,s:'scripted',
+   goal:'One briefing in your inbox every weekday at 7:00, with replies already drafted.',
+   intro:'This is the moment it stops being a chat and becomes an employee: it shows up on time without you asking. Run the briefing once by hand first. When it looks right, put it on a schedule.',
+   tool:{chatgpt:['In a new chat inside the project, paste the daily briefing task below and send it.','Read the briefing. Ask for changes until it looks right.','Then type: <b>"Run this every weekday at 7:00."</b> ChatGPT turns it into a scheduled task.','Check it under your profile menu, <b>Tasks</b> (or <b>Scheduled</b>).'],
+         claude:['In a new chat inside the project, paste the daily briefing task below and send it.','Read the briefing. Ask for changes until it looks right.','Open <b>Claude Cowork</b> (or wherever your plan shows <b>Scheduled tasks</b>) and create a new scheduled task with the same text, set to <b>weekdays at 7:00</b>.','Choose the cloud option if you see one, so it runs while your computer is off.']},
+   copy:{label:'Daily briefing task',section:'Daily briefing task'},
+   after:'Tomorrow at 7:00 your briefing arrives. Replies it drafted wait in your Gmail Drafts folder. If your account only lets it read mail, the briefing shows each draft as text you can copy into a reply.',
+   check:['Briefing ran once by hand and looked right','Scheduled task set for weekdays at 7:00','First scheduled briefing arrived the next morning'],
+   trouble:[['The briefing didn\'t arrive','Check the task isn\'t paused and that your plan includes scheduled tasks. On Claude, a task set to run on your computer needs the computer on and the app open.'],['No drafts in my Gmail','Some accounts only allow reading. Use the draft text in the briefing, or ask: "Can you save drafts in my Gmail?"'],['My plan has no scheduled tasks','Pin the chat and paste "Run my morning briefing" when you sit down. It takes two minutes and works the same.'],['Mondays are a mess','The task already checks since Friday on Mondays. If it still misses things, add: "On Mondays, group the weekend\'s email by sender."']]},
+  {t:'Approvals: what never runs alone',m:6,s:'scripted',
+   goal:'You know exactly what waits for your yes, and how to approve it in under a minute.',
+   intro:'An assistant you can\'t trust is worse than no assistant. Your job description already carries five hard rules. This lesson is about why each one is there and the 60-second habit that keeps you in charge.',
+   rules:[['Never send, forward or delete an email. Only draft.','Every word that leaves your business goes past you.'],['Never accept, decline or move a meeting.','It suggests in the briefing. You decide.'],['Never agree to a price, a discount or a deadline.','Money and promises stay yours.'],['If you are not sure, put it under NEEDS YOU and ask.','Unsure means ask, never guess.'],['Never copy ID numbers, bank details or passwords.','Not in replies, not in the briefing.']],
+   tool:{chatgpt:['Read <b>NEEDS YOU</b> first, every morning.','Open Gmail <b>Drafts</b>, check each reply, edit a word if needed, press send.','Anything wrong? Tell the assistant why, so it learns.'],
+         claude:['Read <b>NEEDS YOU</b> first, every morning.','Open Gmail <b>Drafts</b>, check each reply, edit a word if needed, press send.','Keep this hire on <b>ask before acting</b>. Don\'t switch it to Auto mode.','Anything wrong? Tell the assistant why, so it learns.']},
+   after:'To stop it at any time: pause or delete the scheduled task, or disconnect Gmail in settings. Both take ten seconds and nothing else breaks.',
+   check:['The five rules are in your job description','You approved your first drafts from Gmail Drafts','You know how to pause it'],
+   trouble:[['It drafted a reply that agrees to a price','Don\'t send it. Tell it: "Never agree to prices. Flag them under NEEDS YOU." Then paste the updated job description into the project.'],['It put something private in the briefing','Delete that briefing email and add the item to the never-alone list.']]},
+  {t:'Week-one tune-up',m:4,s:'scripted',
+   goal:'Fix the things that usually go wrong in week one, so it sticks.',
+   intro:'After three briefings you know what you like. Spend four minutes telling it. Every fix is one sentence, and every fix ends with the same step: update the job description.',
+   fixes:[['Too long','"Keep the briefing under 8 lines. One line per item."'],['Missed someone important','"Add [name, email] to my VIPs."'],['Wrong tone in a draft','Paste its draft and your better version: "Write like this next time."'],['Too much noise','"Ignore all email from [sender or type]."']],
+   tool:{chatgpt:['Give it your fixes in a chat inside the project.','Then say: <b>"Update your job description with these changes and show me the full new version."</b>','Paste the new version into the project <b>Instructions</b>, replacing the old one.'],
+         claude:['Give it your fixes in a chat inside the project.','Then say: <b>"Update your job description with these changes and show me the full new version."</b>','Paste the new version into <b>Project instructions</b>, replacing the old one.']},
+   after:'That\'s your first hire done. Next, most people add the Outreach Expert, so proposals and follow-ups never slip. Check your 7-day hiring plan.',
+   check:['Three briefings received','Your fixes added to the job description','Your next hire picked']}]},
  {id:'m4',n:'4',t:'The content team',d:'Video editor, social and YouTube strategists, content creator, presentation designer.',ls:[
   {t:'Social Media Strategist',m:10,s:'outline',role:'sophie',goal:'Monday post ideas, hooks and captions for your niche.',steps:['Paste the kit and do the interview','Point it at the accounts you admire','Schedule the Monday ideas list'],files:['social-media-strategist.md']},
   {t:'YouTube Strategist',m:10,s:'outline',role:'yara',goal:'Weekly video ideas with titles and thumbnail concepts.',steps:['Paste the kit and do the interview','Give it three channels like yours','Schedule the weekly ideas'],files:['youtube-strategist.md']},
@@ -230,35 +296,69 @@ function overview(){
      return `<a class="mcard" href="#${m.ls[0].id}"><div class="row"><span class="pill ${m.bonus?'recorded':'scripted'}">${m.bonus?'Bonus':'Module '+m.n}</span><small>${ms} min · ${dn}/${m.ls.length}</small></div><b>${esc(m.t.replace('Bonus: ',''))}</b><span>${esc(m.d)}</span>${roles.length||m.role?`<div class="roles">${(roles.length?roles:[m.role]).map(r=>`<img src="assets/r/${r}.webp" alt="">`).join('')}</div>`:''}</a>`}).join('')}</div>
    <p class="note">Your progress is saved in this browser.</p></div>`;
 }
+let TOOLSEL='chatgpt';try{TOOLSEL=localStorage.getItem('hireai-tool')||'chatgpt'}catch(e){}
+let CHK={};try{CHK=JSON.parse(localStorage.getItem('hireai-chk')||'{}')}catch(e){}
+const KITCACHE={};
+async function kitSection(tool,section){
+  const f=`kits/personal-assistant-${tool}.md`;
+  if(!KITCACHE[f]){try{KITCACHE[f]=await (await fetch(f)).text()}catch(e){KITCACHE[f]=''}}
+  const t=KITCACHE[f],i=t.indexOf('## '+section);if(i<0)return '';
+  const a=t.indexOf('```',i),b=t.indexOf('```',a+3);return a<0||b<0?'':t.slice(t.indexOf('\n',a)+1,b).trim();
+}
+function fileRow(x){
+  if(typeof x==='string')return `<div class="file"><i>${x.split('.').pop().toUpperCase()}</i><span>${esc(x)}<small>Ready when the lesson goes live</small></span></div>`;
+  const on=x.k===TOOLSEL;
+  return `<a class="file${on?' on':''}" href="kits/${x.f}" target="_blank" rel="noopener"><i>MD</i><span>${esc(x.f)}<small>${x.k==='claude'?'Claude':'ChatGPT'} version${on?' · your tool':''}</small></span><em>Open</em></a>`;
+}
 function lesson(l){
-  const i=ALL.indexOf(l),prev=ALL[i-1],next=ALL[i+1],m=l.mod,li=m.ls.indexOf(l)+1;
+  const i=ALL.indexOf(l),prev=ALL[i-1],next=ALL[i+1],m=l.mod,li=m.ls.indexOf(l)+1,rich=!!l.intro;
+  const steps=(l.tool&&l.tool[TOOLSEL])||l.steps||[];
+  const ck=l.check||[];
   return `<p class="crumb"><b>${m.bonus?'Bonus':'Module '+m.n}</b> · ${esc(m.t.replace('Bonus: ',''))} · Lesson ${li} of ${m.ls.length}</p>
   <div class="player" role="img" aria-label="Video for this lesson">
     <span class="pill ${l.s}">${STATUS[l.s]}</span>
-    <div class="inner"><img src="${img(l)}" alt=""><b>${l.s==='live'?'Play lesson':'Video coming soon'}</b><span>${l.s==='live'?'':'This lesson is being recorded. The outline below is what it will cover.'}</span></div>
+    <div class="inner"><img src="${img(l)}" alt=""><b>${l.s==='live'?'Play lesson':'Video coming soon'}</b><span>${l.s==='live'?'':rich?'The video is being recorded. Everything you need is written out below.':'This lesson is being recorded. The outline below is what it will cover.'}</span></div>
   </div>
   <article class="lesson">
     <div class="lh"><div><h1>${esc(l.t)}</h1><div class="meta"><span>${fmt(l.m)}</span><span>${m.bonus?'Bonus':'Module '+m.n}</span>${l.files?`<span>${l.files.length} file${l.files.length>1?'s':''}</span>`:''}</div></div>
       <button type="button" class="done-btn${done[l.id]?' is-done':''}" id="done">${done[l.id]?'✓ Done':'Mark as done'}</button></div>
-    <div class="cols">
+    ${rich?`<p class="intro">${esc(l.intro)}</p>`:''}
+    ${l.files?`<div class="cols">
       <div class="card goal"><h2>By the end of this lesson</h2><p>${esc(l.goal)}</p></div>
-      <div class="card"><h2>Your files</h2>${l.files?`<div class="files">${l.files.map(f=>`<div class="file"><i>${f.split('.').pop().toUpperCase()}</i><span>${esc(f)}<small>Ready when the lesson goes live</small></span></div>`).join('')}</div>`:'<p class="note">No file for this lesson.</p>'}</div>
+      <div class="card"><h2>Your files</h2><div class="files">${l.files.map(fileRow).join('')}</div></div>
+    </div>`:`<div class="card goal"><h2>By the end of this lesson</h2><p>${esc(l.goal)}</p></div>`}
+    ${l.rules?`<div class="card"><h2>The five rules in your job description</h2><div class="rules">${l.rules.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div></div>`:''}
+    ${l.fixes?`<div class="card"><h2>The usual fixes</h2><div class="rules">${l.fixes.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div></div>`:''}
+    <div class="card">
+      <div class="card-h"><h2>${rich?'Do this now':'What we\'ll do'}</h2>${l.tool?`<div class="seg" role="group" aria-label="Your AI tool"><button type="button" data-t="chatgpt" aria-pressed="${TOOLSEL==='chatgpt'}">ChatGPT</button><button type="button" data-t="claude" aria-pressed="${TOOLSEL==='claude'}">Claude</button></div>`:''}</div>
+      <ol class="steps">${steps.map(s=>`<li><span>${l.tool?s:esc(s)}</span></li>`).join('')}</ol>
+      ${l.copy?`<div class="copy"><div class="copy-h"><b>${esc(l.copy.label)}</b><button type="button" id="copy-btn">Copy</button></div><pre id="copy-txt">${l.copy.text?esc(l.copy.text):'Loading…'}</pre></div>`:''}
+      ${l.after?`<p class="after">${esc(l.after)}</p>`:''}
     </div>
-    <div class="card"><h2>What we'll do</h2><ol class="steps">${l.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+    ${ck.length?`<div class="card"><h2>Check before you move on</h2><div class="checks">${ck.map((c,n)=>{const id=l.id+'-'+n;return `<label><input type="checkbox" data-c="${id}" ${CHK[id]?'checked':''}> <span>${esc(c)}</span></label>`}).join('')}</div></div>`:''}
+    ${l.trouble?`<div class="card"><h2>If something goes wrong</h2><div class="trouble">${l.trouble.map(t=>`<details><summary>${esc(t[0])}</summary><p>${esc(t[1])}</p></details>`).join('')}</div></div>`:''}
+    ${l.tool?`<p class="note">ChatGPT and Claude move their menus often. If a button isn't where this lesson says, search their help for the word in bold.</p>`:''}
     <nav class="nav2" aria-label="Lesson navigation">${prev?`<a href="#${prev.id}"><small>Previous</small><b>${esc(prev.t)}</b></a>`:'<a href="#overview"><small>Back to</small><b>Course overview</b></a>'}${next?`<a class="next" href="#${next.id}"><small>Next</small><b>${esc(next.t)}</b></a>`:''}</nav>
   </article>`;
 }
-function route(){
+function wireLesson(l){
+  document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{TOOLSEL=b.dataset.t;try{localStorage.setItem('hireai-tool',TOOLSEL)}catch(e){}const y=scrollY;route(true);scrollTo(0,y)}));
+  document.querySelectorAll('[data-c]').forEach(c=>c.addEventListener('change',()=>{CHK[c.dataset.c]=c.checked;if(!c.checked)delete CHK[c.dataset.c];try{localStorage.setItem('hireai-chk',JSON.stringify(CHK))}catch(e){}}));
+  const pre=document.getElementById('copy-txt'),btn=document.getElementById('copy-btn');
+  if(pre&&l.copy&&l.copy.section){kitSection(TOOLSEL,l.copy.section).then(t=>{pre.textContent=t||'Open the kit file above and copy the block called "'+l.copy.section+'".'})}
+  if(btn)btn.addEventListener('click',()=>{navigator.clipboard.writeText(pre.textContent).then(()=>{btn.textContent='Copied'}).catch(()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected: press Ctrl+C'})});
+}
+function route(keep){
   const id=location.hash.slice(1),l=ALL.find(x=>x.id===id),main=document.getElementById('main');
   main.innerHTML=l?lesson(l):overview();
   rail(l);
-  if(l){document.getElementById('done').addEventListener('click',()=>{done[l.id]=!done[l.id];if(!done[l.id])delete done[l.id];save();route()})}
+  if(l){document.getElementById('done').addEventListener('click',()=>{done[l.id]=!done[l.id];if(!done[l.id])delete done[l.id];save();const y=scrollY;route(true);scrollTo(0,y)});wireLesson(l)}
   document.body.classList.remove('rail-open');document.getElementById('menu').setAttribute('aria-expanded','false');
   document.title=l?l.t+' · Hire AI Course':'Hire AI Course';
-  window.scrollTo(0,0);
+  if(!keep)window.scrollTo(0,0);
 }
 document.getElementById('menu').addEventListener('click',()=>{const o=document.body.classList.toggle('rail-open');document.getElementById('menu').setAttribute('aria-expanded',o)});
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>route());route();
 </script>
 </body>
 </html>
