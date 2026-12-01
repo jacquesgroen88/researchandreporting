@@ -165,12 +165,13 @@ a.file:hover,a.file.on{border-color:var(--cobalt)}
 
 <div class="shell">
   <nav class="rail" id="rail" aria-label="Course lessons">
-    <div class="build"><b>Course in build</b><span>Lessons show their outline until the video is recorded. We fill these in together.</span><div class="counts" id="counts"></div></div>
+    <div class="build"><b>Course in build</b><span>Every lesson is written out with its kit. Videos are being recorded.</span><div class="counts" id="counts"></div></div>
     <div id="mods"></div>
   </nav>
   <main id="main"></main>
 </div>
 
+<script src="lessons.js"></script>
 <script>
 /* ============ COURSE DATA: edit here as lessons get built ============
    status: outline -> scripted -> recorded -> live
@@ -264,7 +265,7 @@ const COURSE=[
 const ROLE_IMG={sophie:1,yara:1,cleo:1,eddie:1,penny:1,morgan:1,mia:1,iris:1,otto:1,wes:1,sam:1,rosie:1,max:1,abby:1};
 /* ===================================================================== */
 
-const ALL=[];COURSE.forEach(m=>m.ls.forEach((l,i)=>{l.id=m.id+'-'+(i+1);l.mod=m;ALL.push(l)}));
+const ALL=[];COURSE.forEach(m=>m.ls.forEach((l,i)=>{l.id=m.id+'-'+(i+1);const x=(window.LESSONS||{})[l.id];if(x)Object.assign(l,x);if(l.copy&&!l.copies)l.copies=[l.copy];l.mod=m;ALL.push(l)}));
 let done={};try{done=JSON.parse(localStorage.getItem('hireai-done')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('hireai-done',JSON.stringify(done))}catch(e){}};
 const fmt=m=>m+' min';
@@ -299,13 +300,14 @@ function overview(){
 let TOOLSEL='chatgpt';try{TOOLSEL=localStorage.getItem('hireai-tool')||'chatgpt'}catch(e){}
 let CHK={};try{CHK=JSON.parse(localStorage.getItem('hireai-chk')||'{}')}catch(e){}
 const KITCACHE={};
-async function kitSection(tool,section){
-  const f=`kits/personal-assistant-${tool}.md`;
+async function kitSection(tool,section,kit){
+  const f=`kits/${kit||'personal-assistant'}-${tool}.md`;
   if(!KITCACHE[f]){try{KITCACHE[f]=await (await fetch(f)).text()}catch(e){KITCACHE[f]=''}}
-  const t=KITCACHE[f],i=t.indexOf('## '+section);if(i<0)return '';
+  const t=KITCACHE[f],i=t.indexOf(String.fromCharCode(10)+'## '+section);if(i<0)return '';
   const a=t.indexOf('```',i),b=t.indexOf('```',a+3);return a<0||b<0?'':t.slice(t.indexOf('\n',a)+1,b).trim();
 }
 function fileRow(x){
+  if(x&&!x.k)return `<a class="file" href="kits/${x.f}" target="_blank" rel="noopener"><i>MD</i><span>${esc(x.f)}<small>Template · works with ChatGPT and Claude</small></span><em>Open</em></a>`;
   if(typeof x==='string')return `<div class="file"><i>${x.split('.').pop().toUpperCase()}</i><span>${esc(x)}<small>Ready when the lesson goes live</small></span></div>`;
   const on=x.k===TOOLSEL;
   return `<a class="file${on?' on':''}" href="kits/${x.f}" target="_blank" rel="noopener"><i>MD</i><span>${esc(x.f)}<small>${x.k==='claude'?'Claude':'ChatGPT'} version${on?' · your tool':''}</small></span><em>Open</em></a>`;
@@ -327,12 +329,12 @@ function lesson(l){
       <div class="card goal"><h2>By the end of this lesson</h2><p>${esc(l.goal)}</p></div>
       <div class="card"><h2>Your files</h2><div class="files">${l.files.map(fileRow).join('')}</div></div>
     </div>`:`<div class="card goal"><h2>By the end of this lesson</h2><p>${esc(l.goal)}</p></div>`}
-    ${l.rules?`<div class="card"><h2>The five rules in your job description</h2><div class="rules">${l.rules.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div></div>`:''}
-    ${l.fixes?`<div class="card"><h2>The usual fixes</h2><div class="rules">${l.fixes.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div></div>`:''}
+    ${l.rules?`<div class="card"><h2>${esc(l.rulesTitle||'The five rules in your job description')}</h2><div class="rules">${l.rules.map(r=>`<div><b>${esc(r[0])}</b>${r[1]?`<span>${esc(r[1])}</span>`:''}</div>`).join('')}</div></div>`:''}
+    ${l.fixes?`<div class="card"><h2>${esc(l.fixesTitle||'The usual fixes')}</h2><div class="rules">${l.fixes.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div></div>`:''}
     <div class="card">
       <div class="card-h"><h2>${rich?'Do this now':'What we\'ll do'}</h2>${l.tool?`<div class="seg" role="group" aria-label="Your AI tool"><button type="button" data-t="chatgpt" aria-pressed="${TOOLSEL==='chatgpt'}">ChatGPT</button><button type="button" data-t="claude" aria-pressed="${TOOLSEL==='claude'}">Claude</button></div>`:''}</div>
       <ol class="steps">${steps.map(s=>`<li><span>${l.tool?s:esc(s)}</span></li>`).join('')}</ol>
-      ${l.copy?`<div class="copy"><div class="copy-h"><b>${esc(l.copy.label)}</b><button type="button" id="copy-btn">Copy</button></div><pre id="copy-txt">${l.copy.text?esc(l.copy.text):'Loading…'}</pre></div>`:''}
+      ${(l.copies||[]).map((c,n)=>`<div class="copy"><div class="copy-h"><b>${esc(c.label)}</b><button type="button" class="copy-btn" data-n="${n}">Copy</button></div><pre id="copy-txt-${n}">${c.text?esc(c.text):'Loading…'}</pre></div>`).join('')}
       ${l.after?`<p class="after">${esc(l.after)}</p>`:''}
     </div>
     ${ck.length?`<div class="card"><h2>Check before you move on</h2><div class="checks">${ck.map((c,n)=>{const id=l.id+'-'+n;return `<label><input type="checkbox" data-c="${id}" ${CHK[id]?'checked':''}> <span>${esc(c)}</span></label>`}).join('')}</div></div>`:''}
@@ -344,9 +346,9 @@ function lesson(l){
 function wireLesson(l){
   document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{TOOLSEL=b.dataset.t;try{localStorage.setItem('hireai-tool',TOOLSEL)}catch(e){}const y=scrollY;route(true);scrollTo(0,y)}));
   document.querySelectorAll('[data-c]').forEach(c=>c.addEventListener('change',()=>{CHK[c.dataset.c]=c.checked;if(!c.checked)delete CHK[c.dataset.c];try{localStorage.setItem('hireai-chk',JSON.stringify(CHK))}catch(e){}}));
-  const pre=document.getElementById('copy-txt'),btn=document.getElementById('copy-btn');
-  if(pre&&l.copy&&l.copy.section){kitSection(TOOLSEL,l.copy.section).then(t=>{pre.textContent=t||'Open the kit file above and copy the block called "'+l.copy.section+'".'})}
-  if(btn)btn.addEventListener('click',()=>{navigator.clipboard.writeText(pre.textContent).then(()=>{btn.textContent='Copied'}).catch(()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected: press Ctrl+C'})});
+  (l.copies||[]).forEach((c,n)=>{const pre=document.getElementById('copy-txt-'+n);
+    if(pre&&c.section){kitSection(TOOLSEL,c.section,c.kit).then(t=>{pre.textContent=t||'Open the kit file above and copy the block called "'+c.section+'".'})}});
+  document.querySelectorAll('.copy-btn').forEach(btn=>btn.addEventListener('click',()=>{const pre=document.getElementById('copy-txt-'+btn.dataset.n);navigator.clipboard.writeText(pre.textContent).then(()=>{btn.textContent='Copied'}).catch(()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected: press Ctrl+C'})}));
 }
 function route(keep){
   const id=location.hash.slice(1),l=ALL.find(x=>x.id===id),main=document.getElementById('main');
