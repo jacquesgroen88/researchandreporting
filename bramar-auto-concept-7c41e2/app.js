@@ -17,7 +17,7 @@ list.sort(function(a,b){return state.sort=="price-asc"?a.price-b.price:state.sor
 var filtered=state.body||state.make||state.price||state.trans||state.q||state.fav;
 var lim=(!document.body.dataset.body&&!state.all&&!filtered)?9:999;var mb=document.getElementById("more");if(mb){mb.hidden=list.length<=lim;mb.querySelector("b").textContent=list.length}
 grid.innerHTML=list.slice(0,lim).map(card).join("")||'<p class="muted">No vehicles match. <a href="#" data-reset>Clear filters</a> or WhatsApp us and we will find it for you.</p>';
-var ct=document.getElementById("count");if(ct)ct.textContent=list.length+" vehicle"+(list.length==1?"":"s")+(state.fav?" saved":" in stock");
+var fb=document.getElementById("fbtn");if(fb)fb.textContent=list.length?"Search "+list.length+" car"+(list.length==1?"":"s"):"No matches, try fewer filters";var ct=document.getElementById("count");if(ct)ct.textContent=list.length+" vehicle"+(list.length==1?"":"s")+(state.fav?" saved":" in stock");
 document.querySelectorAll(".chip[data-body]").forEach(function(b){b.classList.toggle("on",!state.fav&&b.dataset.body==state.body)});
 var fc=document.querySelector(".chip[data-favs]");if(fc){fc.classList.toggle("on",state.fav);fc.textContent="Saved ("+favs.length+")"}
 reveal()}
@@ -25,7 +25,7 @@ function reveal(){var els=document.querySelectorAll(".reveal:not(.in)");if(!("In
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -40px 0px"});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add("in")})},2500)}
 var f=document.getElementById("finder");
 if(f){Array.from(new Set(CARS.map(function(c){return c.make}))).sort().forEach(function(m){var o=document.createElement("option");o.textContent=m;f.make.appendChild(o)});
-f.addEventListener("input",function(){state.make=f.make.value;state.price=f.price.value;state.trans=f.trans.value;state.q=f.q.value;render()});
+f.addEventListener("input",function(){state.make=f.make.value;state.price=f.price.value;if(f.body)state.body=f.body.value;state.all=!!f.body;state.trans=f.trans.value;state.q=f.q.value;render()});
 f.addEventListener("submit",function(e){e.preventDefault();render();document.getElementById("stock").scrollIntoView({behavior:"smooth"})})}
 var so=document.getElementById("sort");if(so)so.addEventListener("change",function(){state.sort=so.value;render()});
 function openCar(id){var car=CARS.filter(function(x){return x.id==id})[0];if(!car)return;var d=document.getElementById("cardlg");
@@ -34,7 +34,7 @@ d.showModal();document.getElementById("td").addEventListener("submit",function(e
 document.addEventListener("click",function(e){
 var fv=e.target.closest("[data-fav]");if(fv){e.stopPropagation();var id=fv.dataset.fav,i=favs.indexOf(id);if(i>=0)favs.splice(i,1);else favs.push(id);saveFavs();fv.classList.toggle("on",i<0);var fc=document.querySelector(".chip[data-favs]");if(fc)fc.textContent="Saved ("+favs.length+")";if(state.fav)render();return}
 if(e.target.closest("#more")){state.all=true;render();return}
-var c=e.target.closest(".chip[data-body]");if(c){state.fav=false;state.body=c.dataset.body;render();return}
+var c=e.target.closest(".chip[data-body]");if(c){state.fav=false;state.body=c.dataset.body;if(f&&f.body)f.body.value=state.body;render();return}
 if(e.target.closest(".chip[data-favs]")){state.fav=!state.fav;render();return}
 var q=e.target.closest(".qbtn[data-price]");if(q){if(f){f.price.value=q.dataset.price;state.price=q.dataset.price}render();document.getElementById("stock").scrollIntoView({behavior:"smooth"});return}
 if(e.target.closest("[data-reset]")){e.preventDefault();state={body:document.body.dataset.body||"",make:"",price:"",trans:"",q:"",sort:state.sort,all:false,fav:false};if(f)f.reset();render();return}
