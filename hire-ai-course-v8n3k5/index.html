@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Hire AI Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a course player. Curriculum rail on the left, the open lesson on the right. Hire AI brand (brand/BRAND.md). */
+:root{
+  color-scheme:light;
+  --white:#fff; --mist:#f1f4fb; --navy:#0f172a; --slate:#475569; --dim:#64748b; --line:#e2e7f2; --line-2:#cdd5e6;
+  --cobalt:#2747d9; --cobalt-dk:#1c35a8; --cobalt-soft:#e7ecff; --sun:#ffd84d; --sun-soft:#fff8d6; --on-sun:#1f1a00; --ok:#15803d; --ok-soft:#e7f6ec;
+  --head:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--white);color:var(--navy);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .in{display:flex;align-items:center;gap:16px;height:60px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.logo{display:flex;align-items:center;gap:9px;font:800 1.12rem/1 var(--head);letter-spacing:-.03em;text-decoration:none}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--cobalt);display:grid;place-items:center;color:var(--sun);font-style:normal;font-size:.85rem}
+.logo small{font:600 .78rem/1 var(--body);color:var(--dim);letter-spacing:0;margin-left:4px}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--slate);font-variant-numeric:tabular-nums}
+.bar{width:140px;height:8px;border-radius:99px;background:var(--mist);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cobalt);border-radius:99px;transition:width .3s}
+.menu-btn{display:none;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:.9rem;cursor:pointer}
+.shell{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100vh - 61px)}
+/* rail */
+.rail{border-right:1px solid var(--line);background:var(--mist);padding:20px 14px 40px;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto}
+.build{display:grid;gap:6px;padding:14px;border-radius:14px;background:var(--sun-soft);border:1px solid var(--sun);margin-bottom:16px;font-size:.84rem}
+.build b{font-family:var(--head);font-size:.92rem}
+.build .counts{display:flex;flex-wrap:wrap;gap:6px}
+.mod{margin-bottom:8px}
+.mod>button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:12px}
+.mod>button:hover{background:#fff}
+.mod>button:focus-visible{outline:3px solid var(--sun)}
+.mnum{width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font:800 .88rem/1 var(--head);color:var(--cobalt)}
+.mod.bonus .mnum{background:var(--sun-soft);border-color:var(--sun);color:var(--on-sun)}
+.mod b{display:block;font-family:var(--head);font-size:.95rem;line-height:1.25}
+.mod small{color:var(--dim);font-size:.78rem}
+.mod .chev{color:var(--dim);transition:transform .2s;font-size:.8rem}
+.mod.open .chev{transform:rotate(90deg)}
+.mod ol{list-style:none;margin:2px 0 6px;padding:0 0 0 44px;display:none;gap:2px}
+.mod.open ol{display:grid}
+.les{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start;padding:7px 10px;border-radius:9px;text-decoration:none;font-size:.88rem;line-height:1.35}
+.les:hover{background:#fff}
+.les.cur{background:#fff;box-shadow:inset 3px 0 0 var(--cobalt);font-weight:600}
+.les .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);margin-top:1px}
+.les.done .dot{background:var(--ok);border-color:var(--ok);display:grid;place-items:center}
+.les.done .dot::after{content:"✓";color:#fff;font-size:.6rem;font-weight:800}
+.les time{color:var(--dim);font-size:.76rem;font-variant-numeric:tabular-nums}
+/* main */
+main{padding:28px max(24px,env(safe-area-inset-right,0px)) 80px clamp(24px,4vw,56px);min-width:0}
+.crumb{font-size:.84rem;color:var(--dim);margin-bottom:10px}
+.crumb b{color:var(--cobalt)}
+.player{position:relative;aspect-ratio:16/9;max-width:960px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#24379e,var(--navy) 70%);display:grid;place-items:center;text-align:center;color:#fff}
+.player .inner{display:grid;gap:10px;justify-items:center;padding:24px}
+.player img{width:clamp(84px,14vw,140px);border-radius:22px}
+.player b{font:800 clamp(1.1rem,2.4vw,1.5rem)/1.2 var(--head)}
+.player span{color:#b8c2da;font-size:.92rem;max-width:44ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pill.outline{background:var(--mist);color:var(--slate)}
+.pill.scripted{background:var(--cobalt-soft);color:var(--cobalt)}
+.pill.recorded{background:var(--sun-soft);color:var(--on-sun)}
+.pill.live{background:var(--ok-soft);color:var(--ok)}
+.player .pill{position:absolute;top:14px;left:14px}
+.lesson{max-width:960px;display:grid;gap:22px;margin-top:24px}
+.lh{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
+.lh h1{font-weight:800;font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.12}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--slate);font-size:.9rem;margin-top:8px}
+.done-btn{border:0;cursor:pointer;background:var(--cobalt);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;white-space:nowrap}
+.done-btn:hover{background:var(--cobalt-dk)}
+.done-btn.is-done{background:var(--ok-soft);color:var(--ok)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
+.card h2{font-size:1.05rem;font-weight:700}
+.card.goal{background:var(--mist);border-color:transparent}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;counter-increment:s}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.82rem}
+.files{display:grid;gap:8px}
+.file{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:.9rem}
+.file i{width:36px;height:36px;border-radius:10px;background:var(--cobalt-soft);color:var(--cobalt);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.72rem}
+.file small{display:block;color:var(--dim);font-size:.78rem}
+.nav2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+.nav2 a{display:grid;gap:2px;text-decoration:none;padding:12px 16px;border-radius:12px;border:1px solid var(--line);max-width:48%;min-width:0}
+.nav2 a:hover{border-color:var(--cobalt)}
+.nav2 a small{color:var(--dim);font-size:.78rem}
+.nav2 a b{font-size:.92rem;font-weight:600}
+.nav2 a.next{margin-left:auto;text-align:right}
+.note{font-size:.84rem;color:var(--dim)}
+.overview{max-width:960px;display:grid;gap:26px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.hero h1{font-weight:800;font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.05}
+.hero h1 mark{background:linear-gradient(transparent 60%,var(--sun) 60%);color:inherit}
+.hero p{color:var(--slate);font-size:1.08rem;margin-top:12px;max-width:52ch}
+.hero img{width:100%;max-width:440px;justify-self:end}
+.start{display:inline-flex;margin-top:20px;background:var(--cobalt);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px}
+.start:hover{background:var(--cobalt-dk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mcard{display:grid;gap:8px;padding:18px;border-radius:16px;border:1px solid var(--line);text-decoration:none;align-content:start}
+.mcard:hover{border-color:var(--cobalt)}
+.mcard .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mcard b{font-family:var(--head);font-size:1.02rem;line-height:1.3}
+.mcard span{color:var(--slate);font-size:.88rem}
+.mcard small{color:var(--dim);font-size:.8rem;font-variant-numeric:tabular-nums}
+.roles{display:flex;gap:4px;flex-wrap:wrap}
+.roles img{width:30px;height:30px;border-radius:8px}
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:fixed;top:61px;left:0;bottom:0;width:min(360px,88vw);height:auto;z-index:15;transform:translateX(-105%);transition:transform .25s;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  body.rail-open .rail{transform:none;box-shadow:20px 0 40px -20px rgba(15,23,42,.3)}
+  .menu-btn{display:inline-block}
+  .bar{width:80px}
+  .cols,.hero{grid-template-columns:1fr}
+  .hero img{justify-self:start;max-width:340px}
+  main{padding:20px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+}
+@media (max-width:560px){.player span{display:none}.player img{width:72px;border-radius:16px}.player .inner{gap:6px}.prog span{display:none}.logo small{display:none}.nav2 a{max-width:100%;width:100%}.nav2 a.next{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="rail">Lessons</button>
+  <a class="logo" href="#overview"><i>✓</i>Hire AI<small>Course</small></a>
+  <div class="prog" aria-live="polite"><span id="prog-t">0 of 0 done</span><div class="bar" aria-hidden="true"><i id="prog-b"></i></div></div>
+</div></header>
+
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Course lessons">
+    <div class="build"><b>Course in build</b><span>Lessons show their outline until the video is recorded. We fill these in together.</span><div class="counts" id="counts"></div></div>
+    <div id="mods"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ============ COURSE DATA: edit here as lessons get built ============
+   status: outline -> scripted -> recorded -> live
+   kit: the hiring-kit file a lesson hands out (null if none)            */
+const COURSE=[
+ {id:'m1',n:'1',t:'Hiring day',d:'Set up ChatGPT or Claude the right way, in one sitting.',ls:[
+  {t:'What an AI employee is (and isn\'t)',m:5,s:'outline',goal:'Know the difference between chatting with AI and giving it a job, so you hire the right things first.',steps:['See a chat answer next to a finished briefing','The three things every hire needs: a job, tools and a schedule','What stays with you: approvals, money and anything public']},
+  {t:'ChatGPT or Claude: pick one',m:5,s:'outline',goal:'Choose one tool and one plan, and stop paying for both.',steps:['What each one is better at, in plain words','Which plan you need (about $20 a month)','Why you never need both to finish this course']},
+  {t:'Set it up right',m:6,s:'outline',goal:'A clean account with training switched off and your work in one place.',steps:['Turn off training on your data','Create one project for your business','Name and pin it so every hire lives there']},
+  {t:'Your hiring plan for the week',m:4,s:'outline',goal:'Pick your first five hires from the 7-day plan.',steps:['Rank what eats your week','Match each pain to a hire','Put day 1 to day 7 in your calendar'],files:['7-day-hiring-plan.pdf']}]},
+ {id:'m2',n:'2',t:'The company brain',d:'Teach AI your business once, so every hire already knows it.',ls:[
+  {t:'What goes in the brain',m:6,s:'outline',goal:'Know the eight things every hire needs to know about your business.',steps:['Offer, prices and who you serve','Your tone of voice, with real examples','Rules: what never gets said or sent']},
+  {t:'Fill in the template with me',m:12,s:'outline',goal:'A finished company brain document, filled in while you watch.',steps:['Open the template','Answer each section out loud, then paste','Check it reads like you'],files:['company-brain-template.md']},
+  {t:'Keep client data out',m:4,s:'outline',goal:'A brain that is safe to share with any hire.',steps:['What never goes in: names, ID numbers, account details','How hires look things up instead','POPIA and GDPR basics in one minute']},
+  {t:'Load it into your project',m:3,s:'outline',goal:'Every future hire reads the brain without you pasting it again.',steps:['Add the brain as a project file','Test it with one question','Update it when your prices change']}]},
+ {id:'m3',n:'3',t:'Your first hire: the Personal Assistant',d:'From blank page to your first morning briefing.',role:'abby',ls:[
+  {t:'Paste the kit and do the interview',m:10,s:'outline',goal:'Your assistant writes its own job description from your answers.',steps:['Paste the hiring kit','Answer its 10 questions','Read back the job description it writes'],files:['personal-assistant.md']},
+  {t:'Connect Gmail and your calendar',m:10,s:'outline',goal:'Your assistant can read your inbox and diary, and only draft, never send.',steps:['Connect Gmail or Outlook','Connect Google or Microsoft Calendar','Set every connection to read and draft only']},
+  {t:'The 7:00 briefing on a schedule',m:10,s:'outline',goal:'A briefing lands in your inbox every weekday at 7:00.',steps:['Create the scheduled task','Pick what goes in the briefing','Run it once now to test']},
+  {t:'Approvals: what never runs alone',m:6,s:'outline',goal:'Clear rules for what waits for your yes.',steps:['Draft-only replies','Never touch money or delete anything','Flag anything about pricing to you']},
+  {t:'Week-one tune-up',m:4,s:'outline',goal:'Fix the three things that usually go wrong in week one.',steps:['Too long? Cap the briefing','Missed a VIP? Add them','Wrong tone? Add one example']}]},
+ {id:'m4',n:'4',t:'The content team',d:'Video editor, social and YouTube strategists, content creator, presentation designer.',ls:[
+  {t:'Social Media Strategist',m:10,s:'outline',role:'sophie',goal:'Monday post ideas, hooks and captions for your niche.',steps:['Paste the kit and do the interview','Point it at the accounts you admire','Schedule the Monday ideas list'],files:['social-media-strategist.md']},
+  {t:'YouTube Strategist',m:10,s:'outline',role:'yara',goal:'Weekly video ideas with titles and thumbnail concepts.',steps:['Paste the kit and do the interview','Give it three channels like yours','Schedule the weekly ideas'],files:['youtube-strategist.md']},
+  {t:'Content Creator',m:12,s:'outline',role:'cleo',goal:'Ideas turned into finished posts in your voice.',steps:['Paste the kit and do the interview','Connect Canva','Turn one idea into three posts'],files:['content-creator.md']},
+  {t:'Video Editor',m:13,s:'outline',role:'eddie',goal:'Raw footage turned into a rough cut with captions.',steps:['Paste the kit and do the interview','Set up the upload folder','Edit one real clip together'],files:['video-editor.md']},
+  {t:'Presentation Designer',m:10,s:'outline',role:'penny',goal:'A pitch deck from a one-paragraph brief.',steps:['Paste the kit and do the interview','Add your brand colours and logo','Build one deck from a brief'],files:['presentation-designer.md']}]},
+ {id:'m5',n:'5',t:'The growth team',d:'Marketing manager, media buyer, competitor analyst, outreach expert, web designer.',ls:[
+  {t:'Marketing Manager',m:10,s:'outline',role:'morgan',goal:'A weekly numbers report you can read in two minutes.',steps:['Paste the kit and do the interview','Connect your store and analytics','Schedule the Monday report'],files:['marketing-manager.md']},
+  {t:'Media Buyer',m:12,s:'outline',role:'mia',goal:'Ads that waste money get flagged, with a fix waiting for your yes.',steps:['Paste the kit and do the interview','Give it read access to your ad account','Set the rule for when to flag an ad'],files:['media-buyer.md']},
+  {t:'Competitor Analyst',m:8,s:'outline',role:'iris',goal:'A short note whenever a competitor changes price or launches.',steps:['Paste the kit and do the interview','List your top five competitors','Schedule the weekly check'],files:['competitor-analyst.md']},
+  {t:'Outreach Expert',m:10,s:'outline',role:'otto',goal:'Follow-ups drafted for every proposal that went quiet.',steps:['Paste the kit and do the interview','Show it your open proposals','Approve the first batch of follow-ups'],files:['outreach-expert.md']},
+  {t:'Web Designer',m:10,s:'outline',role:'wes',goal:'A list of fixes for your website, ranked by what costs you sales.',steps:['Paste the kit and do the interview','Give it your homepage','Fix the top item together'],files:['web-designer.md']}]},
+ {id:'m6',n:'6',t:'The front desk and money',d:'Customer support, receptionist and money saver.',ls:[
+  {t:'Customer Support',m:12,s:'outline',role:'sam',goal:'Common questions answered in minutes, any time of day.',steps:['Paste the kit and do the interview','Load your prices and FAQs','Connect WhatsApp or your inbox in draft mode'],files:['customer-support.md']},
+  {t:'Receptionist',m:13,s:'outline',role:'rosie',goal:'Bookings made from WhatsApp straight into your calendar.',steps:['Paste the kit and do the interview','Connect your booking calendar','Test a booking from your own phone'],files:['receptionist.md']},
+  {t:'Money Saver',m:10,s:'outline',role:'max',goal:'A list of what to cancel and how much you keep.',steps:['Paste the kit and do the interview','Export last month\'s statement','Review the cancel list together'],files:['money-saver.md']}]},
+ {id:'m7',n:'7',t:'Managing your team',d:'Schedules, approvals, and keeping them sharp as tools change.',ls:[
+  {t:'Schedules and the weekly review',m:7,s:'outline',goal:'One 15-minute weekly review that keeps every hire useful.',steps:['See every schedule in one place','The four questions for the weekly review','Retire a hire that is not earning its keep']},
+  {t:'Approvals across the team',m:6,s:'outline',goal:'One set of rules every hire follows.',steps:['The team-wide never-alone list','Who can draft, who can only report','What to check before you say yes']},
+  {t:'When the tools change',m:7,s:'outline',goal:'Know what to do when ChatGPT or Claude ships something new.',steps:['Where updates to your kits appear','How to re-run a hire\'s interview','When to wait instead of switching']}]},
+ {id:'b1',n:'+',bonus:true,t:'Bonus: Turn the kits into a side income',d:'How to set up AI employees for local businesses, and what to charge.',ls:[
+  {t:'Finding your first local client',m:10,s:'outline',goal:'Three businesses near you to offer this to.',steps:['Which businesses feel the pain most','The one-message opener','What to show them']},
+  {t:'Packaging and pricing',m:10,s:'outline',goal:'A simple setup fee and monthly price you can say out loud.',steps:['Setup fee vs monthly care','What is included, what is not','Your first offer, written down']},
+  {t:'Delivering for a client',m:10,s:'outline',goal:'Set up a hire in someone else\'s business safely.',steps:['Their accounts, never yours','The company brain for a client','Handover and the monthly check-in']}]},
+ {id:'b2',n:'+',bonus:true,t:'Bonus: A month of content in one afternoon',d:'The content team working together, start to finish.',ls:[
+  {t:'Plan the month',m:8,s:'outline',goal:'A content calendar for four weeks.',steps:['Strategists pitch the ideas','Pick the best twelve','Drop them into the calendar']},
+  {t:'Make it',m:10,s:'outline',goal:'Every post and video made in one sitting.',steps:['Creator writes, designer lays out','Editor cuts the videos','You approve in one pass']},
+  {t:'Schedule it',m:7,s:'outline',goal:'A month of posts scheduled before dinner.',steps:['Schedule across platforms','Set the reminder to check comments','Repeat next month in an hour']}]}
+];
+const ROLE_IMG={sophie:1,yara:1,cleo:1,eddie:1,penny:1,morgan:1,mia:1,iris:1,otto:1,wes:1,sam:1,rosie:1,max:1,abby:1};
+/* ===================================================================== */
+
+const ALL=[];COURSE.forEach(m=>m.ls.forEach((l,i)=>{l.id=m.id+'-'+(i+1);l.mod=m;ALL.push(l)}));
+let done={};try{done=JSON.parse(localStorage.getItem('hireai-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('hireai-done',JSON.stringify(done))}catch(e){}};
+const fmt=m=>m+' min';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STATUS={outline:'Outline',scripted:'Scripted',recorded:'Recorded',live:'Live'};
+const img=l=>{const r=l.role||l.mod.role;return r&&ROLE_IMG[r]?`assets/r/${r}.webp`:'assets/r/thumbs.webp'};
+
+function rail(cur){
+  document.getElementById('mods').innerHTML=COURSE.map(m=>{
+    const mins=m.ls.reduce((a,l)=>a+l.m,0),open=cur&&cur.mod===m;
+    return `<div class="mod${m.bonus?' bonus':''}${open?' open':''}" data-m="${m.id}">
+      <button type="button" aria-expanded="${open}"><span class="mnum">${m.n}</span><span><b>${esc(m.t)}</b><small>${m.ls.length} lessons · ${mins} min</small></span><span class="chev">▶</span></button>
+      <ol>${m.ls.map(l=>`<li><a class="les${done[l.id]?' done':''}${cur===l?' cur':''}" href="#${l.id}"${cur===l?' aria-current="page"':''}><span class="dot"></span><span>${esc(l.t)}</span><time>${l.m}m</time></a></li>`).join('')}</ol></div>`}).join('');
+  document.querySelectorAll('.mod>button').forEach(b=>b.addEventListener('click',()=>{const d=b.parentElement;d.classList.toggle('open');b.setAttribute('aria-expanded',d.classList.contains('open'))}));
+  const c={};ALL.forEach(l=>c[l.s]=(c[l.s]||0)+1);
+  document.getElementById('counts').innerHTML=Object.keys(STATUS).map(k=>`<span class="pill ${k}">${STATUS[k]} ${c[k]||0}</span>`).join('');
+  const n=ALL.filter(l=>done[l.id]).length;
+  document.getElementById('prog-t').textContent=`${n} of ${ALL.length} done`;
+  document.getElementById('prog-b').style.width=(n/ALL.length*100)+'%';
+}
+function overview(){
+  const mins=ALL.reduce((a,l)=>a+l.m,0);
+  return `<div class="overview">
+   <section class="hero"><div><h1>Welcome. Let's hire your <mark>first</mark> AI employee.</h1>
+    <p>${COURSE.filter(m=>!m.bonus).length} modules and ${COURSE.filter(m=>m.bonus).length} bonuses, ${ALL.length} short lessons, about ${Math.round(mins/60)} hours. Watch a lesson, then do the same with the kit. Start with module 1 and you'll have your assistant running by the end of module 3.</p>
+    <a class="start" href="#${ALL[0].id}">Start lesson 1 →</a></div>
+    <img src="assets/hero.webp" alt="An owner relaxing with coffee while robot helpers sort mail, tick a checklist and update a chart"></section>
+   <div class="grid">${COURSE.map(m=>{const ms=m.ls.reduce((a,l)=>a+l.m,0),dn=m.ls.filter(l=>done[l.id]).length;const roles=m.ls.map(l=>l.role).filter(Boolean);
+     return `<a class="mcard" href="#${m.ls[0].id}"><div class="row"><span class="pill ${m.bonus?'recorded':'scripted'}">${m.bonus?'Bonus':'Module '+m.n}</span><small>${ms} min · ${dn}/${m.ls.length}</small></div><b>${esc(m.t.replace('Bonus: ',''))}</b><span>${esc(m.d)}</span>${roles.length||m.role?`<div class="roles">${(roles.length?roles:[m.role]).map(r=>`<img src="assets/r/${r}.webp" alt="">`).join('')}</div>`:''}</a>`}).join('')}</div>
+   <p class="note">Your progress is saved in this browser.</p></div>`;
+}
+function lesson(l){
+  const i=ALL.indexOf(l),prev=ALL[i-1],next=ALL[i+1],m=l.mod,li=m.ls.indexOf(l)+1;
+  return `<p class="crumb"><b>${m.bonus?'Bonus':'Module '+m.n}</b> · ${esc(m.t.replace('Bonus: ',''))} · Lesson ${li} of ${m.ls.length}</p>
+  <div class="player" role="img" aria-label="Video for this lesson">
+    <span class="pill ${l.s}">${STATUS[l.s]}</span>
+    <div class="inner"><img src="${img(l)}" alt=""><b>${l.s==='live'?'Play lesson':'Video coming soon'}</b><span>${l.s==='live'?'':'This lesson is being recorded. The outline below is what it will cover.'}</span></div>
+  </div>
+  <article class="lesson">
+    <div class="lh"><div><h1>${esc(l.t)}</h1><div class="meta"><span>${fmt(l.m)}</span><span>${m.bonus?'Bonus':'Module '+m.n}</span>${l.files?`<span>${l.files.length} file${l.files.length>1?'s':''}</span>`:''}</div></div>
+      <button type="button" class="done-btn${done[l.id]?' is-done':''}" id="done">${done[l.id]?'✓ Done':'Mark as done'}</button></div>
+    <div class="cols">
+      <div class="card goal"><h2>By the end of this lesson</h2><p>${esc(l.goal)}</p></div>
+      <div class="card"><h2>Your files</h2>${l.files?`<div class="files">${l.files.map(f=>`<div class="file"><i>${f.split('.').pop().toUpperCase()}</i><span>${esc(f)}<small>Ready when the lesson goes live</small></span></div>`).join('')}</div>`:'<p class="note">No file for this lesson.</p>'}</div>
+    </div>
+    <div class="card"><h2>What we'll do</h2><ol class="steps">${l.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+    <nav class="nav2" aria-label="Lesson navigation">${prev?`<a href="#${prev.id}"><small>Previous</small><b>${esc(prev.t)}</b></a>`:'<a href="#overview"><small>Back to</small><b>Course overview</b></a>'}${next?`<a class="next" href="#${next.id}"><small>Next</small><b>${esc(next.t)}</b></a>`:''}</nav>
+  </article>`;
+}
+function route(){
+  const id=location.hash.slice(1),l=ALL.find(x=>x.id===id),main=document.getElementById('main');
+  main.innerHTML=l?lesson(l):overview();
+  rail(l);
+  if(l){document.getElementById('done').addEventListener('click',()=>{done[l.id]=!done[l.id];if(!done[l.id])delete done[l.id];save();route()})}
+  document.body.classList.remove('rail-open');document.getElementById('menu').setAttribute('aria-expanded','false');
+  document.title=l?l.t+' · Hire AI Course':'Hire AI Course';
+  window.scrollTo(0,0);
+}
+document.getElementById('menu').addEventListener('click',()=>{const o=document.body.classList.toggle('rail-open');document.getElementById('menu').setAttribute('aria-expanded',o)});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
