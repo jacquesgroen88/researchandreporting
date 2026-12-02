@@ -154,9 +154,9 @@ const QP=$('#quotepage');if(QP){ready.then(()=>{$('#q-lines').innerHTML=linesTab
 /* ---------- spec sheet ---------- */
 const SS=$('#sheet');if(SS){ready.then(()=>{const s=new URLSearchParams(location.search).get('p');const P=DB.p.find(p=>p.s===s)||DB.p[0];
  SS.innerHTML=`<div class="sh-h"><img src="${ROOT}img/logo.webp" style="height:60px" alt="Factor Pro"><div style="text-align:right"><b style="font-family:Archivo;font-size:20px">PRODUCT DATA SHEET</b><br><span class="mute">Issued ${new Date().toLocaleDateString('en-ZA')}</span></div></div>
- <div style="display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start"><div style="background:radial-gradient(#fff,#eceff2);border-radius:14px;padding:16px"><img src="${ROOT}img/p/${P.a}.svg" alt=""><img src="${ROOT}img/brands/${P.bk}.webp" style="height:46px;margin:8px auto 0" alt=""></div>
+ <div class="sheet-grid" style="display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start"><div style="background:radial-gradient(#fff,#eceff2);border-radius:14px;padding:16px"><img src="${ROOT}img/p/${P.a}.svg" alt=""><img src="${ROOT}img/brands/${P.bk}.webp" style="height:46px;margin:8px auto 0" alt=""></div>
  <div><div class="pbrand">${esc(P.b)}</div><h1 style="font-size:30px;margin:6px 0 10px">${esc(P.b)} ${esc(P.n)}</h1><p>${esc(P.d||'')}</p><dl class="specs" style="grid-template-columns:1fr">${Object.entries(P.sp).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>
- <h2 style="font-size:20px;margin:26px 0 10px">Available options</h2><table class="vt"><thead><tr><th>Option</th><th>Factor Pro SKU</th><th>Price excl. VAT</th></tr></thead><tbody>${P.v.map(v=>`<tr><td>${esc(v.l)}</td><td class="sku">${v.s}</td><td>R ${v.p.toFixed(2)}${P.u==='per metre'?'/m':''}</td></tr>`).join('')}</tbody></table>
+ <h2 style="font-size:20px;margin:26px 0 10px">Available options</h2><div class="vtwrap"><table class="vt"><thead><tr><th>Option</th><th>Factor Pro SKU</th><th>Price excl. VAT</th></tr></thead><tbody>${P.v.map(v=>`<tr><td>${esc(v.l)}</td><td class="sku">${v.s}</td><td>R ${v.p.toFixed(2)}${P.u==='per metre'?'/m':''}</td></tr>`).join('')}</tbody></table></div>
  <p class="mute" style="font-size:12.5px;margin-top:24px">Factor Pro Industrial Solutions & Supplies · Vereeniging +27 16 454 8285 · Secunda 017 065 0056 · sales@factorpro.co.za · 24hr emergency 083 419 9008 · Level 2 B-BBEE</p>`})}
 
 /* ---------- AI WhatsApp agent ---------- */
@@ -207,6 +207,7 @@ if(DP){const box=$('.wa-b',DP);let played=false;const io=new IntersectionObserve
   wireChat(box,$('input',DP),$('.wa-f button',DP))}}
 
 /* ---------- misc ---------- */
+if(FAB){const keys=$$('.hero .hsearch,#addbtn,#co-place,#cc-add,#qo-add,#q-send,.cc-tot');const chk=()=>{const H=innerHeight;FAB.classList.toggle('tuck',innerWidth<=640&&keys.some(k=>{const r=k.getBoundingClientRect();return r.bottom>H-110&&r.top<H}))};addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk()}
 $$('[data-print]').forEach(b=>b.onclick=()=>window.print());
 $$('form[data-demo]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const ok=$(f.dataset.demo);ok&&ok.classList.add('on');ok&&ok.scrollIntoView({behavior:'smooth',block:'center'})});
 ready.then(()=>{renderCart();paintPrices();paintStock()});paintPrices();
