@@ -17,7 +17,7 @@ list.sort(function(a,b){return state.sort=="price-asc"?a.price-b.price:state.sor
 var filtered=state.body||state.make||state.price||state.trans||state.q||state.fav;
 var lim=(!document.body.dataset.body&&!state.all&&!filtered)?9:999;var mb=document.getElementById("more");if(mb){mb.hidden=list.length<=lim;mb.querySelector("b").textContent=list.length}
 grid.innerHTML=list.slice(0,lim).map(card).join("")||'<p class="muted">No vehicles match. <a href="#" data-reset>Clear filters</a> or WhatsApp us and we will find it for you.</p>';
-var fb=document.getElementById("fbtn");if(fb)fb.textContent=list.length?"Search "+list.length+" car"+(list.length==1?"":"s"):"No matches, try fewer filters";var ct=document.getElementById("count");if(ct)ct.textContent=list.length+" vehicle"+(list.length==1?"":"s")+(state.fav?" saved":" in stock");
+var fb=document.getElementById("fbtn");if(fb)fb.textContent=list.length?"Show results":"No matches, try fewer filters";var ct=document.getElementById("count");if(ct)ct.textContent=state.fav?list.length+" saved":"";
 document.querySelectorAll(".chip[data-body]").forEach(function(b){b.classList.toggle("on",!state.fav&&b.dataset.body==state.body)});
 var fc=document.querySelector(".chip[data-favs]");if(fc){fc.classList.toggle("on",state.fav);fc.textContent="Saved ("+favs.length+")"}
 reveal()}
