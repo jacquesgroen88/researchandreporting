@@ -50,7 +50,7 @@ h1,h2,h3{font-family:Sora,sans-serif;letter-spacing:-.02em;margin:0}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wabar{background:#f0f2f5;padding:10px;display:flex;gap:8px;align-items:center}
 .wabar span{flex:1;background:#fff;border-radius:20px;padding:9px 14px;color:#8696a0;font-size:.85rem}
-.replay{display:block;margin:14px auto 0;font:600 .9rem Inter,sans-serif;background:none;border:0;color:var(--blue);cursor:pointer}
+.ctrl{display:flex;justify-content:center;gap:12px;margin-top:16px}.pause{font:700 .95rem Inter,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;min-width:130px}.pause:disabled{opacity:.45;cursor:default}.replay{font:600 .95rem Inter,sans-serif;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:12px 20px;cursor:pointer}
 .side h2{font-size:1.6rem;margin-bottom:12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
 .brief{border-left:5px solid var(--wa)}
@@ -91,7 +91,7 @@ footer{background:var(--navy);color:#b8c3d6;font-size:.82rem;text-align:center;p
 <div class="chat" id="chat" aria-live="polite"></div>
 <div class="wabar"><span>Message</span></div>
 </div></div>
-<button class="replay" id="replay">↻ Play this conversation again</button>
+<div class="ctrl"><button class="pause" id="pause" aria-pressed="false">❚❚ Pause</button><button class="replay" id="replay">↻ Restart</button></div>
 </div>
 <div class="side">
 <h2>What lands with your team in the morning</h2>
@@ -159,31 +159,43 @@ msgs:[
 ['in','We close at 17:00 on weekdays, so I have asked the team to confirm a time that suits you on Thursday. You are also on our Fortuner alert ✅ We will WhatsApp you when one arrives.','22:34']
 ]}
 ];
-var chat=document.getElementById('chat'),brief=document.getElementById('brief'),cur=0,timers=[];
-function esc(s){return s}
-function clear(){timers.forEach(clearTimeout);timers=[];chat.innerHTML='';}
+var chat=document.getElementById('chat'),brief=document.getElementById('brief'),cur=0,steps=[],idx=0,timer=null,paused=false;
+var pb=document.getElementById('pause');
 function add(m){
   if(m[0]==='day'){var d=document.createElement('div');d.className='day';d.textContent=m[1];chat.appendChild(d);return;}
   var el=document.createElement('div');el.className='msg '+m[0];
-  el.innerHTML=(m[3]?'<img src="'+IMG+m[3]+'" alt="Car photo" loading="lazy">':'')+(m[0]==='in'?'<span class="bot">Bramar Auto · automatic reply</span>':'')+m[1]+'<span class="t">'+m[2]+(m[0]==='out'?'':' ✓✓')+'</span>';
+  el.innerHTML=(m[3]?'<img src="'+IMG+m[3]+'" alt="Car photo">':'')+(m[0]==='in'?'<span class="bot">Bramar Auto · automatic reply</span>':'')+m[1]+'<span class="t">'+m[2]+(m[0]==='out'?'':' ✓✓')+'</span>';
   chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
 }
+function typing(){var ty=document.createElement('div');ty.className='typing';ty.id='ty';ty.innerHTML='<i></i><i></i><i></i>';ty.style.alignSelf='flex-start';ty.style.background='#fff';chat.appendChild(ty);chat.scrollTop=chat.scrollHeight;}
+function untype(){var ty=document.getElementById('ty');if(ty)ty.remove();}
+function next(){
+  timer=null;
+  if(paused)return;
+  if(idx>=steps.length){pb.textContent='❚❚ Pause';pb.disabled=true;return;}
+  var st=steps[idx];
+  timer=setTimeout(function(){timer=null;if(paused)return;st.fn();idx++;next();},st.d);
+}
 function play(i){
-  clear();cur=i;var s=S[i],t=300;
+  if(timer)clearTimeout(timer);timer=null;paused=false;idx=0;cur=i;chat.innerHTML='';
+  pb.disabled=false;pb.textContent='❚❚ Pause';pb.setAttribute('aria-pressed','false');
+  var s=S[i];
   document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.s==i?'true':'false')});
   brief.innerHTML='<h3>'+s.brief.title+'</h3><div class="when">'+s.brief.when+'</div><dl>'+s.brief.rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl>';
-  s.msgs.forEach(function(m){
-    if(m[0]==='in'){
-      timers.push(setTimeout(function(){var ty=document.createElement('div');ty.className='typing';ty.id='ty';ty.innerHTML='<i></i><i></i><i></i>';ty.style.alignSelf='flex-start';ty.style.background='#fff';chat.appendChild(ty);chat.scrollTop=chat.scrollHeight;},t));
-      t+=1100;
-      timers.push(setTimeout(function(){var ty=document.getElementById('ty');if(ty)ty.remove();add(m);},t));
-      t+=700;
-    } else {
-      timers.push(setTimeout(function(){add(m);},t));
-      t+=(m[0]==='day'?200:1500);
-    }
+  steps=[];
+  s.msgs.forEach(function(m,k){
+    if(m[0]==='in'){steps.push({d:k?600:300,fn:typing});steps.push({d:1100,fn:function(){untype();add(m);}});}
+    else steps.push({d:m[0]==='day'?300:1500,fn:function(){add(m);}});
   });
+  next();
 }
+pb.addEventListener('click',function(){
+  if(pb.disabled)return;
+  paused=!paused;
+  pb.textContent=paused?'▶ Resume':'❚❚ Pause';pb.setAttribute('aria-pressed',paused?'true':'false');
+  if(paused){if(timer){clearTimeout(timer);timer=null;}}else next();
+});
+document.addEventListener('keydown',function(e){if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();pb.click();}});
 document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){play(+b.dataset.s)})});
 document.getElementById('replay').addEventListener('click',function(){play(cur)});
 play(0);
