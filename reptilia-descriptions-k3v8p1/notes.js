@@ -15,7 +15,7 @@
   var KEY  = 'sb_publishable_qFYgdq9_Oc-_rD0y7JR_4A_HngmfHJF';
   var PAGE = (document.body.getAttribute('data-nm-page') || 'descriptions-1-20');
 
-  var PEOPLE = ['Willem', 'Jacques', 'Diane'];
+  var PEOPLE = ['Willem', 'Marlize'];
   var STATUS = { done: 'Done', check: 'Done, please check', waiting: 'Waiting on you' };
   var STATUS_OPTS = [['open', 'Open'], ['done', 'Done'], ['check', 'Done, please check'], ['waiting', 'Waiting on you']];
   var EKEY = null;
@@ -132,7 +132,7 @@
 
   var hint = document.createElement('div');
   hint.id = 'nmhint';
-  hint.textContent = 'Click any sentence, heading or list item to comment on it';
+  hint.textContent = 'Tap any sentence, heading or list item to comment on it';
   document.body.appendChild(hint);
 
   var tip = document.createElement('div');
