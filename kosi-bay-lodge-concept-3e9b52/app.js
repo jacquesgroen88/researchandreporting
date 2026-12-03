@@ -9,3 +9,17 @@ document.querySelectorAll("form.bk").forEach(function(f){
 });
 document.querySelectorAll("[data-wa-unit]").forEach(function(a){a.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hi Kosi Bay Lodge, I'd like to check availability for "+a.dataset.waUnit+". My dates are: ")});
 })();
+(function(){
+var d=document.documentElement,nav=document.querySelector(".nav"),mbar=document.querySelector(".mbar");
+function onScroll(){var y=window.scrollY||0;if(nav)nav.classList.toggle("scrolled",y>40);if(mbar)mbar.classList.toggle("on",y>320)}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+if(!("IntersectionObserver" in window))return;
+var sel=["main section:not(.hero):not(.cta) .eyebrow","main section:not(.hero) h2","main section:not(.hero):not(.phero) .wrap>p","main section:not(.hero):not(.phero) .intro>div>p",".split>div>p",".ctas:not(.hero .ctas)",".facts>div",".unit",".tile",".q",".scores>div",".collage img",".food img",".uframe>*",".card",".faq details",".info>*",".alert",".map"];
+var els=[];sel.forEach(function(s){try{document.querySelectorAll(s).forEach(function(e){if(els.indexOf(e)<0&&!e.closest(".hero,.phero"))els.push(e)})}catch(x){}});
+d.classList.add("js");
+els.forEach(function(e){e.classList.add("rv");if(e.tagName==="IMG")e.classList.add("img-rv");
+  var p=e.parentElement,i=Array.prototype.indexOf.call(p.children,e);e.style.setProperty("--d",Math.min(i,6)*0.09+"s")});
+var fired=false,io=new IntersectionObserver(function(en){fired=true;en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});
+els.forEach(function(e){io.observe(e)});
+setTimeout(function(){if(!fired)els.forEach(function(e){e.classList.add("in")})},1500);
+})();
