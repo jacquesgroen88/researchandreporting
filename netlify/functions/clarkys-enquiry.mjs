@@ -51,6 +51,7 @@ export default async (req) => {
 
   const prop = PLACE[d.property] ? d.property : 'bucketlist';
   const name = clip(d.name, 80), tel = phone(d.phone);
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email || '').trim()) ? String(d.email).trim().toLowerCase().slice(0, 120) : '';  // optional; the guest's instant reply and review request go by email
   if (!name || !tel) return json(400, { error: 'name and phone required' });
   const [first, ...rest] = name.split(/\s+/);
   const arrive = isoDate(d.arrive), depart = isoDate(d.depart);
@@ -70,7 +71,7 @@ export default async (req) => {
 
   // 1. Contact. Upsert matches an existing guest by phone. No tags here: upsert REPLACES the tag list.
   const up = await ghl('POST', '/contacts/upsert', {
-    locationId: LOCATION, firstName: first, lastName: rest.join(' '), name, phone: tel, source: 'Website', customFields: cf,
+    locationId: LOCATION, firstName: first, lastName: rest.join(' '), name, phone: tel, ...(email ? { email } : {}), source: 'Website', customFields: cf,
   });
   const contactId = up.data?.contact?.id;
   if (!contactId) return json(502, { error: 'contact failed' });

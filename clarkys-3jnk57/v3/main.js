@@ -94,6 +94,7 @@
     if (d.pub) lines.push('Please keep us a table at the pub');
     if (d.name) lines.push('Name: ' + d.name);
     if (d.phone) lines.push('Phone: ' + d.phone);
+    if (d.email) lines.push('Email: ' + d.email);
     if (d.message) lines.push(d.message);
     return lines.join('\n');
   }
