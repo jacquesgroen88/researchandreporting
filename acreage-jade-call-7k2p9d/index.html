@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jade Call, 10 December</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --green:#0B4337; --green-2:#14594A; --gold:#A8844F; --gold-soft:#D9C29A;
+  --paper:#F5F2EA; --card:#FFFDF8; --ink:#17231F; --ink-soft:#4B5A54;
+  --line:#DDD5C4; --field:#FFFFFF; --on-green:#F5F2EA; --on-green-soft:#C9D8D1;
+  --warn-bg:#FBF1DC; --warn-ink:#6B4A12; --ok:#2F6B4F;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --green:#0E3A30; --green-2:#1C5A4B; --gold:#C9A56E; --gold-soft:#8C7350;
+    --paper:#111915; --card:#18221D; --ink:#ECE7DC; --ink-soft:#AEB9B2;
+    --line:#2C3A33; --field:#121A16; --on-green:#F5F2EA; --on-green-soft:#C9D8D1;
+    --warn-bg:#2E2614; --warn-ink:#E8CE95; --ok:#7FC3A0;
+  }
+}
+:root[data-theme="dark"]{
+  --green:#0E3A30; --green-2:#1C5A4B; --gold:#C9A56E; --gold-soft:#8C7350;
+  --paper:#111915; --card:#18221D; --ink:#ECE7DC; --ink-soft:#AEB9B2;
+  --line:#2C3A33; --field:#121A16; --on-green:#F5F2EA; --on-green-soft:#C9D8D1;
+  --warn-bg:#2E2614; --warn-ink:#E8CE95; --ok:#7FC3A0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:16px}
+.wrap{max-width:860px;margin:0 auto;padding-block:0 64px}
+header.top{background:var(--green);color:var(--on-green);margin-inline:-16px;padding:40px 16px 32px}
+header.top .in{max-width:860px;margin:0 auto}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);font-weight:600;margin:0 0 8px}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;text-wrap:balance;font-weight:700;line-height:1.2}
+h1{font-size:clamp(28px,5vw,40px);margin:0 0 12px}
+header.top p{margin:0;max-width:62ch;color:var(--on-green-soft)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:15px;color:var(--on-green)}
+.meta span b{color:var(--gold-soft);font-weight:600}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 4px}
+nav.toc a{font-size:14px;color:var(--green-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card)}
+:root[data-theme="dark"] nav.toc a{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.toc a{color:var(--gold)}}
+nav.toc a:focus-visible,a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+section{padding-top:36px}
+h2{font-size:26px;margin:0 0 6px}
+h2 small{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:4px}
+.lede{color:var(--ink-soft);margin:0 0 16px;max-width:65ch}
+a{color:var(--green-2)}
+:root[data-theme="dark"] a{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) a{color:var(--gold)}}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:14px 16px;margin:0 0 16px}
+.note b{font-weight:700}
+ul.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.check li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+ul.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--green-2);flex:none}
+ul.check label{flex:1}
+ul.check li.done label{color:var(--ink-soft);text-decoration:line-through}
+code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px;word-break:break-all}
+.links{display:grid;gap:8px;margin:12px 0 0}
+.links a{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.links a span:last-child{color:var(--ink-soft);font-size:14px}
+.links a b{color:var(--green-2)}
+:root[data-theme="dark"] .links a b{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .links a b{color:var(--gold)}}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.order{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:step}
+ol.order li{display:grid;grid-template-columns:64px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+ol.order .t{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;font-size:15px}
+ol.order h3{font-size:18px;margin:0 0 4px}
+ol.order p{margin:0;color:var(--ink-soft)}
+ol.order p + p{margin-top:6px}
+.q-group{margin-top:24px}
+.q-group h3{font-size:20px;margin:0 0 4px}
+.q-group > p{margin:0 0 12px;color:var(--ink-soft);max-width:65ch}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 14px 12px;margin-bottom:10px}
+.q .ask{font-weight:600;margin:0 0 4px}
+.q .why{font-size:14.5px;color:var(--ink-soft);margin:0 0 10px}
+.q textarea{width:100%;min-height:56px;resize:vertical;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit;font-size:15.5px;padding:8px 10px}
+.toolbar{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+button{font:inherit;font-weight:600;font-size:15px;border-radius:999px;border:1px solid var(--green-2);padding:9px 18px;cursor:pointer;background:var(--green-2);color:var(--on-green)}
+button.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.status{font-size:14px;color:var(--ok);align-self:center;min-height:1.2em}
+dl.faq{margin:0;display:grid;gap:10px}
+dl.faq div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+dl.faq dt{font-weight:700;margin:0 0 4px}
+dl.faq dd{margin:0;color:var(--ink-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:620px){.two{grid-template-columns:1fr} ol.order li{grid-template-columns:1fr;gap:4px}}
+footer{margin-top:48px;font-size:14px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px}
+@media print{.toolbar,nav.toc{display:none} body{background:#fff} header.top{background:#fff;color:#000} header.top p,.meta{color:#333}}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13.5px;color:var(--ink-soft)}
+h3.sub{font-size:19px;margin:26px 0 8px}
+ul.plain{margin:0 0 12px;padding-left:20px}
+ul.plain li{margin:4px 0}
+pre.tree{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font:14px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--ink);margin:0 0 12px}
+.pill{display:inline-block;font-family:"Source Sans 3",sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:1px 9px;border:1px solid var(--ok);color:var(--ok);margin-left:6px;vertical-align:3px}
+td.total{font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <p class="eyebrow">The Acreage + Good &amp; Proper · Thu 10 Dec 2026, 11:00</p>
+    <h1>Call with Jade</h1>
+    <p>Day one of the renewed term, and six working days before the last operating day on Friday 18 December. Whatever needs Jade gets decided before the break or waits until 19 January.</p>
+    <div class="meta">
+      <span><b>Leave with</b> the Good &amp; Proper site structure signed off</span>
+      <span><b>And</b> a dated list of what's owed before 18 Dec</span>
+      <span><b>Numbers to</b> 9 Dec</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Sections">
+  <a href="#order">Running order</a><a href="#admin">Admin</a><a href="#launch">Launch handover</a><a href="#numbers">Numbers</a><a href="#website">G&amp;P website</a><a href="#break">Before the break</a><a href="#moving">Keeping it moving</a>
+</nav>
+
+<section id="order">
+  <h2><small>About 45 minutes</small>Running order</h2>
+  <ol class="order">
+    <li><span class="t">5 min</span><div><h3>Admin</h3><p>Agreement signature, invoice dates, the March baseline.</p></div></li>
+    <li><span class="t">5 min</span><div><h3>Launch Digital handover</h3><p>Invites accepted, billing confirmed before 17 Dec.</p></div></li>
+    <li><span class="t">5 min</span><div><h3>Acreage numbers</h3><p>Fresh results, the yes/no questions, closure cover.</p></div></li>
+    <li><span class="t">20 min</span><div><h3>Good &amp; Proper website</h3><p>Sitemap, homepage, eleven decisions, timeline.</p></div></li>
+    <li><span class="t">5 min</span><div><h3>Before the break</h3><p>A date against every open item.</p></div></li>
+    <li><span class="t">5 min</span><div><h3>Keeping it moving</h3><p>Weekly slot, one approval channel, silence means go.</p></div></li>
+  </ol>
+</section>
+
+<section id="admin">
+  <h2><small>1 · 5 minutes</small>Admin</h2>
+  <div class="q-group"><h3>Agreement, invoices, baseline</h3>
+  <p>The review clause points to "the baseline agreed between the parties at their meeting before this term began". This is that meeting, so write the numbers down.</p>
+  <div class="q"><label class="ask" for="a1" style="display:block">Will you sign the renewal today? It was sent on 9 Dec, the link expires 8 Jan, and you sign twice, once per company.</label><textarea id="a1" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="a2" style="display:block">When should the two R12,000 invoices be dated, and does Ulrike know they are coming?</label><p class="why">Both go to invoices@goodandproperfoodtrucks.co.za.</p><textarea id="a2" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="a3" style="display:block">Baseline: Acreage website enquiries a month.</label><p class="why">34 since the form went live on 8 Nov, 16 of them since the ads started on 24 Nov.</p><textarea id="a3" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="a4" style="display:block">Baseline: enquiry to proposal on a multi-vendor quote.</label><p class="why">About two days today.</p><textarea id="a4" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="a5" style="display:block">What will "this worked" mean to you in March?</label><p class="why">Her own measure, in her words.</p><textarea id="a5" placeholder="What she said"></textarea></div>
+  </div>
+</section>
+
+<section id="launch">
+  <h2><small>2 · 5 minutes</small>Launch Digital handover</h2>
+  <p class="lede">Their notice ends 17 December. Mthokozisi has been asked to add marketing@goodandproperfoodtrucks.co.za and jadecmann@gmail.com as Admin on Google Ads, GA4 and Tag Manager.</p>
+  <div class="q-group"><h3>What we need from Jade</h3>
+  <div class="q"><label class="ask" for="l1" style="display:block">Will you accept your Google invites from jadecmann@gmail.com as soon as they land?</label><p class="why">Until she accepts, she is not an admin, even though they were sent.</p><textarea id="l1" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="l2" style="display:block">Who pays for the Good &amp; Proper ad spend after 17 Dec?</label><p class="why">If billing runs through Launch Digital, the ads stop on the day they leave. Her card needs to be on Good &amp; Proper&rsquo;s own payments profile.</p><textarea id="l2" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="l3" style="display:block">Good &amp; Proper ads keep running through the closure too?</label><p class="why">Her 30 Nov decision covered both businesses. Confirm.</p><textarea id="l3" placeholder="What she said"></textarea></div>
+  </div>
+</section>
+
+<section id="numbers">
+  <h2><small>3 · 5 minutes</small>Acreage numbers</h2>
+  <p class="lede">Pulled 10 December, covering up to 9 December.</p>
+
+  <h3 class="sub">Enquiries <span class="pill">best week so far</span></h3>
+  <div class="stats">
+    <div class="stat"><b>34</b><span>enquiries since 8 Nov</span></div>
+    <div class="stat"><b>16</b><span>since the ads started, 24 Nov</span></div>
+    <div class="stat"><b>8</b><span>of those from ads</span></div>
+    <div class="stat"><b>8</b><span>in the last five days (5 to 8 Dec)</span></div>
+  </div>
+  <ul class="plain">
+    <li><b>Mix since 24 Nov:</b> 8 birthdays, 6 "Other", 1 market or public event, 1 corporate. 12 of the 16 are under 50 guests.</li>
+    <li><b>Two worth asking about,</b> both from ads: a public event for 150 to 500 guests (5 Dec) and a corporate year-end (8 Dec). Did either become a quote?</li>
+  </ul>
+
+  <h3 class="sub">Google Ads, 24 Nov to 9 Dec</h3>
+  <div class="table"><table>
+    <thead><tr><th>Campaign</th><th>Spend</th><th>Clicks</th><th>Conversions</th><th>Impression share</th></tr></thead>
+    <tbody>
+      <tr><td>Functions &amp; Events</td><td class="num">R1,961.72</td><td class="num">246</td><td class="num">8</td><td class="num">10%</td></tr>
+      <tr><td>Restaurant</td><td class="num">R590.05</td><td class="num">43</td><td class="num">0</td><td class="num">10%</td></tr>
+      <tr><td>Brand</td><td class="num">R104.56</td><td class="num">20</td><td class="num">1</td><td class="num">31%</td></tr>
+      <tr><td class="total">Total</td><td class="num total">R2,656.33</td><td class="num total">309</td><td class="num total">9</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>About R166 a day, on budget, and roughly R332 per real enquiry from ads.</p>
+  <ul class="plain">
+    <li><b>Still leaking:</b> kids' parties, sweet sixteens, church and memorial venues, and competitor names (Misty River, La Monks Farm, Rose and Bloom, Riboville).</li>
+    <li><b>Good &amp; Proper demand is landing on The Acreage:</b> "rent a food truck", "food truck to hire near me" and "food trailer for hire" all clicked Acreage ads. That is the case for the new Good &amp; Proper site in one line.</li>
+  </ul>
+
+  <h3 class="sub">Google Analytics, 24 Nov to 9 Dec</h3>
+  <div class="stats">
+    <div class="stat"><b>916</b><span>sessions</span></div>
+    <div class="stat"><b>741</b><span>users</span></div>
+    <div class="stat"><b>57%</b><span>engagement rate</span></div>
+    <div class="stat"><b>15</b><span>enquiry events</span></div>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th>Channel</th><th>Sessions</th><th>Enquiries</th></tr></thead>
+    <tbody>
+      <tr><td>Paid search</td><td class="num">332</td><td class="num">9</td></tr>
+      <tr><td>Organic search</td><td class="num">320</td><td class="num">1</td></tr>
+      <tr><td>Direct</td><td class="num">245</td><td class="num">3</td></tr>
+      <tr><td>Social</td><td class="num">7</td><td class="num">2</td></tr>
+    </tbody>
+  </table></div>
+  <p>The restaurant page gets 220 sessions and no enquiries, because diners phone or walk in. Restaurant needs its own measure (calls or bookings) before it restarts on 19 January.</p>
+
+  <h3 class="sub">Search Console, 10 Nov to 9 Dec</h3>
+  <p>About 108 clicks from Google, nearly all from people searching the name ("the acreage event venue &amp; restaurant" alone brought 32). The new pages are starting to show for other searches, but low on page 1 and on page 2:</p>
+  <div class="table"><table>
+    <thead><tr><th>Page</th><th>Impressions</th><th>Average position</th><th>Clicks</th></tr></thead>
+    <tbody>
+      <tr><td>Restaurant</td><td class="num">884</td><td class="num">8.3</td><td class="num">8</td></tr>
+      <tr><td>Event venue Midrand</td><td class="num">533</td><td class="num">7.6</td><td class="num">3</td></tr>
+      <tr><td>Year-end function venue</td><td class="num">120</td><td class="num">11</td><td class="num">1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Moving those onto page 1 is January's job.</p>
+
+  <h3 class="sub">Google Business Profiles</h3>
+  <div class="two">
+    <div class="stat"><b>4.8 ★ · 94</b><span>The Acreage, up from 4.7 and 84 reviews on 7 Oct. Lists only the restaurant number; the events number 076 014 8081 is not on it.</span></div>
+    <div class="stat"><b>5.0 ★ · 29</b><span>Good &amp; Proper. Only 6 photos, and the newest review is 10 months old. Thin for 190+ events a year.</span></div>
+  </div>
+
+  <div class="q-group"><h3>Her yes or no</h3>
+  <div class="q"><label class="ask" for="n1" style="display:block">Add more negative keywords: baby shower, school hall, houses, host parties, kids party, sweet sixteen, church, memorial, food truck and trailer hire, and competitor names?</label><textarea id="n1" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="n2" style="display:block">Raise Brand from R8 to R20 a day?</label><p class="why">Her ad money, so her yes.</p><textarea id="n2" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="n3" style="display:block">Restaurant ends 18 Dec. Restart on 19 Jan, or hold until calls or bookings can be measured?</label><textarea id="n3" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="n4" style="display:block">The ads run over the closure. Who answers enquiries from 18 Dec to 19 Jan, and how fast?</label><p class="why">At minimum, an automatic reply saying when the team is back.</p><textarea id="n4" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="n5" style="display:block">Add 076 014 8081 to The Acreage profile for event bookings?</label><textarea id="n5" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="n6" style="display:block">Ask every Good &amp; Proper client for a Google review after the event?</label><p class="why">Cheap, and it gives the new site real quotes.</p><textarea id="n6" placeholder="What she said"></textarea></div>
+  </div>
+</section>
+
+<section id="website">
+  <h2><small>4 · 20 minutes</small>The Good &amp; Proper website</h2>
+  <p class="lede">The site today is two near-identical WordPress pages. They score 38 and 39 on mobile, take about 15 seconds to show on a phone, and every ad lands on them. Neither speaks to corporates.</p>
+
+  <h3 class="sub">Her brief, 30 November</h3>
+  <ul class="plain">
+    <li>Make it clear they organise many trucks at big events nationally, not that they are one truck.</li>
+    <li>Show the scale: drone video, trucks on grass, colourful and slick.</li>
+    <li>Drop the "childish" icons.</li>
+    <li>Tell the story of Jade and Andrew.</li>
+  </ul>
+
+  <h3 class="sub">What the evidence adds</h3>
+  <ul class="plain">
+    <li>Corporates and event companies write the big invoices.</li>
+    <li>"Food truck hire" is the biggest search, but they cater with a minimum of 80 guests (150 from October to December) and do not hire out trucks alone. The site has to say so up front.</li>
+    <li>The form has five required fields including Company and shows an inline message instead of a thank-you page, so it puts off private buyers and tracks badly.</li>
+    <li>The proof is already in their proposals: 190+ events in 2025, about 123 vendors, and coverage in Cape Town, KZN, PE, Bloemfontein, Polokwane, Nelspruit, George and Rustenburg.</li>
+  </ul>
+
+  <h3 class="sub">Proposed sitemap</h3>
+  <pre class="tree">Home
+├── Corporate events         year-ends, family days, conferences, launches
+├── Food truck catering      states the minimum, and that we cater, not hire
+├── Large &amp; public events    festivals, markets, 1,000+ guests
+├── For event planners       agencies who book us for their clients
+├── The lineup               cuisines and trucks, real photos
+├── How it works             enquiry, proposal, lineup, event day
+├── Our events               case studies with guest counts
+├── Our story                Jade and Andrew
+├── FAQ                      minimums, travel, dietary, deposits
+└── Get a proposal           short form, then a thank-you page</pre>
+  <p>The old addresses redirect to the new pages, so the ads and Google rankings carry across.</p>
+
+  <h3 class="sub">Homepage, top to bottom</h3>
+  <ol>
+    <li><b>Hero:</b> drone video of a full lineup on grass. "Food truck catering for events of 80 to 2,000+ guests." Get a proposal, and WhatsApp us.</li>
+    <li><b>Proof strip:</b> 190+ events in 2025, 120+ vendors, cities covered, client logos.</li>
+    <li><b>Three doors:</b> corporate events, large and public events, private celebrations of 80+ guests.</li>
+    <li><b>How it works</b> in four steps: one contract, one invoice.</li>
+    <li><b>The lineup:</b> cuisine tiles with real photos, no icons.</li>
+    <li><b>Featured events:</b> three case studies with guest counts.</li>
+    <li><b>Our story,</b> short, linking to the full page.</li>
+    <li><b>Reviews,</b> real ones only.</li>
+    <li><b>FAQ:</b> minimum, travel, dietary.</li>
+    <li><b>Short form:</b> name, phone, email, event date, guest count.</li>
+  </ol>
+  <p>A WhatsApp button on every page. Built fast and by hand like The Acreage's site, on the same host, keeping the current Analytics and Tag Manager, with a thank-you page so enquiries track properly.</p>
+
+  <div class="q-group"><h3>Decisions only Jade can make</h3>
+  <p>Get these today; the build depends on them.</p>
+  <div class="q"><label class="ask" for="w1" style="display:block">Who do we design for first: corporates directly, event companies, or both with a page each?</label><textarea id="w1" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w2" style="display:block">Publish the minimums: 80 guests, and 150 from October to December?</label><textarea id="w2" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w3" style="display:block">Show a "from R___ per head", or no prices on the site?</label><p class="why">We only publish a number she gives us.</p><textarea id="w3" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w4" style="display:block">Where do you travel: all of South Africa, or a list of cities?</label><textarea id="w4" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w5" style="display:block">Which client logos can go on the site?</label><textarea id="w5" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w6" style="display:block">The lineup: show truck names, or cuisines only?</label><p class="why">Named trucks look impressive, but clients can then go to them directly.</p><textarea id="w6" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w7" style="display:block">Link to The Acreage as the venue partner?</label><textarea id="w7" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w8" style="display:block">What drone and event footage exists, and will the photographer shoot Good &amp; Proper before the close?</label><textarea id="w8" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w9" style="display:block">Keep the current logo and colours, and only drop the icons?</label><textarea id="w9" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w10" style="display:block">Who signs off the copy: you alone, or anyone else?</label><textarea id="w10" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="w11" style="display:block">Live before you reopen on 19 January?</label><textarea id="w11" placeholder="What she said"></textarea></div>
+  </div>
+
+  <h3 class="sub">Proposed timeline</h3>
+  <div class="table"><table>
+    <thead><tr><th>By</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td class="num">Today</td><td>Structure and the decisions above</td></tr>
+      <tr><td class="num">Wed 16 Dec</td><td>Homepage design and copy for her notes, on a review page as she did for the ads</td></tr>
+      <tr><td class="num">18 Dec to 8 Jan</td><td>Build over the closure</td></tr>
+      <tr><td class="num">Mon 11 Jan</td><td>Full site for her review</td></tr>
+      <tr><td class="num">Fri 15 Jan</td><td>Live, redirects in place, ads pointed at the new pages</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="break">
+  <h2><small>5 · 5 minutes</small>Before the break</h2>
+  <p class="lede">Tick each one once it has a date, and send the list to her in writing after the call.</p>
+  <ul class="check">
+    <li><input type="checkbox" id="b1"><label for="b1">Sign the renewal agreement (out since 9 Dec)</label></li>
+    <li><input type="checkbox" id="b2"><label for="b2">Accept the Google invites from jadecmann@gmail.com</label></li>
+    <li><input type="checkbox" id="b3"><label for="b3">Good &amp; Proper ad billing on her own card, before 17 Dec</label></li>
+    <li><input type="checkbox" id="b4"><label for="b4">Meta access for both businesses: Business Manager, pages, WhatsApp numbers</label></li>
+    <li><input type="checkbox" id="b5"><label for="b5">Acreage events inbox through Jonathan (marketing@ is done)</label></li>
+    <li><input type="checkbox" id="b6"><label for="b6">Website decisions 1 to 11</label></li>
+    <li><input type="checkbox" id="b7"><label for="b7">Photographer shoot before the close: food, social, Good &amp; Proper scale shots</label></li>
+    <li><input type="checkbox" id="b8"><label for="b8">Drone footage and event photos for Good &amp; Proper</label></li>
+    <li><input type="checkbox" id="b9"><label for="b9">Hosting login for goodandproperfoodtrucks.co.za</label></li>
+    <li><input type="checkbox" id="b10"><label for="b10">Approve the social "bible" of copy and imagery, so January posts need no per-post sign-off</label></li>
+  </ul>
+  <div class="q-group"><h3>Dates agreed</h3>
+  <div class="q"><label class="ask" for="bdates" style="display:block">Dates against each item above</label><textarea id="bdates" placeholder="What she said"></textarea></div>
+  </div>
+</section>
+
+<section id="moving">
+  <h2><small>6 · 5 minutes</small>Keeping it moving</h2>
+  <ul class="plain">
+    <li><b>A standing 20-minute weekly call,</b> for example Tuesdays, so decisions come in batches instead of drifting.</li>
+    <li><b>One approval channel:</b> review pages with notes for copy and design (she left 35 notes on the ads page in a week), voice notes for quick yes or no.</li>
+    <li><b>Silence means go:</b> no comment in three working days and it goes ahead as proposed. Ask her to agree to this.</li>
+    <li><b>A written list after every call</b> of who owes what and by when. Today's goes out within the hour.</li>
+    <li><b>WhatsApp qualification flow</b> starts this term. Its output is a complete block for the event WhatsApp group: arrival time, client phone, invoice.</li>
+  </ul>
+  <div class="q-group"><h3>Agreed</h3>
+  <div class="q"><label class="ask" for="m1" style="display:block">Weekly slot: day and time?</label><textarea id="m1" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="m2" style="display:block">Three working days of silence means go: agreed?</label><textarea id="m2" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="m3" style="display:block">WhatsApp qualification flow: start in January?</label><textarea id="m3" placeholder="What she said"></textarea></div>
+  <div class="q"><label class="ask" for="m4" style="display:block">Anything else she raised</label><textarea id="m4" placeholder="What she said"></textarea></div>
+  </div>
+  <div class="toolbar">
+    <span class="status" id="status" role="status" aria-live="polite"></span>
+    <button type="button" class="ghost" id="clear">Clear</button>
+    <button type="button" id="copy">Copy all notes</button>
+  </div>
+</section>
+
+<footer>Prepared 10 December 2026 for the call with Jade. Notes typed on this page stay on this device only.</footer>
+</div>
+<script>
+(function(){
+  var KEY='jade-call-2026-12-10';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+  var state=load();
+  var status=document.getElementById('status');
+  function flash(t){status.textContent=t;clearTimeout(flash._t);flash._t=setTimeout(function(){status.textContent=''},2500)}
+
+  document.querySelectorAll('ul.check input').forEach(function(cb){
+    cb.checked=!!state[cb.id];
+    cb.closest('li').classList.toggle('done',cb.checked);
+    cb.addEventListener('change',function(){state[cb.id]=cb.checked;cb.closest('li').classList.toggle('done',cb.checked);save(state)});
+  });
+  document.querySelectorAll('.q textarea').forEach(function(ta){
+    if(state[ta.id]) ta.value=state[ta.id];
+    ta.addEventListener('input',function(){state[ta.id]=ta.value;save(state)});
+  });
+
+  function asText(){
+    var out=['Jade call notes, '+new Date().toLocaleDateString('en-ZA'),''];
+    document.querySelectorAll('.q-group').forEach(function(g){
+      out.push('## '+g.querySelector('h3').textContent);
+      g.querySelectorAll('.q').forEach(function(q){
+        var a=q.querySelector('textarea').value.trim();
+        out.push('Q: '+q.querySelector('.ask').textContent);
+        out.push('A: '+(a||'(not covered)'));
+        out.push('');
+      });
+    });
+    var done=[];document.querySelectorAll('ul.check li').forEach(function(li){done.push((li.querySelector('input').checked?'[x] ':'[ ] ')+li.querySelector('label').textContent)});out.push('## Before the break');out=out.concat(done);return out.join('\n');
+  }
+  document.getElementById('copy').addEventListener('click',function(){
+    var t=asText();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){flash('Copied')},function(){fallback(t)});
+    } else fallback(t);
+  });
+  function fallback(t){
+    var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');flash('Copied')}catch(e){flash('Copy failed, select and copy manually')}
+    document.body.removeChild(ta);
+  }
+  document.getElementById('clear').addEventListener('click',function(){
+    if(!confirm('Clear every answer and tick on this device?')) return;
+    state={};save(state);
+    document.querySelectorAll('.q textarea').forEach(function(t){t.value=''});
+    document.querySelectorAll('ul.check input').forEach(function(c){c.checked=false;c.closest('li').classList.remove('done')});
+    flash('Cleared');
+  });
+})();
+</script>
+</body>
+</html>
