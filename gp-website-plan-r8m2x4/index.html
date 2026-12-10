@@ -11,7 +11,7 @@
 <style>
 :root{
   --ink:#1D2A2E; --ink-soft:#56646A; --paper:#F7F6F1; --card:#FFFFFF; --line:#E2DFD4;
-  --saffron:#E39B2D; --saffron-soft:#FBEBD0; --saffron-ink:#7A4A08;
+  --saffron:#E39B2D; --saffron-soft:#FBEBD0; --saffron-ink:#7A4A08; --label:#7A4A08;
   --grass:#2F7A4C; --grass-soft:#DDEFE3; --grass-ink:#1E5634;
   --sky:#2C6E8F; --sky-soft:#DCEBF2; --sky-ink:#1B4C64;
   --red:#B5432F; --red-soft:#F7E0DA; --amber-soft:#FBEBD0;
@@ -20,7 +20,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --ink:#ECEAE3; --ink-soft:#A8B3B6; --paper:#121819; --card:#1A2224; --line:#2C3739;
-    --saffron:#F0B04E; --saffron-soft:#3A2C14; --saffron-ink:#F6D39A;
+    --saffron:#F0B04E; --saffron-soft:#3A2C14; --saffron-ink:#F6D39A; --label:#F0B04E;
     --grass:#5DB47F; --grass-soft:#173323; --grass-ink:#A6DDBB;
     --sky:#62A8CB; --sky-soft:#14303D; --sky-ink:#AED4E6;
     --red:#E07A63; --red-soft:#3A1E18; --amber-soft:#3A2C14;
@@ -29,7 +29,7 @@
 }
 :root[data-theme="dark"]{
   --ink:#ECEAE3; --ink-soft:#A8B3B6; --paper:#121819; --card:#1A2224; --line:#2C3739;
-  --saffron:#F0B04E; --saffron-soft:#3A2C14; --saffron-ink:#F6D39A;
+  --saffron:#F0B04E; --saffron-soft:#3A2C14; --saffron-ink:#F6D39A; --label:#F0B04E;
   --grass:#5DB47F; --grass-soft:#173323; --grass-ink:#A6DDBB;
   --sky:#62A8CB; --sky-soft:#14303D; --sky-ink:#AED4E6;
   --red:#E07A63; --red-soft:#3A1E18; --amber-soft:#3A2C14;
@@ -180,6 +180,30 @@ tr:last-child td{border-bottom:0}
 .tl p{margin:0;font-size:15px;color:var(--ink-soft);line-height:1.45}
 .tl div.later::before{background:var(--line)}
 
+
+.site{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.sitebar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.url{font-size:13px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px}
+.sitenav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-weight:600;font-size:15px;flex:1}
+.sitenav .cta{background:var(--saffron);color:#1D2A2E;font-weight:700;border-radius:8px;padding:7px 14px;font-size:14px}
+.sitehero{background:var(--hero);color:var(--on-hero);padding:18px}
+.sitehero b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:20px;margin-bottom:4px}
+.sitehero span{color:var(--on-hero-soft);font-size:15px}
+.menu{display:grid;grid-template-columns:repeat(5,1fr)}
+.menu .col{padding:16px;border-right:1px solid var(--line)}
+.menu .col:last-child{border-right:0}
+.menu h3{font-size:14px;color:var(--label);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.menu ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.menu li{font-size:14px;color:var(--ink-soft);line-height:1.4}
+.menu li b{display:block;color:var(--ink);font-size:15px}
+.sitefoot{padding:12px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:14px;color:var(--ink-soft)}
+.sitefoot b{color:var(--label)}
+.note b{color:var(--ink)}
+@media (max-width:860px){.menu{grid-template-columns:1fr 1fr}.menu .col{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:620px){.menu{grid-template-columns:1fr}}
 footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-soft)}
 
 @media (max-width:860px){
@@ -204,7 +228,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
     <p class="kicker">Good &amp; Proper Food Trucks · Plan for discussion</p>
     <h1>One website for clients, one portal for vendors</h1>
     <p class="sub">The new site sells the scale of what Good &amp; Proper does. Behind it, a vendor portal keeps every truck's paperwork in one place. Around both, we capture how you run the business, so the team can do more without you in every decision.</p>
-    <div class="chips"><span>New site live mid-January</span><span>Vendor portal as phase two</span><span>Your playbook, captured from January</span></div>
+    <div class="chips"><span>New site live mid-January</span><span>Vendor portal as phase two</span><span>All included in your current agreement</span><span>Your playbook, captured from January</span></div>
   </div>
 </header>
 
@@ -216,39 +240,47 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 <section id="structure">
   <p class="eyebrow">1 · The website</p>
   <h2>What clients see</h2>
-  <p class="lede">Three jobs on every page: tell the buyer we do exactly their kind of event, prove it with real events and real trucks, and make asking for a proposal easy. Enquiries that aren't a fit get a polite answer straight away instead of taking up the team's time.</p>
+  <p class="lede">Five menu items and one button. A corporate buyer finds their kind of event in one click, sees the trucks and past events that prove it, and asks for a proposal from any page.</p>
 
-  <div class="home"><div class="node root"><b>Home</b><span>Drone footage of a full lineup on grass · 80 to 2,000+ guests</span></div></div>
-  <div class="stem"></div>
-  <div class="lanes">
-    <div class="lane sell">
-      <h3>Who it's for</h3>
-      <div class="node"><b>Corporate events</b><span>Year-ends, family days, conferences, launches</span></div>
-      <div class="node"><b>Food truck catering</b><span>Says the minimum, and that we cater rather than hire out trucks</span></div>
-      <div class="node"><b>Large &amp; public events</b><span>Festivals, markets, 1,000+ guests</span></div>
-      <div class="node"><b>For event planners</b><span>Agencies who book us for their clients</span></div>
+  <div class="site" role="img" aria-label="Sketch of the new site: menu, homepage and what sits under each menu item">
+    <div class="sitebar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">goodandproperfoodtrucks.co.za</span></div>
+    <div class="sitenav">
+      <b class="logo">Good &amp; Proper</b>
+      <ul><li>Events &#9662;</li><li>Food &amp; Trucks</li><li>Past Events</li><li>How It Works</li><li>About</li></ul>
+      <span class="cta">Get a proposal</span>
     </div>
-    <div class="lane prove">
-      <h3>Why trust us</h3>
-      <div class="node"><b>The lineup</b><span>Cuisines and trucks, real photos, dietary options</span></div>
-      <div class="node"><b>Our events</b><span>Case studies with guest counts and photos</span></div>
-      <div class="node"><b>How it works</b><span>Enquiry, proposal, lineup, event day. One contract, one invoice</span></div>
-      <div class="node"><b>Our story</b><span>Jade and Andrew, how it started</span></div>
-      <div class="node"><b>FAQ</b><span>Minimums, travel, dietary, deposits</span></div>
+    <div class="sitehero"><b>Home</b><span>Drone footage of a full lineup on grass. "Food trucks for 80 to 2,000+ guests." Logos of companies you have catered for (with their permission). One button: Get a proposal.</span></div>
+    <div class="menu">
+      <div class="col"><h3>Events</h3><ul>
+        <li><b>Year-end functions</b>The busiest season, booked from August</li>
+        <li><b>Staff &amp; family days</b>Big crowds, kids, all-day service</li>
+        <li><b>Conferences &amp; launches</b>Lunch served on a schedule</li>
+        <li><b>Festivals &amp; public events</b>1,000+ guests, council paperwork handled</li>
+        <li><b>Event planners</b>Agencies who book us for their clients</li></ul></div>
+      <div class="col"><h3>Food &amp; Trucks</h3><ul>
+        <li><b>The lineup</b>Every truck by cuisine, with real photos</li>
+        <li><b>Dietary needs</b>What each truck can cater for</li>
+        <li><b>Coffee, desserts &amp; bars</b>Good &amp; Proper's own service</li></ul></div>
+      <div class="col"><h3>Past Events</h3><ul>
+        <li><b>Case studies</b>Guest count, lineup and photos per event</li>
+        <li><b>What clients say</b>Google reviews, 5.0 from 29</li></ul></div>
+      <div class="col"><h3>How It Works</h3><ul>
+        <li><b>Enquiry to event day</b>One proposal covering every truck</li>
+        <li><b>Minimums by season</b>So small groups know before they ask</li>
+        <li><b>FAQ</b>Travel, power, deposits, and what we don't do</li></ul></div>
+      <div class="col"><h3>About</h3><ul>
+        <li><b>Jade and Andrew</b>How it started</li>
+        <li><b>The Acreage</b>Our own venue in Midrand</li></ul></div>
     </div>
-    <div class="lane act">
-      <h3>Take the next step</h3>
-      <div class="node"><b>Get a proposal</b><span>Five fields: name, phone, email, date, guests. Then a thank-you page</span></div>
-      <div class="node"><b>WhatsApp button</b><span>On every page</span></div>
-      <div class="node route"><b>Not a fit? Answered instantly</b><span>Under the minimum, weddings, or truck-only hire get a friendly reply, and smaller celebrations are offered The Acreage</span></div>
-    </div>
+    <div class="sitefoot">Footer: Contact &middot; WhatsApp &middot; The Acreage &middot; <b>Join as a vendor</b> &middot; <b>Vendor login</b> &middot; Privacy</div>
   </div>
+  <p class="note"><b>Behind the form:</b> enquiries under the season's minimum, weddings, or "can we hire a truck" get a friendly reply straight away, and smaller celebrations are offered The Acreage.</p>
 
   <div class="vendorband">
     <div>
       <span class="tag">New · for vendors</span>
       <h3>Vendor portal</h3>
-      <p>A separate door on the same site, for the trucks and suppliers you work with. Clients never see it.</p>
+      <p>A separate door on the same site, reached from the footer, for the trucks and suppliers you work with. It stays out of the main menu, so clients never come across it.</p>
     </div>
     <div class="vgrid">
       <div class="node"><b>Join the network</b><span>Public page where new vendors apply, with what you require up front</span></div>
@@ -372,8 +404,8 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
   <div class="tl">
     <div><b>Today</b><h3>Agree the structure</h3><p>Sitemap, minimums, what to show, who signs off.</p></div>
     <div><b>16 Dec to 15 Jan</b><h3>Website</h3><p>Homepage design for your notes from 16 December, your review on 11 January, live by 15 January.</p></div>
-    <div class="later"><b>January</b><h3>Your playbook</h3><p>Weekly 20-minute sessions while the site settles.</p></div>
-    <div class="later"><b>Phase two</b><h3>Vendor portal</h3><p>Scope agreed with you and Andrew first, then built on the new site.</p></div>
+    <div class="later"><b>January</b><h3>Your playbook</h3><p>Weekly 20-minute sessions while the site settles. Included in the current agreement.</p></div>
+    <div class="later"><b>Phase two</b><h3>Vendor portal</h3><p>Scope agreed with you and Andrew first, then built on the new site. Included in the current agreement.</p></div>
   </div>
 </section>
 
