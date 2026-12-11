@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Good &amp; Proper Website Structure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f7f4;--surface:#fff;--fg:#1d2420;--muted:#5d6a62;--line:#dde2dc;--accent:#1f6b4f;--accent-soft:#e3efe8;
+--warn:#8a5a00;--warn-soft:#f6ecd6;--new:#1d4f8a;--new-soft:#e3ecf7;
+--display:"Archivo",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121614;--surface:#1a201d;--fg:#e6ebe7;--muted:#9aa8a0;--line:#2c3531;--accent:#5cc59a;--accent-soft:#1d3329;--warn:#e2b45a;--warn-soft:#352a16;--new:#8fb8ec;--new-soft:#1b2838;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121614;--surface:#1a201d;--fg:#e6ebe7;--muted:#9aa8a0;--line:#2c3531;--accent:#5cc59a;--accent-soft:#1d3329;--warn:#e2b45a;--warn-soft:#352a16;--new:#8fb8ec;--new-soft:#1b2838;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 var(--body);padding:0 16px}
+main{max-width:1040px;margin:0 auto;padding-block:48px 96px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+h2{font-size:26px;font-weight:700;margin-top:56px;margin-bottom:8px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+h4{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.status{display:inline-block;margin:18px 0 6px;padding:6px 14px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:600;font-size:15px}
+.lead{color:var(--muted);max-width:66ch;margin:10px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:760px){.figs{grid-template-columns:1fr 1fr}}
+.fig{border-top:2px solid var(--line);padding-top:10px}
+.fig b{display:block;font:700 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;margin-top:18px}
+.meta{font-size:15px;color:var(--muted);margin:0 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+ul.plain{margin:0;padding-left:18px} ul.plain li{margin:2px 0}
+.find{margin:14px 0 0;padding-left:20px} .find li{margin:6px 0}
+.serp{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:16px 0 4px;background:var(--bg);max-width:640px}
+.serp p{margin:0} .sp{font-size:13px;font-weight:600} .su{font-size:14px;color:var(--muted)}
+.sh{font-size:19px;color:var(--new);margin:4px 0!important} .sd{font-size:15px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);width:60px}
+.why{color:var(--muted);font-size:14.5px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag.kept{background:var(--accent-soft);color:var(--accent)} .tag.new{background:var(--new-soft);color:var(--new)} .tag.check{background:var(--warn-soft);color:var(--warn)}
+.negs{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:12px 0 0}
+.negs li{border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:14.5px;background:var(--surface)}
+.qs{padding-left:20px} .qs li{margin:10px 0}
+.next{background:var(--accent-soft);border-radius:8px;padding:20px 22px;margin-top:22px}
+.next p{margin:0}
+.pages{display:flex;gap:18px;font-size:15px;margin:0 0 18px} .pages a{color:var(--accent)} .pages b{color:var(--fg)}
+
+.tree{list-style:none;margin:18px 0 0;padding:0;border-left:2px solid var(--line)}
+.tree>li{position:relative;padding:8px 0 8px 22px}
+.tree>li::before{content:"";position:absolute;left:0;top:22px;width:14px;border-top:2px solid var(--line)}
+.tree b{font-family:var(--display);font-size:17px}
+.url{display:inline-block;margin-left:8px;font-size:13.5px;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 9px;font-variant-numeric:tabular-nums}
+.tree span.d{display:block;color:var(--muted);font-size:15px}
+.tree li.home{padding-left:0} .tree li.home::before{display:none}
+.navmock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 16px;margin-top:18px}
+.navmock .lg{font:800 17px var(--display)} .navmock ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;flex:1;font-weight:600}
+.navmock .cta{background:var(--accent);color:#fff;border-radius:6px;padding:6px 12px;font-weight:600;font-size:15px}
+:root[data-theme="dark"] .navmock .cta{color:#121614}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .navmock .cta{color:#121614}}
+.page{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px 24px;margin-top:18px}
+.page h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.page .job{margin:4px 0 12px;color:var(--muted)}
+.page ol{margin:0;padding-left:22px} .page ol li{margin:4px 0}
+.page .ads{margin-top:14px;border-left:3px solid var(--new);background:var(--new-soft);border-radius:0 6px 6px 0;padding:10px 14px;font-size:15.5px}
+.page .ads b{color:var(--new)}
+.page .ask{margin-top:10px;border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 6px 6px 0;padding:10px 14px;font-size:15.5px}
+.page .ask b{color:var(--warn)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.flow small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.flow b{display:block;font-family:var(--display);font-size:16px;margin:4px 0}
+.flow span{font-size:14.5px;color:var(--muted)}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.v2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.v2 div{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.v2 b{display:block} .v2 span{font-size:14.5px;color:var(--muted)}
+@media(max-width:760px){.v2{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-nm-page="gp-website" data-nm-lead="Good &amp; Proper &middot; website structure &middot; for your comments">
+<main>
+<p class="pages"><b>Website structure</b><a href="../gp-ads/copy.html">Ad copy</a><a href="../gp-ads/keywords.html">Keywords and exclusions</a></p>
+<p class="eyebrow">Good &amp; Proper Food Trucks · New website</p>
+<h1>The new website, version 1: every page and the ads that lead to it</h1>
+<p class="status">Status: for your comments · homepage design follows from 16 December</p>
+<p class="lead">This is the first version of the new site, live by 15 January: four menu items, one button, and every page finished on day one. Each page is built for the searches that lead to it, so the ad, the page heading and the form all say the same thing. Press <b>Leave a note</b> and click anything you want changed or have an answer to.</p>
+
+<h2>The menu</h2>
+<div class="navmock" role="img" aria-label="The website menu">
+<span class="lg">Good &amp; Proper</span>
+<ul><li>Corporate Events</li><li>Food &amp; Trucks</li><li>Past Events</li><li>How It Works</li></ul>
+<span class="cta">Get a proposal</span>
+</div>
+<p class="meta" style="margin-top:10px">Footer: Contact · WhatsApp · The Acreage · Privacy. A WhatsApp button sits on every page.</p>
+
+<h2>Every page in version 1</h2>
+<ul class="tree">
+<li class="home"><b>Home</b><span class="url">/</span><span class="d">Food truck catering in Johannesburg, the minimum, and the way into everything else</span></li>
+<li><b>Corporate Events</b><span class="url">/corporate-events/</span><span class="d">Year-end functions, staff and family days, conferences and launches</span></li>
+<li><b>Food &amp; Trucks</b><span class="url">/food-trucks/</span><span class="d">The lineup by cuisine, dietary tags, and your own coffee, desserts and bars</span></li>
+<li><b>Past Events</b><span class="url">/past-events/</span><span class="d">Three to six events with guest counts, lineups and photos</span></li>
+<li><b>How It Works</b><span class="url">/how-it-works/</span><span class="d">Four steps, minimums by season, what we don't do, FAQ</span></li>
+<li><b>Get a proposal</b><span class="url">/get-a-proposal/</span><span class="d">Five fields, then a thank-you page at /thank-you/</span></li>
+<li><b>Privacy</b><span class="url">/privacy/</span><span class="d">Needed because the form collects people's details</span></li>
+</ul>
+<p class="meta" style="margin-top:12px">The current pages redirect to the new ones on launch day: the homepage stays the homepage, and /event-catering/ moves to /corporate-events/. Existing Google rankings and ads carry across.</p>
+
+<h2>How the Google Ads line up with the pages</h2>
+<p class="lead">Two campaigns, each with a clear job, as set out on the <a href="../gp-ads/keywords.html">keywords page</a>. Every ad group lands on the page that matches what the person searched, and the page heading repeats what the ad said. That match is what lifts Google's landing page rating, which today is below average on most keywords.</p>
+<div class="tw"><table>
+<thead><tr><th>Campaign</th><th>Ad group</th><th>Example searches</th><th>Ad headline they see</th><th>Lands on</th></tr></thead>
+<tbody><tr><td>Food truck catering, Johannesburg</td><td>Food truck hire</td><td class="why">"food truck hire", [food truck hire], [food trucks for hire]</td><td>Food Truck Hire, Fully Catered</td><td><b>Home</b></td></tr><tr><td>Food truck catering, Johannesburg</td><td>Johannesburg</td><td class="why">[food trucks johannesburg], [food truck catering johannesburg]</td><td>Food Truck Catering Gauteng</td><td><b>Home</b></td></tr><tr><td>Food truck catering, Johannesburg</td><td>By cuisine</td><td class="why">"mexican food truck hire" (only cuisines you run)</td><td>Food Truck Hire, Fully Catered</td><td><b>Food &amp; Trucks, filtered</b></td></tr><tr><td>Corporate and year-end catering</td><td>Corporate food trucks</td><td class="why">[food truck event hire], "corporate food trucks"</td><td>Corporate Food Truck Catering</td><td><b>Corporate Events, top</b></td></tr><tr><td>Corporate and year-end catering</td><td>Year-end functions</td><td class="why">"year end function catering", "staff party catering"</td><td>Corporate Year-End Catering</td><td><b>Corporate Events, year-end section</b></td></tr><tr><td>Corporate and year-end catering</td><td>Conferences, launches, family days</td><td class="why">"conference catering", "family day catering"</td><td>Food Trucks for Family Days</td><td><b>Corporate Events, matching section</b></td></tr><tr><td>Any</td><td>Your name</td><td class="why">good and proper food trucks</td><td>Good &amp; Proper Food Trucks</td><td><b>Home</b></td></tr></tbody>
+</table></div>
+
+<h3 style="margin-top:28px">From search to enquiry</h3>
+<div class="flow">
+<div><small>1 · Search</small><b>"year end function catering"</b><span>Someone booking their company's year-end</span></div>
+<div><small>2 · Ad</small><b>Corporate Year-End Catering</b><span>With the guest minimum in the ad, so small parties don't click</span></div>
+<div><small>3 · Page</small><b>Corporate Events, year-end section</b><span>Same words in the heading, form right there</span></div>
+<div><small>4 · Counted</small><b>Thank-you page</b><span>One enquiry counted once, so the ads learn what a real lead is</span></div>
+</div>
+
+<h3 style="margin-top:28px">Sitelinks under the ads</h3>
+<p class="lead" style="margin-top:4px">Corporate events · Our trucks · Past events · How it works · Get a proposal. Each one points at its page from launch day.</p>
+
+<h3 style="margin-top:28px">The minimum follows the season, in the ads and on the site</h3>
+<p class="lead" style="margin-top:4px">The ads currently say catering for 150+ guests, which is right for October to December. On 1 January the ads change to 80+ guests, and the site says both from launch. In October the ads go back to 150+.</p>
+
+<h2>Page by page</h2>
+<p class="lead">What goes on each page, in order, which ads land there, and the one thing we need you to decide.</p>
+<div class="page" id="p-home">
+<h3>Home<span class="url">goodandproperfoodtrucks.co.za/</span></h3>
+<p class="job">The page for everyone searching food trucks or food truck catering in Johannesburg, and for anyone who searches your name.</p>
+<p class="meta">On the page, top to bottom:</p>
+<ol><li><b>Heading:</b> "Food truck catering for events in Johannesburg", with drone footage of a full lineup and two buttons: Get a proposal and WhatsApp us.</li><li><b>The minimum, said plainly:</b> from 80 guests, 150 from October to December.</li><li><b>Companies you have catered for:</b> a row of logos.</li><li><b>The kinds of events you do:</b> three cards (year-end functions, family days, conferences and launches) that lead to Corporate Events.</li><li><b>A strip of trucks:</b> eight to ten real photos that lead to Food &amp; Trucks.</li><li><b>How it works in four steps:</b> enquiry, proposal, lineup confirmed, event day.</li><li><b>Three past events:</b> guest count, lineup and a photo each.</li><li><b>Your Google reviews:</b> 5.0 from 29.</li><li><b>A short note from Jade and Andrew.</b></li><li><b>The proposal form</b>, so nobody has to scroll back up.</li></ol>
+<div class="ads"><b>Google Ads:</b> the <b>Food truck catering, Johannesburg</b> campaign lands here: food truck hire, food trucks Johannesburg and food truck catering searches. Searches for "Good &amp; Proper" land here too. The heading says what the ad says, which is what Google checks when it rates a landing page.</div><div class="ask"><b>Your call:</b> is "Food truck catering for events in Johannesburg" the heading you want, and are you happy to show the minimum this plainly?</div>
+</div><div class="page" id="p-corporate-events">
+<h3>Corporate Events<span class="url">goodandproperfoodtrucks.co.za/corporate-events/</span></h3>
+<p class="job">The page for the person booking food for their company. It is where your biggest bookings come from, so it gets the most care.</p>
+<p class="meta">On the page, top to bottom:</p>
+<ol><li><b>Heading:</b> "Food truck catering for year-ends, family days and conferences", with the proposal form beside it on a computer and straight under it on a phone.</li><li><b>Year-end functions</b> (its own section, so an ad can link straight to it).</li><li><b>Staff and family days.</b></li><li><b>Conferences and product launches.</b></li><li><b>What a lineup looks like:</b> two examples, one for about 300 guests and one for about 1,200, showing trucks rather than prices.</li><li><b>The paperwork, handled:</b> the vendor certificates venues ask for, and the council submission for events over 500 guests.</li><li><b>Logos and one or two lines from corporate clients.</b></li><li><b>The proposal form again</b> at the bottom.</li></ol>
+<div class="ads"><b>Google Ads:</b> the <b>Corporate and year-end catering</b> campaign lands here. Its three ad groups each point at their own section: corporate food trucks at the top, year-end searches at the year-end section, and conference, launch and family day searches at theirs.</div><div class="ask"><b>Your call:</b> can we name the companies in the two lineup examples, or keep them anonymous?</div>
+</div><div class="page" id="p-food-trucks">
+<h3>Food &amp; Trucks<span class="url">goodandproperfoodtrucks.co.za/food-trucks/</span></h3>
+<p class="job">One page for "what food do you have". No separate pages per truck or per diet yet.</p>
+<p class="meta">On the page, top to bottom:</p>
+<ol><li><b>Filter buttons by cuisine:</b> burgers, pizza, Mexican, Asian, desserts, coffee and so on.</li><li><b>A card per truck:</b> real photo, cuisine, a line about the food, and dietary tags (vegetarian, kosher and so on).</li><li><b>Coffee, desserts and bars:</b> a big section for what Good &amp; Proper runs itself.</li><li><b>A note</b> that the lineup changes and every proposal confirms which trucks are free on your date.</li><li><b>Get a proposal button.</b></li></ol>
+<div class="ads"><b>Google Ads:</b> the <b>"Our trucks"</b> sitelink points here. Cuisine searches such as "mexican food truck hire" can land on the filtered view, but only for cuisines you actually run.</div><div class="ask"><b>Your call:</b> which trucks should appear on day one? We will build the list from the vendor list and photo shoot Steph is sending.</div>
+</div><div class="page" id="p-past-events">
+<h3>Past Events<span class="url">goodandproperfoodtrucks.co.za/past-events/</span></h3>
+<p class="job">Proof that you have done events like theirs, at their size.</p>
+<p class="meta">On the page, top to bottom:</p>
+<ol><li><b>Three to six events</b>, each with the kind of event, guest count, lineup and photos.</li><li><b>A line from the client</b> where they are happy to be quoted.</li><li><b>Google reviews.</b></li><li><b>Get a proposal button.</b></li></ol>
+<div class="ads"><b>Google Ads:</b> the <b>"Past events"</b> sitelink points here.</div><div class="ask"><b>Your call:</b> which events can we show, and can we name the client on each?</div>
+</div><div class="page" id="p-how-it-works">
+<h3>How It Works<span class="url">goodandproperfoodtrucks.co.za/how-it-works/</span></h3>
+<p class="job">Answers the questions that otherwise cost the team a reply.</p>
+<p class="meta">On the page, top to bottom:</p>
+<ol><li><b>The four steps</b>, from enquiry to event day.</li><li><b>Minimums by season:</b> 80 guests from January to September, 150 from October to December.</li><li><b>What we don't do:</b> weddings (with a link to The Acreage), hiring out a truck without catering, and events under the minimum.</li><li><b>FAQ:</b> travel outside Johannesburg, power and generators, space needed, deposits, dietary needs.</li><li><b>Get a proposal button.</b></li></ol>
+<div class="ads"><b>Google Ads:</b> the <b>"How it works"</b> sitelink points here. The ads already say "full catering only", so this page backs up what the ad promised.</div><div class="ask"><b>Your call:</b> anything on the "what we don't do" list you would rather not say in public?</div>
+</div><div class="page" id="p-get-a-proposal">
+<h3>Get a proposal and Thank you<span class="url">goodandproperfoodtrucks.co.za/get-a-proposal/</span></h3>
+<p class="job">The form, plus the page people see after sending it.</p>
+<p class="meta">On the page, top to bottom:</p>
+<ol><li><b>Five fields:</b> name, phone, email, event date, number of guests. Optional: kind of event and a message.</li><li><b>WhatsApp button</b> for people who prefer it.</li><li><b>Not a fit, answered straight away:</b> under the minimum, a wedding, or asking to hire a truck gets a friendly reply, and smaller celebrations are offered The Acreage.</li><li><b>Thank-you page</b> at /thank-you/ saying what happens next and when.</li></ol>
+<div class="ads"><b>Google Ads:</b> the <b>thank-you page is where an enquiry gets counted</b>. Each form sent counts once, so the bidding learns from real enquiries instead of taps on a phone number. Calls over a minute would count too; WhatsApp clicks are tracked but not counted as enquiries.</div><div class="ask"><b>Your call:</b> how soon should the thank-you page promise a reply? Same day, or within one working day?</div>
+</div>
+
+<h2>What we need to build it</h2>
+<div class="card">
+<ul class="plain">
+<li><b>From Steph:</b> the vendor list, the vendor photo shoot, and photos of past events. We have asked her for these this week.</li>
+<li><b>From you:</b> the answers in the amber boxes above, which client logos and past events we may show, and the phone and WhatsApp numbers for the site and the ads.</li>
+<li><b>Your yes on the ad copy and keywords</b> from 26 November, so the ads and the new pages change together.</li>
+</ul>
+</div>
+
+<h2>Version 2, from February</h2>
+<p class="lead">Added once version 1 is live and the ads and enquiries show which pages earn their place. Included in the current agreement.</p>
+<div class="v2">
+<div><b>A page per kind of event</b><span>When the ads show year-ends or festivals need a landing page of their own.</span></div>
+<div><b>Event planners</b><span>Once you decide to go after agencies.</span></div>
+<div><b>About</b><span>The full story behind the short note on the homepage.</span></div>
+<div><b>A page per truck</b><span>If people search for specific cuisines.</span></div>
+<div><b>More past events</b><span>Added as events are photographed.</span></div>
+<div><b>Vendor portal</b><span>Join as a vendor, vendor login and the compliance board, once you and Andrew agree the scope.</span></div>
+</div>
+
+<div class="next"><p><b>Next:</b> your notes on this page shape the homepage design, which you will see from 16 December. Review on 11 January, live by 15 January.</p></div>
+</main>
+<link rel="stylesheet" href="../social/notes.css">
+<script src="../social/notes.js"></script>
+</body>
+</html>
