@@ -40,6 +40,7 @@ body.learn #notes{display:block}
 #bar button.on{background:var(--acc)}#bar .sp{flex:1}#count{min-width:70px;text-align:center}
 @media (max-width:700px){#bar .hide-s{display:none}#notes{flex-basis:55%;font-size:17px}}
 @media print{html,body{overflow:visible;background:#fff}#bar,#notes{display:none!important}#app{position:static}.slide{display:block!important;position:relative!important;left:0!important;top:0!important;transform:none!important;page-break-after:always;margin:0 auto}.notes{display:block;width:1280px;margin:0 auto 20px;font-size:16px;page-break-after:always}}
+#jump{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:#0c0e13;white-space:nowrap}#jump button{flex:0 0 auto;background:#1f2430;color:#c9cedb;border:0;border-radius:14px;padding:5px 11px;font:600 13px -apple-system,Segoe UI,Inter,sans-serif;cursor:pointer}#jump button.cur{background:var(--acc);color:#fff}
 </style></head><body class="learn">
 <div id="app">
 <div id="stage">
@@ -359,19 +360,20 @@ body.learn #notes{display:block}
 
 </div>
 <div id="notes"></div>
+<div id="jump"><button data-s="3">1 About me</button><button data-s="4">2 Stories</button><button data-s="6">3 Oversell</button><button data-s="7">4 Handover</button><button data-s="8">5 Behind target</button><button data-s="9">6 Price cut</button><button data-s="10">7 RFP</button><button data-s="11">8 In-house</button><button data-s="12">9 Lost deal</button><button data-s="13">0 90 days</button><button data-s="14">S Skills</button><button data-s="15">Q Questions</button></div>
 <div id="bar">
 <button id="prev">&larr;</button><span id="count"></span><button id="next">&rarr;</button>
 <span class="sp"></span>
 <button id="tnotes" class="on">Notes: on</button><button id="fs" class="hide-s">Full screen</button>
-<span class="hide-s" style="opacity:.6">N notes &middot; F full screen</span>
+<span class="hide-s" style="opacity:.6">N notes &middot; F full screen &middot; 1-9, 0, S, Q jump</span>
 </div>
 </div>
 <script>
 const all=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage'),notes=document.getElementById('notes');
 let i=0;const vis=()=>document.body.classList.contains('learn')?all:all.filter(s=>!s.classList.contains('prep'));
 function fit(){const r=stage.getBoundingClientRect(),k=Math.min((r.width-24)/1280,(r.height-24)/720);all.forEach(s=>s.style.transform=`translate(-50%,-50%) scale(${k})`)}
-function show(){const v=vis();i=Math.max(0,Math.min(i,v.length-1));all.forEach(s=>s.classList.remove('on'));const s=v[i];s.classList.add('on');
-const n=s.querySelector('.notes');notes.innerHTML=n?n.innerHTML:'';notes.scrollTop=0;document.getElementById('count').textContent=(i+1)+' / '+v.length;location.hash=all.indexOf(s)+1;fit()}
+var show=function(){const v=vis();i=Math.max(0,Math.min(i,v.length-1));all.forEach(s=>s.classList.remove('on'));const s=v[i];s.classList.add('on');
+const n=s.querySelector('.notes');notes.innerHTML=n?n.innerHTML:'';notes.scrollTop=0;document.getElementById('count').textContent=(i+1)+' / '+v.length;location.hash=all.indexOf(s)+1;fit()};
 function go(d){i+=d;show()}
 function toggleNotes(){const cur=vis()[i];document.body.classList.toggle('learn');const on=document.body.classList.contains('learn');
 const b=document.getElementById('tnotes');b.textContent='Notes: '+(on?'on':'off');b.classList.toggle('on',on);const v=vis();i=Math.max(0,v.indexOf(cur));if(i<0)i=0;show()}
@@ -381,6 +383,12 @@ document.getElementById('fs').onclick=()=>document.fullscreenElement?document.ex
 document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}else if(e.key==='n'||e.key==='N')toggleNotes();else if(e.key==='f'||e.key==='F')document.getElementById('fs').click()});
 let tx=null;stage.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)go(dx<0?1:-1);tx=null});
 stage.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=stage.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)});
+const jb=[...document.querySelectorAll('#jump button')];
+function jump(n){const t=all[n-1];let v=vis();let k=v.indexOf(t);if(k<0)return;i=k;show()}
+jb.forEach(b=>b.onclick=()=>jump(+b.dataset.s));
+const keymap={};jb.forEach(b=>keymap[b.textContent[0].toLowerCase()]=+b.dataset.s);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const n=keymap[e.key.toLowerCase()];if(n){e.preventDefault();jump(n)}});
+const _show=show;show=function(){_show();const cur=all.indexOf(vis()[i])+1;jb.forEach(b=>b.classList.toggle('cur',+b.dataset.s===cur))};
 addEventListener('resize',fit);
 const h=parseInt(location.hash.slice(1));if(h>0){i=Math.max(0,vis().indexOf(all[h-1]))}show();
 </script>
