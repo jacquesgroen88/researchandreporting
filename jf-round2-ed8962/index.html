@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Jellyfish round 2: Jacques Groenewald</title>
+<style>
+:root{--ink:#1b1f2a;--mute:#5d6475;--line:#e4e6ec;--bg:#f4f4f7;--acc:#7a1450;--acc2:#b8306f;--soft:#f8eef4;--navy:#16203a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1a1d24;font-family:-apple-system,Segoe UI,Inter,Roboto,sans-serif;color:var(--ink);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#stage{flex:1;position:relative;min-height:0}
+.slide{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;padding:64px 80px;display:none;transform-origin:center center;border-radius:6px;overflow:hidden}
+.slide.on{display:block}
+.slide h1{font-size:54px;line-height:1.1;margin:0 0 18px;color:var(--navy);letter-spacing:-.5px}
+.slide h2{font-size:40px;line-height:1.15;margin:0 0 26px;color:var(--navy);letter-spacing:-.3px}
+.slide p,.slide li{font-size:25px;line-height:1.45}
+.slide ul{margin:0;padding-left:28px}.slide li{margin:0 0 14px}
+.kick{font-size:17px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:16px}
+.big{font-size:34px;line-height:1.3;color:var(--ink);max-width:1000px}
+.q{background:var(--navy);color:#fff}.q h1{color:#fff;font-size:50px;max-width:1050px}.q .kick{color:#ff9ccc}
+.q .ans{margin-top:44px;font-size:32px;line-height:1.35;border-left:6px solid #ff9ccc;padding-left:26px;max-width:1000px;color:#e9ecf5}
+.title{background:linear-gradient(135deg,var(--navy) 0%,#3a1240 100%);color:#fff}
+.title h1{color:#fff;font-size:64px;margin-top:150px}.title p{color:#cdd3e4;font-size:26px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.box{background:var(--bg);border-radius:14px;padding:22px 24px}.box h3{margin:0 0 8px;font-size:23px;color:var(--acc)}.box p{margin:0;font-size:21px;line-height:1.4}
+.stat{background:var(--soft);border-radius:14px;padding:20px 22px}.stat b{display:block;font-size:44px;color:var(--acc);line-height:1.05}.stat span{font-size:19px;line-height:1.35;display:block;margin-top:6px;color:var(--ink)}
+.step{display:flex;gap:20px;align-items:flex-start;margin-bottom:22px}.step .n{flex:0 0 52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step h3{margin:4px 0 4px;font-size:26px;color:var(--navy)}.step p{margin:0;font-size:21px;color:var(--mute)}
+.quote{font-size:30px;line-height:1.4;border-left:6px solid var(--acc);padding:6px 0 6px 26px;margin:0 0 30px;color:var(--navy)}
+.foot{position:absolute;left:80px;right:80px;bottom:30px;display:flex;justify-content:space-between;font-size:15px;color:#9aa0ae}
+.q .foot,.title .foot{color:#8f98b3}
+.arrow{color:var(--acc);font-weight:700}
+.prepbadge{display:inline-block;background:#ffe2a8;color:#7a4b00;font-weight:700;font-size:15px;padding:4px 10px;border-radius:6px;margin-bottom:14px;letter-spacing:.05em}
+.notes{display:none}
+#notes{display:none;flex:0 0 40%;background:#fffdf7;border-top:4px solid var(--acc);overflow:auto;padding:18px 26px 30px;font-size:18px;line-height:1.6}
+#notes h4{margin:14px 0 6px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+#notes p{margin:0 0 10px}#notes .say{font-size:19px;color:#1b1f2a}#notes ul{margin:4px 0 10px;padding-left:22px}
+body.learn #notes{display:block}
+#bar{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#11141a;color:#c9cedb;font-size:14px}
+#bar button{background:#2a2f3a;color:#fff;border:0;border-radius:6px;padding:8px 12px;font:600 14px inherit;cursor:pointer}
+#bar button.on{background:var(--acc)}#bar .sp{flex:1}#count{min-width:70px;text-align:center}
+@media (max-width:700px){#bar .hide-s{display:none}#notes{flex-basis:55%;font-size:17px}}
+@media print{html,body{overflow:visible;background:#fff}#bar,#notes{display:none!important}#app{position:static}.slide{display:block!important;position:relative!important;left:0!important;top:0!important;transform:none!important;page-break-after:always;margin:0 auto}.notes{display:block;width:1280px;margin:0 auto 20px;font-size:16px;page-break-after:always}}
+</style></head><body class="learn">
+<div id="app">
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide title">
+<div class="kick" style="color:#ff9ccc">Jellyfish &middot; Growth Director &middot; Round 2</div>
+<h1 style="margin-top:110px">Friday 11 December, 12:30</h1>
+<p>45 minutes on Google Meet with Rebecca Fuchs (Managing Director) and Maxine Gibb (Client Partner). Background, skills, situational scenarios, then your questions.</p>
+<div class="foot"><span>Jacques Groenewald</span><span>Arrows to move &middot; N for notes</span></div>
+<div class="notes">
+<h4>What this round is testing</h4>
+<p>Round 1 checked that you can do the job. Round 2 is the MD and a Client Partner asking: <b>can we trust him in front of our biggest prospects, and will he hand our delivery teams deals they can actually deliver?</b> Every answer should show both: you hunt hard, and you protect the people who deliver.</p>
+<h4>How to use this deck</h4>
+<p>Notes on: read each "Say it" out loud once. Then notes off (N) and talk from the slide. The situational slides (6 to 11) matter most today; the email says they'll ask scenarios.</p>
+<h4>AI notetaker</h4>
+<p>They record with an AI notetaker. That's fine, but it means everything you say is written down: no numbers you can't back up.</p>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+<div class="kick">Who's in the room</div>
+<h2>Two people, two different worries</h2>
+<div class="cols">
+<div class="box"><h3>Rebecca Fuchs, Managing Director</h3><p style="margin-bottom:12px">You'd report to her. One public profile lists her previous role as Senior Paid Media Operations Director at Jellyfish SA: check her LinkedIn before the call.</p><p><b>Her worry:</b> will he build real pipeline, and can he talk media credibly with clients?</p></div>
+<div class="box"><h3>Maxine Gibb, Client Partner</h3><p style="margin-bottom:12px">Client Partners own the relationship after the sale: client satisfaction, renewals and growing the account.</p><p><b>Her worry:</b> will he oversell, and will he hand clients over cleanly so she inherits a happy account, not a broken promise?</p></div>
+</div>
+<p class="big" style="margin-top:30px;font-size:27px"><span class="arrow">&rarr;</span> Speak to both: "I open the door, and I bring the delivery and client teams in early so we only sell what we can deliver brilliantly."</p>
+<div class="foot"><span>Jellyfish round 2</span><span>2</span></div>
+<div class="notes">
+<h4>Check before 12:00</h4>
+<ul><li>Open Rebecca's LinkedIn (the link is in Ofentse's email). Note her background: if she came up through paid media, expect sharper media questions.</li><li>Search Maxine Gibb on LinkedIn: which clients or sectors does she look after? Mention one if it fits naturally.</li><li>If your round 1 was with someone else, write down 3 things you told them. Don't contradict any of it today.</li></ul>
+<h4>Address both</h4>
+<p>Look at both faces on screen. When Maxine asks something, answer her, then add one line for Rebecca if it ties to revenue.</p>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+<div class="kick">Background &middot; Tell us about yourself</div>
+<h2>Seller, agency owner, buyer, builder</h2>
+<div class="step"><div class="n">1</div><div><h3>Commercial roots</h3><p>Planet Fitness: hired and ran sales teams of up to 20, clubs in the national top 5. Mediamark: managed the Microsoft MSN and Skype portfolio, campaigns for Unilever, Standard Bank, Absa.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>Agency owner</h3><p>Duel Digital 2015 to 2020: hired a team of 10, won and ran 40+ client accounts.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>The client side</h3><p>Since 2020: fractional head of marketing in the UK, US and SA. Three years with Ensinger UK, reporting to the MD.</p></div></div>
+<div class="step"><div class="n">4</div><div><h3>Why now</h3><p>I want to own a number in one business and build it over years, with a team behind me.</p></div></div>
+<div class="foot"><span>Jellyfish round 2</span><span>3</span></div>
+<div class="notes">
+<h4>Say it (about 90 seconds)</h4>
+<p class="say">"I started in sales. At Planet Fitness I hired and ran sales teams of up to 20, and our clubs were in the national top five. Then I moved to Mediamark, selling digital media, where I managed the Microsoft MSN and Skype portfolio and ran campaigns for brands like Unilever, Standard Bank and Absa."</p>
+<p class="say">"In 2015 I started my own agency, Duel Digital. I hired a team of ten, and we won and ran more than 40 client accounts. When Covid hit I moved into consulting, and since 2020 I've been a fractional head of marketing for companies in the UK, the US and South Africa. The longest was three years with Ensinger UK, reporting to their MD."</p>
+<p class="say">"So I've been the seller, the agency owner and the client who hires agencies. What I want now is to own a number in one business and build it properly. And this role, hunting new business for a team as strong as Jellyfish's, is exactly that."</p>
+<h4>Don't say</h4>
+<ul><li>"I worked for Microsoft." Mediamark, managing the Microsoft portfolio.</li><li>"My agency" about JCE Media today. It's a consultancy; Duel Digital was the agency.</li></ul>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+<div class="kick">Your key examples</div>
+<h2>Five stories that answer almost anything</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:18px">
+<div class="box"><h3>Mediamark</h3><p>Enterprise brands, sold through agencies. Top performer five months running.</p></div>
+<div class="box"><h3>Duel Digital</h3><p>Won 40+ accounts. Hired and led 10. Pitched and delivered.</p></div>
+<div class="box"><h3>Ensinger UK</h3><p>Won by pitching the MD, kept 3 years. LinkedIn CPL £69 &rarr; £16. Ran the in-housing handover.</p></div>
+<div class="box"><h3>Outbound Investment</h3><p>LinkedIn outbound + HubSpot: ~20 SQLs a week, calls booked +70%.</p></div>
+<div class="box"><h3>MyForeverBaby</h3><p>Meta said 2.05x. Real number: 3.6x. I trust data, not dashboards.</p></div>
+<div class="box"><h3>Izi Travel</h3><p>Every lead answered in under a minute; 95% quoted within the month.</p></div>
+</div>
+<div class="foot"><span>Jellyfish round 2</span><span>4</span></div>
+<div class="notes">
+<h4>Which story for which question</h4>
+<ul>
+<li><b>"A deal you're proud of"</b> &rarr; Ensinger: won by pitching the MD, kept for three years, measurable results.</li>
+<li><b>"Leading people"</b> &rarr; Duel Digital (10 people) and Planet Fitness (sales teams up to 20).</li>
+<li><b>"Building pipeline"</b> &rarr; Outbound Investment.</li>
+<li><b>"Data / honesty with clients"</b> &rarr; MyForeverBaby.</li>
+<li><b>"Speed, process, AI"</b> &rarr; Izi Travel.</li>
+<li><b>"Big brands"</b> &rarr; Mediamark.</li>
+</ul>
+<h4>Shape every story</h4>
+<p>Situation in one line, what <b>you</b> did in three lines, the result as a number, what you learned in one line. Keep it under 90 seconds and stop.</p>
+<h4>Careful</h4>
+<p>Your cover letter mentioned Vodacom, Omnicom and GroupM, and "Africa and the Middle East" for Mediamark. Only repeat those if they're true; they may ask.</p>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="slide q">
+<div class="kick">Situational scenarios</div>
+<h1>"What would you do if..."</h1>
+<div class="ans">One shape for every scenario: what I'd do first, who I'd bring in, and how I'd protect both the client and our team. Then one real example if I have one.</div>
+<div class="foot"><span>Slides 6 to 11</span><span>5</span></div>
+<div class="notes">
+<h4>How to answer scenarios</h4>
+<p>Don't rush. It's fine to say "Let me think about that for a second." Then: <b>first step, who you involve, the principle behind it, a real example</b>. Interviewers mark you on judgement, not speed.</p>
+<p>The theme that wins with this panel: <b>you never trade the delivery team's trust for a quick deal.</b></p>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+<div class="kick">Scenario &middot; Overselling</div>
+<h2>"A big prospect wants something our team can't deliver well."</h2>
+<div class="step"><div class="n">1</div><div><h3>Don't promise it in the room</h3><p>"Let me take that to our specialists and come back with what we can do brilliantly."</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>Bring delivery in early</h3><p>Ask the delivery lead and the Client Partner what's realistic before anything goes in a proposal.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Re-scope, or walk away</h3><p>Offer what we do well, or a phased plan. A deal that breaks the team in month three isn't a win.</p></div></div>
+<div class="foot"><span>Jellyfish round 2</span><span>6</span></div>
+<div class="notes">
+<h4>Say it (60 seconds; this one's for Maxine)</h4>
+<p class="say">"I wouldn't promise it in the room. I'd say: 'Let me take that to our specialists and come back with what we can do brilliantly.' Then I'd go to the delivery lead and the Client Partner before anything goes into a proposal, because they're the ones who live with the promise for the next two years."</p>
+<p class="say">"Usually there's a version we can deliver well, maybe phased, maybe a smaller first scope that earns the bigger one. And if there isn't, I'd rather walk away. A deal that breaks the team in month three costs more than it brings in."</p>
+<p class="say">"I've been on the other side of this. Running my own agency, I learned the hard way that every overpromise lands on the people delivering. And as a client-side head of marketing, I've watched agencies lose accounts because the pitch team promised what delivery couldn't do."</p>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+<div class="kick">Scenario &middot; The handover</div>
+<h2>"You've won a client. How do you hand it over?"</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<div class="box"><h3>Before signature</h3><p>Client Partner meets the client during the pitch, not after it. No surprises on either side.</p></div>
+<div class="box"><h3>A written handover</h3><p>What we promised, what success looks like to the client, who the people are, the risks I saw.</p></div>
+<div class="box"><h3>A joint kick-off</h3><p>I introduce the team myself, so the client's trust transfers with me in the room.</p></div>
+<div class="box"><h3>Stay close for 90 days</h3><p>A check-in at 30, 60 and 90 days. The first renewal is part of my win.</p></div>
+</div>
+<div class="foot"><span>Jellyfish round 2</span><span>7</span></div>
+<div class="notes">
+<h4>Say it (60 seconds; Maxine will care most)</h4>
+<p class="say">"The handover starts before the contract is signed. I'd want the Client Partner to meet the client during the pitch, so it never feels like the salesperson disappeared after the deal."</p>
+<p class="say">"Then a written handover: exactly what we promised, what success looks like in the client's words, who's who on their side, and any risks I picked up. Then a joint kick-off where I introduce the team myself, so the trust moves with me in the room. And I'd stay close for the first 90 days. I'd count the first renewal as part of my win, not just the signature."</p>
+<h4>If asked "have you done this before?"</h4>
+<p class="say">"At Ensinger I was on the receiving end in reverse: when they brought digital in-house, I ran the handover to their team. Writing down every system, process and contact made it smooth, and the MD offered to give feedback to my future clients."</p>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+<div class="kick">Scenario &middot; Pipeline behind</div>
+<h2>"It's month six and you're behind target."</h2>
+<div class="step"><div class="n">1</div><div><h3>Find the broken stage</h3><p>Not enough conversations, or conversations not turning into proposals, or proposals not closing? Each has a different fix.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>Tell Rebecca early, with a plan</h3><p>No surprises at month end. The numbers, the diagnosis and the next four weeks.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Fix it with activity I control</h3><p>More Google co-selling, warm intros from existing clients, events, and a short audit offer to open doors.</p></div></div>
+<div class="foot"><span>Jellyfish round 2</span><span>8</span></div>
+<div class="notes">
+<h4>Say it (60 seconds)</h4>
+<p class="say">"First I'd find which stage is broken, because 'behind' isn't one problem. If there aren't enough first conversations, it's a prospecting problem. If meetings don't turn into proposals, it's qualification or the offer. If proposals don't close, it's pricing, the pitch or the wrong buyer."</p>
+<p class="say">"Then I'd tell you early, with the numbers and a plan for the next four weeks. I'd much rather you hear it from me at month six than discover it at month nine."</p>
+<p class="say">"And I'd fix it with activity I control: more time with the Google sellers, asking happy clients for introductions, events, and leading with a short audit instead of a credentials deck. When the Outbound Investment pipeline needed more calls, adding structured LinkedIn outbound took calls booked up 70%."</p>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+<div class="kick">Scenario &middot; Price pressure</div>
+<h2>"Procurement wants 20% off, or they go elsewhere."</h2>
+<div class="step"><div class="n">1</div><div><h3>Find out what's really behind it</h3><p>Budget cap, a competing quote, or procurement doing its job? Ask before reacting.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>Trade scope, not price</h3><p>"We can get to that number. Here's what we'd take out." Never cut price for the same work.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Re-anchor on outcomes</h3><p>Show what the work returns, and what the cheaper option leaves on the table. Agree margin limits with Rebecca beforehand.</p></div></div>
+<div class="foot"><span>Jellyfish round 2</span><span>9</span></div>
+<div class="notes">
+<h4>Say it (60 seconds)</h4>
+<p class="say">"First I'd find out what's behind it: is there a hard budget cap, a cheaper competing quote, or is procurement simply doing its job? Each needs a different answer."</p>
+<p class="say">"Then I'd trade scope rather than price. 'We can work to that budget. Here's what we'd take out, and here's what that means for results.' Cutting price for the same work teaches the client our price was never real, and it squeezes the delivery team."</p>
+<p class="say">"And I'd bring it back to outcomes: what the work is expected to return, and what the cheaper option leaves on the table. Before any negotiation I'd agree with you where the floor is on margin, so I never discover it in the room."</p>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+<div class="kick">Scenario &middot; The pitch</div>
+<h2>"An RFP lands with two weeks to respond."</h2>
+<div class="step"><div class="n">1</div><div><h3>Go or no-go in 24 hours</h3><p>Can we win it, can we deliver it, is it worth it? Not every RFP deserves the team's time.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>One win theme</h3><p>The single problem we're solving for this client. Every section serves it.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Specialists own their parts, I own the story</h3><p>Paid, SEO and data write their sections; I own the narrative and the commercials. Delivery people in the room.</p></div></div>
+<div class="foot"><span>Jellyfish round 2</span><span>10</span></div>
+<div class="notes">
+<h4>Say it (60 seconds)</h4>
+<p class="say">"First a quick go or no-go: can we win it, can we deliver it, and is it worth the team's time? If we weren't talking to them before the RFP landed, our chances are lower, so I'd look hard at that."</p>
+<p class="say">"If it's a go, we agree one win theme on day one: the single problem we're solving for this client. The paid media, SEO and data specialists own their sections, and I own the story and the commercials so it reads as one team, not five. We rehearse, and the people who'll actually do the work present it. Clients buy the team, not the deck."</p>
+<h4>If they ask "and if we lose?"</h4>
+<p class="say">"Ask for a debrief every time, and write down what we'd change. Losing is useful if you learn something; it's expensive if you don't."</p>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+<div class="kick">Scenario &middot; Client wants to in-house</div>
+<h2>"A prospect says they're building an in-house team instead."</h2>
+<div class="quote">"Good. That's a conversation I know from the inside."</div>
+<ul>
+<li>Ensinger UK brought digital in-house after three years with me, and I ran the handover.</li>
+<li>In-house teams still need help with data, measurement, specialist skills and training.</li>
+<li>Jellyfish's in-housing work and Jellyfish Training fit exactly that gap: "we help you build it".</li>
+</ul>
+<div class="foot"><span>Jellyfish round 2</span><span>11</span></div>
+<div class="notes">
+<h4>Say it (60 seconds; your most original angle)</h4>
+<p class="say">"I'd treat that as an opening, not an objection, because I know the in-housing conversation from the inside. After three years with me as their fractional head of digital, Ensinger UK brought it in-house, and I ran the handover. I saw what breaks: measurement, specialist skills like programmatic and data, and training the new team."</p>
+<p class="say">"So instead of fighting the decision, I'd help them do it well: the parts they keep, the parts we run, and training to get their people up to speed. That's where Jellyfish's in-housing work and Jellyfish Training fit perfectly. You keep the client, just in a different shape."</p>
+</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+<div class="kick">Skills &middot; Be straight about the gaps</div>
+<h2>What I bring, and what I'd learn fast</h2>
+<div class="cols">
+<div class="box"><h3>Strong</h3><p>Hunting and closing, pitching with specialist teams, hands-on Google Ads, GA4 and Tag Manager, CRM pipeline discipline (HubSpot RevOps certified, Pipedrive, Zoho), AI in daily work.</p></div>
+<div class="box"><h3>Learning fast</h3><p>Not hands-on with DV360, CM360, SA360 or BigQuery. I know what they're for and the commercial case. Certifications in month one; specialists in the room for the technical depth.</p></div>
+</div>
+<div class="box" style="margin-top:22px;background:var(--soft)"><h3>The AI angle</h3><p>I run AI visibility audits: asking ChatGPT, Perplexity and Google's AI what they recommend in a category. Jellyfish's Share of Model work speaks to the same question brands are starting to ask.</p></div>
+<div class="foot"><span>Jellyfish round 2</span><span>12</span></div>
+<div class="notes">
+<h4>Say it if asked about GMP or Google Cloud</h4>
+<p class="say">"I'm hands-on with Google Ads, GA4 and Tag Manager. I know what DV360, CM360, SA360 and BigQuery do and the commercial case for moving a brand onto them, but I haven't run them hands-on. I'd do the certifications in my first month, and in pitches I'd bring in our specialists, same as any technical enterprise sale."</p>
+<h4>Salesforce</h4>
+<p>Your cover note said pipeline discipline in Salesforce is normal for you. If you haven't actually used Salesforce, say: "My pipelines have been in HubSpot, Pipedrive and Zoho. Salesforce works the same way, and I'd be up to speed in a week." Don't claim more.</p>
+<h4>Share of Model</h4>
+<p>Jellyfish markets a Share of Model platform (how brands show up in AI models). Mention it lightly as a question: "How are SA brands responding to Share of Model?" Don't describe its features; you haven't used it.</p>
+</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+<div class="kick">Your questions</div>
+<h2>Ask two each</h2>
+<div class="cols">
+<div><h3 style="color:var(--acc);font-size:24px;margin:0 0 12px">For Rebecca</h3><ul>
+<li>What does a great first year look like, as a number?</li>
+<li>Where do the best new clients come from today: Google, global Brandtech accounts, or outbound?</li>
+<li>Which two or three SA brands would you most like to win?</li></ul></div>
+<div><h3 style="color:var(--acc);font-size:24px;margin:0 0 12px">For Maxine</h3><ul>
+<li>What makes a new client a joy to inherit, and what makes it painful?</li>
+<li>How do Growth and Client Partners work together today?</li>
+<li>What do you enjoy most about life at Jellyfish?</li></ul></div>
+</div>
+<div class="foot"><span>Jellyfish round 2</span><span>13</span></div>
+<div class="notes">
+<h4>Why these work</h4>
+<p>The email invites questions about life at Jellyfish, so ask Maxine the culture one. Her "joy to inherit" answer tells you exactly how to work with her, and shows you're already thinking like a teammate.</p>
+<h4>Close</h4>
+<p class="say">"Thank you both. I'm even more excited than after the first conversation. I'd love to be the person bringing new brands to your teams, and handing them over in a way that makes your job easier, Maxine."</p>
+<h4>If they ask about next steps</h4>
+<p>"What's the next step, and is there anything you'd like me to send through?"</p>
+</div>
+</section>
+
+<!-- 14 prep -->
+<section class="slide prep">
+<div class="prepbadge">PREP ONLY &middot; HIDDEN IN PRESENT MODE</div>
+<h2>Before 12:30</h2>
+<div class="cols">
+<div><ul>
+<li style="font-size:20px">Test the Meet link: <b>meet.google.com/zny-tcgn-bgt</b>. Laptop, not phone.</li>
+<li style="font-size:20px">Quiet room, light in front, camera at eye level, power and hotspot backup.</li>
+<li style="font-size:20px">Read Rebecca's and Maxine's LinkedIn profiles.</li>
+<li style="font-size:20px">Write down five SA target brands and one reason for each.</li>
+</ul></div>
+<div><ul>
+<li style="font-size:20px">Salary if asked: "Around R1.1m all in, open on the split." Same as your application.</li>
+<li style="font-size:20px">Office days: decide how often you'll do Vaalpark to Rosebank before they ask.</li>
+<li style="font-size:20px">Never "worked for Microsoft". No $8M pipeline, CAC -35% or two exits.</li>
+<li style="font-size:20px">Portfolio ready: jcereports.netlify.app/jacques-groenewald/v11/growth</li>
+</ul></div>
+</div>
+<div class="foot"><span>Not for screen-share</span><span>Prep</span></div>
+<div class="notes"><h4>Last thing</h4><p>They invited you back, so round 1 went well. Today is about trust: show you hunt hard and protect the team. Slow down, look at both of them, and finish answers cleanly.</p></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="bar">
+<button id="prev">&larr;</button><span id="count"></span><button id="next">&rarr;</button>
+<span class="sp"></span>
+<button id="tnotes" class="on">Notes: on</button><button id="fs" class="hide-s">Full screen</button>
+<span class="hide-s" style="opacity:.6">N notes &middot; F full screen</span>
+</div>
+</div>
+<script>
+const all=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage'),notes=document.getElementById('notes');
+let i=0;const vis=()=>document.body.classList.contains('learn')?all:all.filter(s=>!s.classList.contains('prep'));
+function fit(){const r=stage.getBoundingClientRect(),k=Math.min((r.width-24)/1280,(r.height-24)/720);all.forEach(s=>s.style.transform=`translate(-50%,-50%) scale(${k})`)}
+function show(){const v=vis();i=Math.max(0,Math.min(i,v.length-1));all.forEach(s=>s.classList.remove('on'));const s=v[i];s.classList.add('on');
+const n=s.querySelector('.notes');notes.innerHTML=n?n.innerHTML:'';notes.scrollTop=0;document.getElementById('count').textContent=(i+1)+' / '+v.length;location.hash=all.indexOf(s)+1;fit()}
+function go(d){i+=d;show()}
+function toggleNotes(){const cur=vis()[i];document.body.classList.toggle('learn');const on=document.body.classList.contains('learn');
+const b=document.getElementById('tnotes');b.textContent='Notes: '+(on?'on':'off');b.classList.toggle('on',on);const v=vis();i=Math.max(0,v.indexOf(cur));if(i<0)i=0;show()}
+document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
+document.getElementById('tnotes').onclick=toggleNotes;
+document.getElementById('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}else if(e.key==='n'||e.key==='N')toggleNotes();else if(e.key==='f'||e.key==='F')document.getElementById('fs').click()});
+let tx=null;stage.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)go(dx<0?1:-1);tx=null});
+stage.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=stage.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)});
+addEventListener('resize',fit);
+const h=parseInt(location.hash.slice(1));if(h>0){i=Math.max(0,vis().indexOf(all[h-1]))}show();
+</script>
+</body></html>
