@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Good &amp; Proper Vendor Portal</title>
+<meta name="description" content="Prototype of the Good & Proper vendor compliance portal: COAs, gas certificates and IDs in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --black:#000; --ink:#16150F; --muted:#696455; --faint:#9A9483;
+  --cream:#FCF8EC; --paper:#FFFFFF; --sand:#F3EEDD; --line:#E6DFCB;
+  --coral:#FF5E3E; --coral-ink:#C44830; --coral-bg:#FFE9E2; --blue:#204CE5; --blue-bg:#E7ECFD;
+  --ok:#1D6F45; --ok-bg:#E1F0E6; --warn:#8F5A00; --warn-bg:#FBEDCF; --bad:#B42318; --bad-bg:#FBE3DF;
+  --miss:#5E5A4D; --miss-bg:#ECE7D8;
+  --font:'Jost',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{background:var(--black);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;position:sticky;top:0;z-index:30}
+.top img{height:38px;width:auto;display:block}
+.top .ttl{font-weight:500;letter-spacing:.22em;text-transform:uppercase;font-size:12.5px;padding-left:16px;border-left:1px solid #3a3a3a;white-space:nowrap}
+.top .sp{flex:1}
+.seg{display:inline-flex;background:#1d1d1d;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:#cfcfcf;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:#000}
+.tourbtn{border:0;background:var(--coral);color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.tourbtn:hover{background:#ff7556}
+.proto{background:var(--sand);border-bottom:1px solid var(--line);padding:7px 20px;font-size:13px;color:var(--muted)}
+.proto b{color:var(--ink);font-weight:600}
+
+/* shell */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 92px)}
+.side{border-right:1px solid var(--line);padding:20px 12px;background:var(--cream)}
+.side .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);padding:0 12px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:9px 12px;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--ink)}
+.nav button:hover{background:var(--sand)}
+.nav button[aria-current="page"]{background:var(--black);color:#fff}
+.nav button .ic{width:18px;height:18px;flex:none}
+.nav .badge{margin-left:auto;background:var(--coral);color:#fff;border-radius:999px;font-size:11.5px;font-weight:600;padding:1px 7px}
+.side .note{margin:22px 12px 0;padding:12px;border:1.5px dashed var(--line);border-radius:var(--r);font-size:12.5px;color:var(--muted)}
+main{padding:28px 32px 120px;min-width:0}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.hd h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.hd p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.eyebrow{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--coral-ink);font-weight:600;margin-bottom:6px}
+.back{border:0;background:none;padding:0;color:var(--blue);font-weight:500;margin-bottom:10px;font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--paper);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn:hover{background:var(--sand)}
+.btn.pri{background:var(--black);color:#fff;border-color:var(--black)}
+.btn.pri:hover{background:#2a2a2a}
+.btn.wa{background:#1F8F55;border-color:#1F8F55;color:#fff}
+.btn.wa:hover{background:#18784a}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{padding:5px 11px;font-size:12.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px 2px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.miss{background:var(--miss-bg);color:var(--miss)}
+.chip.rev{background:var(--blue-bg);color:var(--blue)}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.pad{padding:18px 20px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:16px 18px;border-radius:14px;background:var(--paper);border:1px solid var(--line);text-align:left;border-top:4px solid var(--line)}
+.kpi:hover{border-color:var(--ink)}
+.kpi .n{font-size:34px;font-weight:600;line-height:1}
+.kpi .l{font-size:13.5px;color:var(--muted);margin-top:6px}
+.kpi.ok{border-top-color:var(--ok)} .kpi.ok .n{color:var(--ok)}
+.kpi.warn{border-top-color:#D9932B} .kpi.warn .n{color:var(--warn)}
+.kpi.bad{border-top-color:var(--bad)} .kpi.bad .n{color:var(--bad)}
+.kpi.rev{border-top-color:var(--blue)} .kpi.rev .n{color:var(--blue)}
+.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:20px}
+.sec-t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sec-t h2{font-size:17px;font-weight:600}
+.sec-t a,.link{color:var(--blue);font-weight:500;font-size:13.5px;background:none;border:0;padding:0}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .who{flex:1;min-width:0}
+.list .who b{display:block;font-weight:600}
+.list .who span{font-size:13px;color:var(--muted)}
+.clickrow{cursor:pointer}
+.clickrow:hover{background:#FFFDF6}
+.bar{height:8px;border-radius:999px;background:var(--sand);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+
+/* vendor table */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters select,.filters input{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-size:14px}
+.filters input{min-width:220px}
+.vt{width:100%;border-collapse:collapse}
+.vt th{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.vt td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.vt tr:last-child td{border-bottom:0}
+.vt tbody tr{cursor:pointer}
+.vt tbody tr:hover{background:#FFFDF6}
+.vt .nm b{display:block;font-weight:600}
+.vt .nm span{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.d{font-size:11.5px;font-weight:600;border-radius:5px;padding:2px 6px}
+.d.ok{background:var(--ok-bg);color:var(--ok)} .d.warn{background:var(--warn-bg);color:var(--warn)} .d.bad{background:var(--bad-bg);color:var(--bad)} .d.miss{background:var(--miss-bg);color:var(--miss)} .d.rev{background:var(--blue-bg);color:var(--blue)}
+
+/* vendor profile */
+.vp-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.avatar{width:58px;height:58px;border-radius:14px;background:var(--black);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;letter-spacing:.04em;flex:none}
+.docs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.doc{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.doc h3{font-size:15.5px;font-weight:600}
+.doc .meta{font-size:13.5px;color:var(--muted)}
+.doc .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.coa-t{width:100%;border-collapse:collapse;font-size:14px}
+.coa-t td,.coa-t th{padding:11px 16px;border-top:1px solid var(--line);text-align:left}
+.coa-t th{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;border-top:0}
+.timeline{list-style:none;margin:0;padding:0 20px 8px}
+.timeline li{padding:10px 0 10px 18px;border-left:2px solid var(--line);position:relative;font-size:13.5px}
+.timeline li::before{content:"";position:absolute;left:-6px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--coral)}
+.timeline time{display:block;color:var(--faint);font-size:12.5px}
+
+/* review */
+.rv{grid-template-columns:minmax(0,320px) minmax(0,1fr)}
+.rv-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:14px 18px;border-top:1px solid var(--line)}
+.rv-item:first-child{border-top:0}
+.rv-item[aria-current="true"]{background:var(--sand);box-shadow:inset 3px 0 0 var(--coral)}
+.rv-item b{display:block}
+.rv-item span{font-size:13px;color:var(--muted)}
+.paperdoc{background:#fff;border:1px solid var(--line);border-radius:8px;aspect-ratio:1/1.3;max-height:420px;margin:0 auto;padding:26px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 24px -14px rgba(0,0,0,.35);transform:rotate(-.6deg);max-width:320px;width:100%}
+.paperdoc .pl{height:9px;border-radius:4px;background:#ECE8DC}
+.paperdoc .pl.h{height:14px;width:70%;background:#D9D3C2}
+.paperdoc .stamp{margin-top:auto;align-self:flex-end;width:74px;height:74px;border-radius:50%;border:3px solid #9DB2F0;opacity:.8}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:16px 0}
+.field label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:3px}
+.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.checks{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px;font-size:14px}
+.checks label{display:flex;gap:9px;align-items:center}
+.checks input{width:17px;height:17px;accent-color:var(--black)}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.reasons button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.reasons button[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ok);font-size:18px;margin-bottom:4px}
+
+/* events */
+.evs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ev{padding:16px 18px;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;display:flex;flex-direction:column;gap:8px}
+.ev[aria-current="true"]{border-color:var(--black);box-shadow:0 0 0 1px var(--black)}
+.ev .date{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--coral-ink);font-weight:600}
+.ev h3{font-size:16px;font-weight:600}
+.ev .meta{font-size:13.5px;color:var(--muted)}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.rule{font-size:12.5px;border-radius:6px;padding:3px 9px;background:var(--sand);font-weight:500}
+.rule.hot{background:var(--coral-bg);color:var(--coral-ink)}
+.lt{width:100%;border-collapse:collapse;font-size:14px}
+.lt th{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lt td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.lt tr:last-child td{border-bottom:0}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;font-weight:700;font-size:13px}
+.mk.y{background:var(--ok-bg);color:var(--ok)} .mk.n{background:var(--bad-bg);color:var(--bad)} .mk.r{background:var(--blue-bg);color:var(--blue)} .mk.na{background:transparent;color:var(--faint)}
+.why{font-size:12.5px;color:var(--bad);margin-top:3px}
+.why.r{color:var(--blue)}
+.ready{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ready .big{font-size:26px;font-weight:600}
+
+/* reminders + rules */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.step{padding:16px 18px;border-left:1px solid var(--line)}
+.step:first-child{border-left:0}
+.step .when{font-size:24px;font-weight:600}
+.step .what{font-size:13.5px;color:var(--muted)}
+.toggle{width:40px;height:23px;border-radius:999px;background:var(--black);position:relative;border:0;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:20px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle[aria-pressed="false"]{background:#CFC8B4}
+.toggle[aria-pressed="false"]::after{left:3px}
+.rulecards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rc{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.rc .top2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rc h3{font-size:16px;font-weight:600}
+.rc p{margin:0;font-size:13.5px;color:var(--muted)}
+.rc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:13.5px}
+.rc dt{color:var(--faint)}
+.rc dd{margin:0;font-weight:500}
+.add{border:1.5px dashed #CFC6AE;background:transparent;border-radius:14px;padding:18px 20px;text-align:left;color:var(--muted)}
+.add b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
+.add:hover{border-color:var(--ink)}
+
+/* whatsapp bubble */
+.wa-wrap{background:#E9E1D5;border-radius:12px;padding:16px}
+.bubble{background:#fff;border-radius:10px 10px 10px 2px;padding:10px 12px 18px;max-width:330px;font-size:14px;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.08);white-space:pre-line}
+.bubble .t{position:absolute;right:9px;bottom:4px;font-size:10.5px;color:#8a8a8a}
+.bubble .lk{color:#1a73c9;text-decoration:underline}
+.bubble .from{font-weight:600;font-size:12.5px;color:#1F8F55;display:block;margin-bottom:2px}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(10,9,6,.55);display:grid;place-items:center;padding:20px;z-index:60}
+.modal{background:var(--cream);border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.modal .mh{padding:18px 22px 0;display:flex;justify-content:space-between;gap:12px}
+.modal .mh h2{font-size:19px;font-weight:600}
+.modal .mb{padding:14px 22px 22px}
+.x{border:0;background:var(--sand);width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--black);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:70;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center}
+.linkbox{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;font-size:13.5px;margin:12px 0}
+.linkbox code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit;color:var(--blue)}
+
+/* tour */
+.tour{position:fixed;right:22px;bottom:22px;width:360px;max-width:calc(100% - 28px);background:var(--black);color:#fff;border-radius:16px;padding:16px 18px;z-index:50;box-shadow:0 24px 50px -18px rgba(0,0,0,.6)}
+.tour .k{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--coral);font-weight:600}
+.tour p{margin:6px 0 12px;font-size:14.5px;line-height:1.5;color:#eee}
+.tour .tb{display:flex;gap:8px;align-items:center}
+.tour .tb .sp{flex:1}
+.tour button{border:0;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px}
+.tour .nx{background:var(--coral);color:#fff}
+.tour .pv{background:#262626;color:#ddd}
+.tour .cl{background:transparent;color:#aaa;padding:7px 6px}
+.tdots{display:flex;gap:4px}
+.tdots i{width:6px;height:6px;border-radius:50%;background:#444}
+.tdots i.on{background:var(--coral)}
+
+/* vendor phone view */
+.vendorstage{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:40px;align-items:start;max-width:1040px}
+.vs-copy h1{font-size:30px;font-weight:600;margin-bottom:10px}
+.vs-copy p{color:var(--muted);max-width:52ch}
+.vs-steps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vs-steps button{width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.vs-steps button[aria-current="true"]{border-color:var(--black)}
+.vs-steps .n{width:26px;height:26px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.vs-steps button[aria-current="true"] .n{background:var(--coral);color:#fff}
+.vs-steps b{display:block;font-weight:600;font-size:14.5px}
+.vs-steps span{font-size:13px;color:var(--muted)}
+.phone{width:390px;max-width:100%;height:760px;border-radius:46px;background:#111;padding:12px;box-shadow:0 40px 70px -30px rgba(0,0,0,.55)}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--cream);display:flex;flex-direction:column;position:relative}
+.sbar{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600}
+.pscroll{flex:1;overflow:auto}
+.ph-head{background:var(--black);color:#fff;padding:14px 20px 18px}
+.ph-head img{height:30px;display:block;margin-bottom:12px}
+.ph-head h2{font-size:21px;font-weight:600}
+.ph-head p{margin:2px 0 0;font-size:13.5px;color:#cfcfcf}
+.ph-body{padding:16px}
+.ph-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.ph-card h3{font-size:15px;font-weight:600}
+.ph-card .meta{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.ph-btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-weight:600;font-size:15px;background:var(--black);color:#fff;text-align:center}
+.ph-btn.coral{background:var(--coral)}
+.ph-btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.ph-btn[disabled]{opacity:.4}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.ring{width:54px;height:54px;flex:none}
+.wa-top{background:#1F7A57;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.wa-top .av{width:36px;height:36px;border-radius:50%;background:#000;display:grid;place-items:center;overflow:hidden}
+.wa-top .av img{width:30px}
+.wa-top b{display:block;font-size:15px}
+.wa-top span{font-size:12px;opacity:.85}
+.wa-bg{background:#E9E1D5;flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pick button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:18px 10px;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pick button svg{width:28px;height:28px}
+.thumb{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--ok);border-radius:12px;padding:10px;margin:12px 0}
+.thumb .th{width:46px;height:58px;border-radius:6px;background:#F1EDE1;border:1px solid var(--line)}
+.ph-field{margin:12px 0}
+.ph-field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.ph-field input,.ph-field select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:15px}
+.done-ic{width:72px;height:72px;border-radius:50%;background:var(--ok-bg);display:grid;place-items:center;margin:30px auto 16px}
+
+@media (max-width:1100px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.rv{grid-template-columns:1fr}
+  .docs,.evs{grid-template-columns:1fr 1fr}
+  .vendorstage{grid-template-columns:1fr;justify-items:center}
+  .vs-copy{max-width:520px}
+}
+@media (max-width:760px){
+  .top{padding:10px 14px;gap:10px;flex-wrap:wrap;position:static}
+  .top .ttl{display:none}
+  .top img{height:30px}
+  .proto{padding:7px 14px}
+  .shell{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;position:sticky;top:0;z-index:20;overflow-x:auto}
+  .side .lbl,.side .note{display:none}
+  .nav{flex-direction:row;gap:4px}
+  .nav button{white-space:nowrap;padding:8px 12px;font-size:14px}
+  .nav button .ic{display:none}
+  main{padding:20px 14px 150px}
+  .hd h1{font-size:23px}
+  .docs,.evs,.rulecards,.fields{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .step:nth-child(3){border-left:0}
+  .filters input{min-width:0;flex:1}
+  .vt thead{display:none}
+  .vt,.vt tbody,.vt tr,.vt td{display:block;width:100%}
+  .vt tr{padding:12px 16px;border-bottom:1px solid var(--line)}
+  .vt td{border:0;padding:3px 0}
+  .vt td.hide-m{display:none}
+  .lt thead{display:none}
+  .lt,.lt tbody,.lt tr,.lt td{display:block;width:100%}
+  .lt tr{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .lt td{border:0;padding:3px 0}
+  .lt td[data-l]::before{content:attr(data-l);display:inline-block;min-width:110px;font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  .lt td[data-l]{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .tour{right:14px;left:14px;bottom:14px;width:auto}
+  .phone{height:700px;border-radius:40px;padding:10px}
+  .screen{border-radius:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="assets/gp-logo-white.png" alt="Good &amp; Proper Food Trucks">
+  <div class="ttl">Vendor Portal</div>
+  <div class="sp"></div>
+  <div class="seg" role="group" aria-label="Whose view">
+    <button id="m-team" aria-pressed="true">Team view</button>
+    <button id="m-vendor" aria-pressed="false">Vendor's phone</button>
+  </div>
+  <button class="tourbtn" id="tourStart">Take the tour</button>
+</header>
+<div class="proto"><b>Prototype.</b> The vendors, dates and documents below are samples made up to show how it works. Click anything.</div>
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+(function(){
+const TODAY = new Date('2026-12-17T00:00:00');
+const DAY = 864e5;
+const d = s => new Date(s+'T00:00:00');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = s => { if(!s) return ''; const x=d(s); return x.getDate()+' '+MON[x.getMonth()]+' '+x.getFullYear(); };
+const fmtShort = s => { const x=d(s); return x.getDate()+' '+MON[x.getMonth()]; };
+const days = (s, from=TODAY) => Math.round((d(s)-from)/DAY);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const initials = n => n.replace(/&/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const WARN_DAYS = 60;
+
+/* ---------- sample data ---------- */
+const vendors = [
+ {id:'coal', name:'Coal & Crust Pizza', cuisine:'Wood-fired pizza', owner:'Sipho Mokoena', first:'Sipho', phone:'082 *** 4471',
+  coas:[{region:'JHB Region A',exp:'2027-08-30'},{region:'JHB Region C',exp:'2027-05-11'},{region:'Ekurhuleni',exp:'2027-03-02'}], gas:'2027-01-14', idDoc:true, staff:0},
+ {id:'bao', name:'Bao Wow Buns', cuisine:'Steamed bao', owner:'Lerato Khumalo', first:'Lerato', phone:'071 *** 0932',
+  coas:[{region:'JHB Region B',exp:'2027-09-18'}], gas:'2029-06-02', idDoc:true, staff:0},
+ {id:'mama', name:"Mama Thandi's Kitchen", cuisine:'Home-style African', owner:'Thandi Ndlovu', first:'Thandi', phone:'083 *** 5520',
+  coas:[{region:'JHB Region D',exp:'2026-12-02'}], gas:'2028-04-10', idDoc:true, staff:0},
+ {id:'taco', name:'Taco Truck 27', cuisine:'Mexican street food', owner:'Diego Fernandes', first:'Diego', phone:'076 *** 1184',
+  coas:[{region:'JHB Region A',exp:'2027-07-01'}], gas:null, idDoc:true, staff:0},
+ {id:'grill', name:'The Rolling Grill', cuisine:'Smash burgers', owner:'Pieter van Wyk', first:'Pieter', phone:'082 *** 7710',
+  coas:[{region:'JHB Region A',exp:'2027-11-20'},{region:'Ekurhuleni',exp:'2027-10-05'}], gas:'2030-02-14', idDoc:true, staff:6},
+ {id:'churro', name:'Churro Chaps', cuisine:'Churros and dips', owner:'Kyle Peters', first:'Kyle', phone:'072 *** 3398',
+  coas:[{region:'Ekurhuleni',exp:'2027-01-29'}], gas:'2027-09-09', idDoc:true, staff:0},
+ {id:'koffie', name:'Koffie Karavaan', cuisine:'Coffee bar', owner:'Annelie Botha', first:'Annelie', phone:'084 *** 2266',
+  coas:[{region:'JHB Region A',exp:'2027-06-15'}], gas:'2031-01-20', idDoc:true, staff:3},
+ {id:'shaw', name:'Shawarma Station', cuisine:'Middle Eastern', owner:'Omar Hassan', first:'Omar', phone:'079 *** 6045',
+  coas:[{region:'JHB Region A',exp:'2027-04-04'}], gas:'2026-11-28', idDoc:true, staff:0},
+ {id:'vet', name:'Vetkoek Republic', cuisine:'Proudly SA street food', owner:'Nomsa Dlamini', first:'Nomsa', phone:'073 *** 8813',
+  coas:[{region:'JHB Region B',exp:'2027-02-10'}], gas:'2028-08-08', idDoc:false, staff:0},
+ {id:'green', name:'Green Bowl Co.', cuisine:'Plant-based bowls', owner:'Priya Singh', first:'Priya', phone:'061 *** 4527',
+  coas:[{region:'JHB Region A',exp:'2027-10-10'}], gas:'2029-03-03', idDoc:true, staff:4},
+ {id:'gelato', name:'Gelato on Wheels', cuisine:'Italian gelato', owner:'Marco Rossi', first:'Marco', phone:'082 *** 9054',
+  coas:[{region:'JHB Region A',exp:'2027-12-01'}], gas:'2030-05-05', idDoc:true, staff:2},
+ {id:'smoke', name:'Smoke & Oak BBQ', cuisine:'Low and slow barbecue', owner:'Johan Louw', first:'Johan', phone:'083 *** 1147',
+  coas:[{region:'JHB Region A',exp:'2027-03-15'},{region:'Ekurhuleni',exp:'2027-03-15'}], gas:'2028-11-11', idDoc:true, staff:5}
+];
+const V = id => vendors.find(v=>v.id===id);
+
+let reviews = [
+ {id:'r1', vendor:'mama', type:'coa', region:'JHB Region D', exp:'2027-12-01', when:'Today, 08:14', file:'coa-region-d.jpg', note:'Photo taken on a phone'},
+ {id:'r2', vendor:'taco', type:'gas', exp:'2031-12-09', when:'Yesterday, 15:42', file:'gas-cert-taco27.pdf', note:'PDF, 1 page'},
+ {id:'r3', vendor:'green', type:'coa', region:'Tshwane (this event only)', event:'e2', exp:'2027-02-12', when:'15 Dec, 10:05', file:'tshwane-coa-12feb.pdf', note:'PDF, 2 pages'}
+];
+const typeName = r => r.type==='gas' ? 'Gas compliance certificate' : r.type==='id' ? 'ID copy' : 'Certificate of acceptability';
+
+const events = [
+ {id:'e3', name:'Product launch', venue:'Midrand (JHB Region A)', date:'2027-01-20', guests:250, coaAny:['JHB Region A'], gov:false,
+  lineup:['grill','koffie','gelato']},
+ {id:'e1', name:'Corporate family day', venue:'Kyalami (JHB Region A)', date:'2027-01-30', guests:900, coaAny:['JHB Region A','Kyalami venue'], gov:false,
+  lineup:['coal','grill','churro','gelato','smoke','taco']},
+ {id:'e2', name:'Government year-start function', venue:'Pretoria (Tshwane)', date:'2027-02-12', guests:400, tshwane:true, gov:true,
+  lineup:['green','grill','smoke']}
+];
+const E = id => events.find(e=>e.id===id);
+
+/* ---------- status logic ---------- */
+function expStatus(exp, on){
+  if(!exp) return 'miss';
+  if(on){ return d(exp) < d(on) ? 'bad' : 'ok'; }
+  const n = days(exp);
+  if(n < 0) return 'bad';
+  if(n <= WARN_DAYS) return 'warn';
+  return 'ok';
+}
+const pending = (vid, type) => reviews.filter(r=>r.vendor===vid && (!type || r.type===type));
+function vendorDocs(v){
+  const gas = {key:'Gas', st: expStatus(v.gas)};
+  if(gas.st!=='ok' && pending(v.id,'gas').length) gas.rev = true;
+  const id = {key:'ID', st: v.idDoc ? 'ok' : 'miss'};
+  const coas = v.coas.filter(c=>!c.event).map(c=>({key:c.region.replace('JHB Region ','JHB ').replace('Ekurhuleni','EKU'), st:expStatus(c.exp), c}));
+  return {gas,id,coas};
+}
+function vendorStatus(v){
+  const {gas,id,coas} = vendorDocs(v);
+  const anyCoa = coas.some(c=>c.st==='ok'||c.st==='warn');
+  const blocked = gas.st==='bad'||gas.st==='miss'||id.st==='miss'||!anyCoa;
+  if(blocked) return 'bad';
+  if(gas.st==='warn'||coas.some(c=>c.st==='warn')) return 'warn';
+  return 'ok';
+}
+const ST_LABEL = {ok:'Cleared', warn:'Expiring soon', bad:'Blocked', miss:'Missing', rev:'Checking upload'};
+const chip = (st, label) => `<span class="chip ${st}">${esc(label||ST_LABEL[st])}</span>`;
+function docLine(st, exp){
+  if(st==='miss') return 'Not uploaded';
+  const n = days(exp);
+  if(st==='bad') return 'Expired '+fmt(exp)+' ('+(-n)+' days ago)';
+  if(st==='warn') return 'Expires '+fmt(exp)+' (in '+n+' days)';
+  return 'Valid until '+fmt(exp);
+}
+function attention(){
+  const out=[];
+  vendors.forEach(v=>{
+    const {gas,id,coas}=vendorDocs(v);
+    if(gas.st==='bad') out.push({v,st:'bad',txt:'Gas certificate expired '+fmtShort(v.gas),rank:0});
+    if(gas.st==='miss') out.push({v,st: gas.rev?'rev':'bad',txt: gas.rev?'Gas certificate uploaded, waiting for a check':'No gas certificate on file',rank:gas.rev?2:0});
+    if(id.st==='miss') out.push({v,st:'bad',txt:'Owner ID copy missing',rank:0});
+    coas.forEach(c=>{
+      if(c.st==='bad'){ const r = pending(v.id,'coa').some(p=>p.region===c.c.region); out.push({v,st:r?'rev':'bad',txt:c.c.region+' COA expired '+fmtShort(c.c.exp)+(r?', new one uploaded':''),rank:r?2:0}); }
+      if(c.st==='warn') out.push({v,st:'warn',txt:c.c.region+' COA expires '+fmtShort(c.c.exp),rank:1,n:days(c.c.exp)});
+    });
+    if(gas.st==='warn') out.push({v,st:'warn',txt:'Gas certificate expires '+fmtShort(v.gas),rank:1,n:days(v.gas)});
+  });
+  return out.sort((a,b)=>a.rank-b.rank||(a.n||0)-(b.n||0));
+}
+
+/* event readiness for one vendor */
+function eventCheck(ev, v){
+  const res = {gas:{}, id:{}, coa:{}, staff:null};
+  // gas valid on the event date
+  if(!v.gas){ res.gas = pending(v.id,'gas').length ? {m:'r',why:'Uploaded, waiting for a check'} : {m:'n',why:'No gas certificate'}; }
+  else if(d(v.gas) < d(ev.date)){ res.gas = pending(v.id,'gas').length ? {m:'r',why:'New one uploaded, waiting for a check'} : {m:'n',why: d(v.gas)<TODAY ? 'Expired '+fmtShort(v.gas) : 'Expires '+fmtShort(v.gas)+', before the event'}; }
+  else res.gas = {m:'y'};
+  res.id = v.idDoc ? {m:'y'} : {m:'n',why:'Owner ID missing'};
+  if(ev.tshwane){
+    const c = v.coas.find(c=>c.event===ev.id);
+    if(c) res.coa = {m:'y'};
+    else if(reviews.some(r=>r.vendor===v.id && r.event===ev.id)) res.coa = {m:'r',why:'Tshwane COA uploaded, waiting for a check'};
+    else res.coa = {m:'n',why:'Needs a Tshwane COA for this event'};
+  } else {
+    const ok = v.coas.find(c=>ev.coaAny.includes(c.region) && d(c.exp) >= d(ev.date));
+    if(ok) res.coa = {m:'y'};
+    else {
+      const had = v.coas.find(c=>ev.coaAny.includes(c.region));
+      res.coa = {m:'n', why: had ? had.region+' COA expires before the event' : 'No '+ev.coaAny[0]+' COA (has '+v.coas.map(c=>c.region.replace('JHB ','')).join(', ')+')'};
+    }
+  }
+  if(ev.gov) res.staff = v.staff>0 ? {m:'y',why:v.staff+' staff IDs'} : {m:'n',why:'Staff IDs needed for security clearance'};
+  const marks = [res.gas.m,res.id.m,res.coa.m].concat(res.staff?[res.staff.m]:[]);
+  res.overall = marks.includes('n') ? 'bad' : marks.includes('r') ? 'rev' : 'ok';
+  return res;
+}
+function eventSummary(ev){
+  const rs = ev.lineup.map(id=>eventCheck(ev,V(id)));
+  return {ok: rs.filter(r=>r.overall==='ok').length, rev: rs.filter(r=>r.overall==='rev').length, bad: rs.filter(r=>r.overall==='bad').length, total: rs.length};
+}
+
+/* ---------- state ---------- */
+const state = {mode:'team', screen:'overview', vendor:null, review:'r1', event:'e1', fStatus:'all', fRegion:'all', q:'', reasons:[], phone:'wa', picked:false, tour:null};
+
+/* ---------- icons ---------- */
+const IC = {
+ overview:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ vendors:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17V8h11v9"/><path d="M14 11h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+ review:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/></svg>',
+ events:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ reminders:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>',
+ rules:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>'
+};
+const NAV = [['overview','Overview'],['vendors','Vendors'],['review','To check'],['events','Events'],['reminders','Reminders'],['rules','Documents we ask for']];
+
+/* ---------- render ---------- */
+const app = document.getElementById('app');
+const layer = document.getElementById('layer');
+function render(){
+  document.getElementById('m-team').setAttribute('aria-pressed', state.mode==='team');
+  document.getElementById('m-vendor').setAttribute('aria-pressed', state.mode==='vendor');
+  if(state.mode==='vendor'){ app.innerHTML = `<main style="padding-bottom:140px">${vendorView()}</main>`; bindVendor(); renderTour(); return; }
+  const nav = NAV.map(([k,l])=>`<button data-go="${k}" ${state.screen===k?'aria-current="page"':''}>${IC[k]}<span>${l}</span>${k==='review'&&reviews.length?`<span class="badge num">${reviews.length}</span>`:''}</button>`).join('');
+  let body='';
+  switch(state.screen){
+    case 'overview': body=overview(); break;
+    case 'vendors': body = state.vendor ? profile(V(state.vendor)) : vendorList(); break;
+    case 'review': body=reviewScreen(); break;
+    case 'events': body=eventsScreen(); break;
+    case 'reminders': body=remindersScreen(); break;
+    case 'rules': body=rulesScreen(); break;
+  }
+  app.innerHTML = `<div class="shell"><aside class="side"><div class="lbl">Good &amp; Proper team</div><nav class="nav" aria-label="Portal">${nav}</nav><div class="note">Logged in as the G&amp;P team. Vendors never see this side, only their own documents.</div></aside><main id="main">${body}</main></div>`;
+  bindTeam();
+  renderTour();
+}
+
+function overview(){
+  const sts = vendors.map(vendorStatus);
+  const c = k => sts.filter(s=>s===k).length;
+  const att = attention().slice(0,7);
+  const upcoming = events.slice().sort((a,b)=>d(a.date)-d(b.date));
+  return `
+  <div class="hd"><div><div class="eyebrow">Thursday 17 December</div><h1>Vendor compliance</h1><p>Every vendor sorted by the expiry dates on their documents. ${vendors.length} sample vendors shown; your full roster loads in at setup.</p></div>
+  <div class="row"><button class="btn" data-go="rules">Documents we ask for</button><button class="btn pri" data-invite>Invite a vendor</button></div></div>
+  <div class="grid kpis">
+    <button class="kpi ok" data-filter="ok"><div class="n num">${c('ok')}</div><div class="l">Cleared to book</div></button>
+    <button class="kpi warn" data-filter="warn"><div class="n num">${c('warn')}</div><div class="l">Something expires in the next 60 days</div></button>
+    <button class="kpi bad" data-filter="bad"><div class="n num">${c('bad')}</div><div class="l">Blocked: expired or missing</div></button>
+    <button class="kpi rev" data-go="review"><div class="n num">${reviews.length}</div><div class="l">Uploads waiting for a check</div></button>
+  </div>
+  <div class="grid two">
+    <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Needs attention</h2><button class="link" data-go="vendors">All vendors</button></div>
+      <ul class="list" style="margin-top:8px">${att.map(a=>`<li class="clickrow" data-vendor="${a.v.id}"><span class="avatar" style="width:38px;height:38px;border-radius:10px;font-size:13px">${initials(a.v.name)}</span><div class="who"><b>${esc(a.v.name)}</b><span>${esc(a.txt)}</span></div>${chip(a.st, a.st==='rev'?'Checking':a.st==='bad'?'Blocked':'Expiring')}</li>`).join('')}</ul>
+    </section>
+    <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Coming up</h2><button class="link" data-go="events">All events</button></div>
+      <ul class="list" style="margin-top:8px">${upcoming.map(ev=>{const s=eventSummary(ev);return `<li class="clickrow" data-event="${ev.id}" style="flex-direction:column;align-items:stretch;gap:8px"><div class="row" style="justify-content:space-between"><div class="who"><b>${esc(ev.name)}</b><span>${fmt(ev.date)} · ${esc(ev.venue)} · <span class="num">${ev.guests.toLocaleString('en-ZA')}</span> guests</span></div>${s.bad?chip('bad',s.bad+' not cleared'):s.rev?chip('rev','Checking'):chip('ok','All cleared')}</div><div class="bar" aria-label="${s.ok} of ${s.total} vendors cleared"><i style="width:${s.ok/s.total*100}%;background:var(--ok)"></i><i style="width:${s.rev/s.total*100}%;background:var(--blue)"></i><i style="width:${s.bad/s.total*100}%;background:var(--bad)"></i></div></li>`}).join('')}</ul>
+    </section>
+  </div>`;
+}
+
+function vendorList(){
+  const regions = ['JHB Region A','JHB Region B','JHB Region C','JHB Region D','Ekurhuleni'];
+  let list = vendors.filter(v=>{
+    if(state.fStatus!=='all' && vendorStatus(v)!==state.fStatus) return false;
+    if(state.fRegion!=='all' && !v.coas.some(c=>c.region===state.fRegion && expStatus(c.exp)!=='bad')) return false;
+    if(state.q && !(v.name+' '+v.cuisine+' '+v.owner).toLowerCase().includes(state.q.toLowerCase())) return false;
+    return true;
+  });
+  const rowDocs = v => { const {gas,id,coas}=vendorDocs(v); return `<div class="dots">${coas.map(c=>`<span class="d ${c.st}" title="${esc(c.c.region)}: ${docLine(c.st,c.c.exp)}">${esc(c.key)}</span>`).join('')}<span class="d ${gas.rev?'rev':gas.st}" title="Gas: ${gas.st==='miss'?'not uploaded':docLine(gas.st,v.gas)}">Gas</span><span class="d ${id.st}">ID</span></div>`; };
+  return `
+  <div class="hd"><div><div class="eyebrow">Roster</div><h1>Vendors</h1><p>Green means valid, amber expires within 60 days, red is expired or missing. Hover a tag to see the date.</p></div><button class="btn pri" data-invite>Invite a vendor</button></div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search a vendor, cuisine or owner" value="${esc(state.q)}" aria-label="Search vendors">
+    <select id="fStatus" aria-label="Status"><option value="all">Every status</option><option value="ok" ${state.fStatus==='ok'?'selected':''}>Cleared</option><option value="warn" ${state.fStatus==='warn'?'selected':''}>Expiring soon</option><option value="bad" ${state.fStatus==='bad'?'selected':''}>Blocked</option></select>
+    <select id="fRegion" aria-label="COA region"><option value="all">Any COA region</option>${regions.map(r=>`<option ${state.fRegion===r?'selected':''}>${r}</option>`).join('')}</select>
+    <span class="tag num">${list.length} shown</span>
+  </div>
+  <div class="card" style="overflow:hidden"><table class="vt"><thead><tr><th>Vendor</th><th>Documents</th><th class="hide-m">Owner</th><th>Status</th></tr></thead><tbody>
+  ${list.map(v=>`<tr data-vendor="${v.id}" tabindex="0"><td class="nm"><b>${esc(v.name)}</b><span>${esc(v.cuisine)}</span></td><td>${rowDocs(v)}</td><td class="hide-m">${esc(v.owner)}</td><td>${chip(vendorStatus(v))}${pending(v.id).length?' '+chip('rev','Upload to check'):''}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">No vendors match those filters.</td></tr>`}
+  </tbody></table></div>`;
+}
+
+function profile(v){
+  const {gas,id} = vendorDocs(v);
+  const st = vendorStatus(v);
+  const coas = v.coas;
+  const evs = events.filter(e=>e.lineup.includes(v.id));
+  const hist = [
+    {t:'Today', x:'Portal checked expiry dates overnight'},
+    gas.st==='warn' ? {t:'17 Nov', x:'WhatsApp reminder sent: gas certificate expires in 60 days'} : null,
+    {t:'3 Sep', x:'Uploaded '+(coas[0]?coas[0].region:'')+' COA, approved by the team'},
+    {t:'12 Aug', x:'Joined the portal from a WhatsApp invite'}
+  ].filter(Boolean);
+  return `
+  <button class="back" data-back>&larr; All vendors</button>
+  <div class="hd"><div class="vp-head"><span class="avatar">${initials(v.name)}</span><div><h1>${esc(v.name)}</h1><p style="margin:2px 0 0">${esc(v.cuisine)} · ${esc(v.owner)} · <span class="num">${esc(v.phone)}</span></p><div class="row" style="margin-top:8px">${chip(st)}${pending(v.id).length?chip('rev','Upload to check'):''}</div></div></div>
+  <div class="row"><button class="btn wa" data-remind="${v.id}">Ask for documents on WhatsApp</button></div></div>
+  <div class="grid docs">
+    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Gas compliance certificate</h3>${gas.rev?chip('rev','Checking'):chip(gas.st, gas.st==='ok'?'Valid':gas.st==='warn'?'Expiring':gas.st==='bad'?'Expired':'Missing')}</div><div class="meta">${gas.st==='miss'?'Not uploaded yet':docLine(gas.st,v.gas)}. Valid for 5 years.</div><div class="acts">${v.gas?`<button class="btn sm ghost" data-view="Gas compliance certificate|${esc(v.name)}">View</button>`:''}<button class="btn sm ghost" data-remind="${v.id}">Request new one</button></div></div>
+    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Owner ID copy</h3>${chip(id.st, id.st==='ok'?'On file':'Missing')}</div><div class="meta">${id.st==='ok'?'On file. IDs don\'t expire.':'Needed for government events and some venues.'}</div><div class="acts">${v.idDoc?`<button class="btn sm ghost" data-view="ID copy|${esc(v.owner)}">View</button>`:`<button class="btn sm ghost" data-remind="${v.id}">Request it</button>`}</div></div>
+    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Staff ID copies</h3>${v.staff?chip('ok',v.staff+' on file'):chip('miss','None yet')}</div><div class="meta">Only needed for government events that need security clearance.</div><div class="acts">${v.staff?`<button class="btn sm ghost" data-view="Staff ID copies|${esc(v.name)}">View</button>`:''}</div></div>
+  </div>
+  <section class="card" style="margin-top:16px"><div class="pad sec-t" style="padding-bottom:6px"><h2>Certificates of acceptability</h2><span class="tag">One per region</span></div>
+    <table class="coa-t"><thead><tr><th>Region</th><th>Status</th><th class="hide-m">Valid until</th><th></th></tr></thead><tbody>
+    ${coas.map(c=>{const s=expStatus(c.exp);return `<tr><td><b style="font-weight:600">${esc(c.region)}</b>${c.event?'<div class="meta" style="font-size:12.5px;color:var(--muted)">For '+esc(E(c.event).name)+' only</div>':''}</td><td>${chip(s, s==='ok'?'Valid':s==='warn'?'Expiring':'Expired')}</td><td class="num">${fmt(c.exp)}</td><td style="text-align:right"><button class="btn sm ghost" data-view="Certificate of acceptability, ${esc(c.region)}|${esc(v.name)}">View</button></td></tr>`}).join('')}
+    ${pending(v.id,'coa').map(r=>`<tr><td><b style="font-weight:600">${esc(r.region)}</b></td><td>${chip('rev','Uploaded, checking')}</td><td class="num">${fmt(r.exp)}</td><td style="text-align:right"><button class="btn sm" data-goreview="${r.id}">Check it</button></td></tr>`).join('')}
+    </tbody></table>
+  </section>
+  <div class="grid two">
+    <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Booked for</h2></div>
+      <ul class="list" style="margin-top:6px">${evs.length?evs.map(ev=>{const r=eventCheck(ev,v);return `<li class="clickrow" data-event="${ev.id}"><div class="who"><b>${esc(ev.name)}</b><span>${fmt(ev.date)} · ${esc(ev.venue)}</span></div>${chip(r.overall, r.overall==='ok'?'Cleared':r.overall==='rev'?'Checking':'Not cleared')}</li>`}).join(''):'<li><div class="who"><span>No upcoming bookings.</span></div></li>'}</ul>
+    </section>
+    <section class="card"><div class="pad sec-t" style="padding-bottom:4px"><h2>History</h2></div><ul class="timeline">${hist.map(h=>`<li><time>${h.t}</time>${esc(h.x)}</li>`).join('')}</ul></section>
+  </div>`;
+}
+
+function reviewScreen(){
+  if(!reviews.length) return `<div class="hd"><div><div class="eyebrow">Uploads</div><h1>To check</h1></div></div><div class="card empty"><b>All caught up</b>Every upload has been checked. New ones land here with a WhatsApp ping to the team.</div>`;
+  if(!reviews.find(r=>r.id===state.review)) state.review = reviews[0].id;
+  const r = reviews.find(x=>x.id===state.review); const v = V(r.vendor);
+  return `
+  <div class="hd"><div><div class="eyebrow">Uploads</div><h1>To check</h1><p>Vendors upload, the team checks. Approve in one click, or send it back with a reason the vendor gets on WhatsApp.</p></div></div>
+  <div class="grid rv">
+    <div class="card" style="overflow:hidden;align-self:start">${reviews.map(x=>`<button class="rv-item" data-review="${x.id}" ${x.id===r.id?'aria-current="true"':''}><b>${esc(V(x.vendor).name)}</b><span>${typeName(x)}${x.region?', '+esc(x.region):''}</span><br><span>${esc(x.when)}</span></button>`).join('')}</div>
+    <div class="card pad">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h2 style="font-size:19px;font-weight:600">${typeName(r)}</h2><div style="color:var(--muted);font-size:14px">${esc(v.name)} · uploaded ${esc(r.when)} · ${esc(r.file)}</div></div>${chip('rev','Waiting for a check')}</div>
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px" id="rvgrid">
+        <div><div class="paperdoc" aria-label="Uploaded document preview"><div class="pl h"></div><div class="pl" style="width:45%"></div><div class="pl"></div><div class="pl"></div><div class="pl" style="width:80%"></div><div class="pl"></div><div class="pl" style="width:60%"></div><div class="stamp"></div></div><p style="text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 0">${esc(r.note)}. Sample preview.</p></div>
+        <div>
+          <div class="fields">
+            <div class="field"><label for="f-type">Document</label><select id="f-type"><option>${typeName(r)}</option></select></div>
+            ${r.type==='coa'?`<div class="field"><label for="f-reg">Region</label><select id="f-reg"><option>${esc(r.region)}</option></select></div>`:`<div class="field"><label for="f-name">Name on it</label><input id="f-name" value="${esc(v.name)}"></div>`}
+            <div class="field"><label for="f-exp">Valid until</label><input id="f-exp" type="date" value="${r.exp}"></div>
+            <div class="field"><label for="f-ven">Vendor</label><input id="f-ven" value="${esc(v.name)}" readonly></div>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" checked> The name matches ${esc(v.name)}</label>
+            <label><input type="checkbox" checked> The expiry date is readable and matches</label>
+            <label><input type="checkbox"> Stamp and signature are visible</label>
+          </div>
+          <div class="row"><button class="btn pri" data-approve="${r.id}">Approve</button><button class="btn" data-sendback="${r.id}">Send back to vendor</button></div>
+          <div class="reasons" aria-label="Reasons to send back">${['Blurry photo','Expired','Wrong document','Name doesn\'t match','Pages missing'].map(x=>`<button data-reason="${esc(x)}" aria-pressed="${state.reasons.includes(x)}">${esc(x)}</button>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function eventsScreen(){
+  const ev = E(state.event);
+  const sorted = events.slice().sort((a,b)=>d(a.date)-d(b.date));
+  const rows = ev.lineup.map(id=>({v:V(id), r:eventCheck(ev,V(id))}));
+  const s = eventSummary(ev);
+  const mk = x => x ? `<span class="mk ${x.m}">${x.m==='y'?'✓':x.m==='r'?'…':'✕'}</span>${x.why && x.m!=='y'?`<div class="why ${x.m==='r'?'r':''}">${esc(x.why)}</div>`:''}` : '<span class="mk na">-</span>';
+  const rules = ev.tshwane
+    ? ['Tshwane COA for this event','Gas certificate valid on the day','Owner ID','Staff IDs for security clearance']
+    : [ev.coaAny.join(' or ')+' COA','Gas certificate valid on the day','Owner ID'];
+  const notCleared = rows.filter(x=>x.r.overall==='bad');
+  return `
+  <div class="hd"><div><div class="eyebrow">Events</div><h1>Is the lineup cleared?</h1><p>Pick an event. The portal checks every vendor in the lineup against that venue's rules, on the date of the event, not just today.</p></div></div>
+  <div class="grid evs">${sorted.map(e=>{const x=eventSummary(e);return `<button class="ev" data-event="${e.id}" ${e.id===ev.id?'aria-current="true"':''}><span class="date">${fmt(e.date)}</span><h3>${esc(e.name)}</h3><span class="meta">${esc(e.venue)} · <span class="num">${e.guests.toLocaleString('en-ZA')}</span> guests</span><div class="row">${x.bad?chip('bad',x.bad+' of '+x.total+' not cleared'):x.rev?chip('rev','Checking '+x.rev):chip('ok','All '+x.total+' cleared')}</div></button>`}).join('')}</div>
+  <section class="card" style="margin-top:18px">
+    <div class="pad" style="border-bottom:1px solid var(--line)">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px">
+        <div><h2 style="font-size:20px;font-weight:600">${esc(ev.name)}</h2><div style="color:var(--muted);font-size:14px">${fmt(ev.date)} · ${esc(ev.venue)} · <span class="num">${ev.guests.toLocaleString('en-ZA')}</span> guests</div>
+          <div class="rules">${rules.map(x=>`<span class="rule">${esc(x)}</span>`).join('')}${ev.guests>500?'<span class="rule hot">Over 500 guests: JOC submission</span>':''}</div></div>
+        <div class="ready"><div><div class="big num">${s.ok} of ${s.total}</div><div style="font-size:13px;color:var(--muted)">vendors cleared</div></div></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn wa" data-bulk="${ev.id}" ${notCleared.length?'':'disabled'}>Remind ${notCleared.length||'no'} vendor${notCleared.length===1?'':'s'} on WhatsApp</button>
+        <button class="btn" data-share="${ev.id}">Share documents with the venue</button>
+        <button class="btn" data-pack="${ev.id}">${ev.guests>500?'Download JOC vendor pack':'Download vendor pack'}</button>
+      </div>
+    </div>
+    <table class="lt"><thead><tr><th>Vendor</th><th>COA</th><th>Gas</th><th>ID</th>${ev.gov?'<th>Staff IDs</th>':''}<th>Result</th></tr></thead><tbody>
+    ${rows.map(({v,r})=>`<tr><td><b style="font-weight:600;cursor:pointer" data-vendor="${v.id}">${esc(v.name)}</b><div style="font-size:12.5px;color:var(--muted)">${esc(v.cuisine)}</div></td><td data-l="COA">${mk(r.coa)}</td><td data-l="Gas">${mk(r.gas)}</td><td data-l="ID">${mk(r.id)}</td>${ev.gov?`<td data-l="Staff IDs">${mk(r.staff)}</td>`:''}<td data-l="Result">${chip(r.overall, r.overall==='ok'?'Cleared':r.overall==='rev'?'Checking':'Not cleared')}</td></tr>`).join('')}
+    </tbody></table>
+  </section>`;
+}
+
+function remindersScreen(){
+  const up=[];
+  vendors.forEach(v=>{
+    if(v.gas){const n=days(v.gas); if(n>=0&&n<=WARN_DAYS) up.push({v,doc:'Gas certificate',exp:v.gas,n});}
+    v.coas.forEach(c=>{const n=days(c.exp); if(n>=0&&n<=WARN_DAYS) up.push({v,doc:c.region+' COA',exp:c.exp,n});});
+  });
+  up.sort((a,b)=>a.n-b.n);
+  const stepFor = (exp,n) => { const at = n>30 ? 30 : n>7 ? 7 : 0; const dt=new Date(d(exp)-at*DAY); return at? at+'-day reminder on '+dt.getDate()+' '+MON[dt.getMonth()] : 'Final notice on expiry day'; };
+  return `
+  <div class="hd"><div><div class="eyebrow">Automatic</div><h1>Reminders</h1><p>Nobody on the team has to chase. Vendors get a WhatsApp with a link straight to their upload page, and the team sees who hasn't replied.</p></div></div>
+  <section class="card"><div class="steps">
+    <div class="step"><div class="when">60 days</div><div class="what">Friendly heads-up to the vendor</div></div>
+    <div class="step"><div class="when">30 days</div><div class="what">Second reminder</div></div>
+    <div class="step"><div class="when">7 days</div><div class="what">Last call, the team is copied in</div></div>
+    <div class="step"><div class="when" style="color:var(--bad)">Expired</div><div class="what">Vendor shows as blocked and can't be added to a lineup</div></div>
+  </div></section>
+  <div class="grid two">
+    <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Going out next</h2><span class="tag num">${up.length} scheduled</span></div>
+      <ul class="list" style="margin-top:8px">${up.map(u=>`<li class="clickrow" data-vendor="${u.v.id}"><div class="who"><b>${esc(u.v.name)}</b><span>${esc(u.doc)} expires ${fmt(u.exp)} · ${stepFor(u.exp,u.n)}</span></div><span class="tag num">${u.n} days</span></li>`).join('')}</ul></section>
+    <section class="card pad"><div class="sec-t"><h2>What the vendor gets</h2></div>
+      <div class="wa-wrap"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi Sipho, it's the Good &amp; Proper team. The gas certificate for Coal &amp; Crust Pizza expires on 14 Jan 2027.
+
+Please upload the new one here so we can keep booking you:
+<span class="lk">vendors.goodandproperfoodtrucks.co.za/c/coal</span>
+
+Thank you!<span class="t">09:00</span></div></div>
+      <div class="checks" style="margin:16px 0 0">
+        <label style="justify-content:space-between">Send reminders automatically <button class="toggle" aria-pressed="true" aria-label="Send reminders automatically" data-toggle></button></label>
+        <label style="justify-content:space-between">Copy the team in on the 7-day reminder <button class="toggle" aria-pressed="true" aria-label="Copy the team in" data-toggle></button></label>
+        <label style="justify-content:space-between">Weekly summary to Jade every Monday <button class="toggle" aria-pressed="false" aria-label="Weekly summary" data-toggle></button></label>
+      </div>
+    </section>
+  </div>`;
+}
+
+function rulesScreen(){
+  const rc = (t,p,dl,on=true) => `<div class="card rc"><div class="top2"><h3>${t}</h3><button class="toggle" aria-pressed="${on}" aria-label="Ask for ${t}" data-toggle></button></div><p>${p}</p><dl>${dl.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
+  return `
+  <div class="hd"><div><div class="eyebrow">Settings</div><h1>Documents we ask for</h1><p>You decide what every vendor must have on file. Switch one on and every vendor is asked for it on WhatsApp.</p></div></div>
+  <div class="grid rulecards">
+    ${rc('Certificate of acceptability','One per municipal region the vendor trades in. A vendor can hold several.',[['Regions','JHB A, B, C, D, Ekurhuleni, Kyalami venue'],['Tshwane','A new certificate for every event'],['Expiry','Date on the certificate']])}
+    ${rc('Gas compliance certificate','For every truck that cooks with gas.',[['Valid for','5 years'],['Reminders','60, 30 and 7 days before'],['If expired','Blocked from new lineups']])}
+    ${rc('Owner ID copy','Asked for once when the vendor joins.',[['Needed for','Government events, some venues'],['Expiry','None'],['Who sees it','G&amp;P team only']])}
+    ${rc('Staff ID copies','Only asked for when the vendor is booked for an event that needs security clearance.',[['Needed for','Government events'],['Expiry','None'],['Asked','When booked']])}
+    ${rc('Public liability insurance','Some corporate clients ask for proof of cover.',[['Expiry','Date on the policy'],['Status','Not switched on yet']],false)}
+    <button class="add" data-addtype><b>+ Add a document type</b>Fire extinguisher service, food handler training, a venue's own form. Anything with a name and an expiry date.</button>
+  </div>`;
+}
+
+/* ---------- vendor phone view ---------- */
+const STEPS = [['wa','The WhatsApp','A reminder arrives with a link. No app, no password.'],['home','Their documents','One page: what is valid, what is due, what is missing.'],['upload','Upload','Photo or PDF, pick the expiry date, send.'],['done','Done','It lands in the team\'s To check list.']];
+function vendorView(){
+  const v = V('coal');
+  return `<div class="vendorstage">
+   <div class="vs-copy"><div class="eyebrow">What the vendor sees</div><h1>Sipho from Coal &amp; Crust, on his phone</h1><p>Vendors only ever see their own documents. They get a WhatsApp, tap the link, and upload a photo of the certificate. It takes about a minute.</p>
+   <ol class="vs-steps">${STEPS.map(([k,t,s],i)=>`<li><button data-pstep="${k}" ${state.phone===k?'aria-current="true"':''}><span class="n">${i+1}</span><span><b>${t}</b><span>${s}</span></span></button></li>`).join('')}</ol>
+   <p style="margin-top:18px"><button class="btn" data-backteam>Back to the team view</button></p></div>
+   <div class="phone" aria-label="Phone preview"><div class="screen">${phoneScreen(v)}</div></div>
+  </div>`;
+}
+function ringSvg(frac){
+  const C=2*Math.PI*22; return `<svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#ECE7D8" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="#1D6F45" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 27 27)"/></svg>`;
+}
+function phoneScreen(v){
+  const sb = `<div class="sbar"><span class="num">09:01</span><span>●●● 5G</span></div>`;
+  if(state.phone==='wa') return `${sb}<div class="wa-top"><span class="av"><img src="assets/gp-logo-white.png" alt=""></span><div><b>Good &amp; Proper Food Trucks</b><span>Business account</span></div></div>
+    <div class="wa-bg"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi Sipho, it's the Good &amp; Proper team. The gas certificate for Coal &amp; Crust Pizza expires on 14 Jan 2027.
+
+You're booked for our Kyalami family day on 30 Jan, so we need the new one before then.
+
+Upload it here:
+<span class="lk">vendors.goodandproperfoodtrucks.co.za/c/coal</span>
+
+Thank you!<span class="t">09:00</span></div>
+    <button class="ph-btn coral" data-pstep="home" style="margin-top:auto">Tap the link</button></div>`;
+  if(state.phone==='home'){
+    const docs = [
+      {t:'Gas compliance certificate', m: state.submitted ? 'New one sent, being checked' : 'Expires 14 Jan 2027', st: state.submitted?'rev':'warn', act:!state.submitted},
+      ...v.coas.map(c=>({t:'COA, '+c.region, m:'Valid until '+fmt(c.exp), st:'ok'})),
+      {t:'ID copy', m:'On file', st:'ok'}
+    ];
+    const okN = docs.filter(x=>x.st==='ok').length;
+    return `${sb}<div class="pscroll"><div class="ph-head"><img src="assets/gp-logo-white.png" alt="Good &amp; Proper Food Trucks"><h2>Hi Sipho</h2><p>Coal &amp; Crust Pizza · your documents</p></div>
+    <div class="ph-body"><div class="prog">${ringSvg(okN/docs.length)}<div><b style="font-size:16px">${okN} of ${docs.length} up to date</b><div style="font-size:13px;color:var(--muted)">${state.submitted?'Thank you. We\'re checking your upload.':'One needs your attention.'}</div></div></div>
+    ${docs.map(x=>`<div class="ph-card"><div class="row" style="justify-content:space-between"><h3>${esc(x.t)}</h3>${chip(x.st, x.st==='ok'?'Valid':x.st==='rev'?'Checking':'Due soon')}</div><div class="meta">${esc(x.m)}</div>${x.act?'<button class="ph-btn coral" data-pstep="upload">Upload the new one</button>':''}</div>`).join('')}
+    <button class="ph-btn line" style="margin-top:4px" data-addcoa>+ Add a COA for another region</button>
+    <div class="ph-card" style="margin-top:14px;background:var(--sand)"><h3>Your next booking</h3><div class="meta" style="margin-bottom:0">Corporate family day · Kyalami · 30 Jan 2027</div></div>
+    </div></div>`;
+  }
+  if(state.phone==='upload') return `${sb}<div class="pscroll"><div class="ph-head"><img src="assets/gp-logo-white.png" alt="Good &amp; Proper Food Trucks"><h2>Gas certificate</h2><p>Upload the new certificate</p></div>
+    <div class="ph-body">
+      ${state.picked ? `<div class="thumb"><span class="th"></span><div style="flex:1"><b style="font-size:14px">gas-certificate.jpg</b><div style="font-size:12.5px;color:var(--ok)">Photo added</div></div><button class="link" data-unpick>Change</button></div>`
+        : `<div class="pick"><button data-pick><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo</button><button data-pick><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>Choose a file</button></div>`}
+      <div class="ph-field"><label for="p-exp">Valid until (on the certificate)</label><input id="p-exp" type="date" value="2031-12-10"></div>
+      <div class="ph-field"><label for="p-truck">Which truck?</label><select id="p-truck"><option>Coal &amp; Crust Pizza (main truck)</option><option>Coal &amp; Crust Pizza (trailer)</option></select></div>
+      <button class="ph-btn" data-submit ${state.picked?'':'disabled'} style="margin-top:18px">Send to Good &amp; Proper</button>
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0">Only the Good &amp; Proper team can see your documents.</p>
+    </div></div>`;
+  return `${sb}<div class="pscroll"><div class="ph-body" style="text-align:center;padding-top:40px"><div class="done-ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1D6F45" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></div>
+    <h2 style="font-size:22px;font-weight:600">Thank you, Sipho</h2><p style="color:var(--muted);font-size:14.5px;margin:8px 10px 22px">We've got your gas certificate. The team checks it within one working day and you'll get a WhatsApp when it's approved.</p>
+    <button class="ph-btn line" data-pstep="home">Back to my documents</button>
+    <p style="font-size:13px;color:var(--muted);margin-top:26px">Over on the team side, it's now waiting in <b>To check</b>.</p>
+    <button class="ph-btn" data-seeteam style="margin-top:8px">See it on the team side</button></div></div>`;
+}
+function bindVendor(){
+  app.querySelectorAll('[data-pstep]').forEach(b=>b.onclick=()=>{state.phone=b.dataset.pstep; render();});
+  app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{state.picked=true; render();});
+  app.querySelectorAll('[data-unpick]').forEach(b=>b.onclick=()=>{state.picked=false; render();});
+  const s = app.querySelector('[data-submit]');
+  if(s) s.onclick=()=>{
+    const exp = (document.getElementById('p-exp')||{}).value || '2031-12-10';
+    if(!reviews.find(r=>r.id==='r4')) reviews.unshift({id:'r4', vendor:'coal', type:'gas', exp, when:'Just now', file:'gas-certificate.jpg', note:'Photo taken on a phone'});
+    state.submitted=true; state.phone='done'; render();
+  };
+  app.querySelectorAll('[data-seeteam]').forEach(b=>b.onclick=()=>{state.mode='team'; state.screen='review'; state.review='r4'; render(); scrollTop();});
+  app.querySelectorAll('[data-backteam]').forEach(b=>b.onclick=()=>{state.mode='team'; render();});
+  app.querySelectorAll('[data-addcoa]').forEach(b=>b.onclick=()=>toast('Vendors can add a COA for a new region the same way.'));
+}
+
+/* ---------- team bindings ---------- */
+function scrollTop(){ window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
+function go(screen){ state.screen=screen; if(screen!=='vendors') state.vendor=null; render(); scrollTop(); }
+function bindTeam(){
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ if(b.dataset.go==='vendors') state.vendor=null; go(b.dataset.go); });
+  app.querySelectorAll('[data-vendor]').forEach(el=>{
+    const open=()=>{state.screen='vendors'; state.vendor=el.dataset.vendor; render(); scrollTop();};
+    el.onclick=e=>{e.stopPropagation(); open();};
+    el.onkeydown=e=>{ if(e.key==='Enter') open(); };
+  });
+  app.querySelectorAll('[data-event]').forEach(el=>el.onclick=()=>{state.screen='events'; state.event=el.dataset.event; render(); if(!el.classList.contains('ev')) scrollTop();});
+  app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{state.fStatus=b.dataset.filter; state.vendor=null; go('vendors');});
+  app.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{state.vendor=null; render(); scrollTop();});
+  const q=document.getElementById('q');
+  if(q){ q.oninput=()=>{state.q=q.value; const pos=q.selectionStart; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(pos,pos);}; }
+  const fs=document.getElementById('fStatus'); if(fs) fs.onchange=()=>{state.fStatus=fs.value; render();};
+  const fr=document.getElementById('fRegion'); if(fr) fr.onchange=()=>{state.fRegion=fr.value; render();};
+  app.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{state.review=b.dataset.review; state.reasons=[]; render();});
+  app.querySelectorAll('[data-goreview]').forEach(b=>b.onclick=()=>{state.review=b.dataset.goreview; go('review');});
+  app.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{const x=b.dataset.reason; state.reasons = state.reasons.includes(x)?state.reasons.filter(y=>y!==x):[...state.reasons,x]; render();});
+  app.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>approve(b.dataset.approve));
+  app.querySelectorAll('[data-sendback]').forEach(b=>b.onclick=()=>sendBack(b.dataset.sendback));
+  app.querySelectorAll('[data-remind]').forEach(b=>b.onclick=()=>remindModal([b.dataset.remind]));
+  app.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{const ev=E(b.dataset.bulk); remindModal(ev.lineup.filter(id=>eventCheck(ev,V(id)).overall==='bad'), ev);});
+  app.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareModal(E(b.dataset.share)));
+  app.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{const ev=E(b.dataset.pack); const n=ev.lineup.length; toast('Pack built: '+n+' vendors, '+(n*3+(ev.gov?n:0))+' documents in one zip, named for '+ev.name+'.');});
+  app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const [t,w]=b.dataset.view.split('|'); viewModal(t,w);});
+  app.querySelectorAll('[data-invite]').forEach(b=>b.onclick=inviteModal);
+  app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=e=>{e.preventDefault(); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true');});
+  app.querySelectorAll('[data-addtype]').forEach(b=>b.onclick=()=>toast('Name it, say if it expires, and every vendor is asked for it.'));
+  const g=document.getElementById('rvgrid'); if(g && window.innerWidth<760) g.style.gridTemplateColumns='1fr';
+}
+function approve(id){
+  const r = reviews.find(x=>x.id===id); const v=V(r.vendor);
+  const exp = (document.getElementById('f-exp')||{}).value || r.exp;
+  if(r.type==='gas') v.gas = exp;
+  else if(r.event) v.coas.push({region:'Tshwane', exp, event:r.event});
+  else { const c=v.coas.find(c=>c.region===r.region); if(c) c.exp=exp; else v.coas.push({region:r.region, exp}); }
+  reviews = reviews.filter(x=>x.id!==id); state.reasons=[];
+  render(); toast('Approved. '+v.first+' gets a WhatsApp to say thank you.');
+}
+function sendBack(id){
+  const r = reviews.find(x=>x.id===id); const v=V(r.vendor);
+  const why = state.reasons.length ? state.reasons.join(', ').toLowerCase() : 'the photo is hard to read';
+  modal('Send it back to '+esc(v.first), `<p style="margin:0 0 12px;color:var(--muted)">This goes to ${esc(v.owner)} on WhatsApp:</p><div class="wa-wrap"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi ${esc(v.first)}, thank you for sending your ${typeName(r).toLowerCase()}. We can't approve it yet: ${esc(why)}.
+
+Please upload it again here:
+<span class="lk">vendors.goodandproperfoodtrucks.co.za/c/${v.id}</span><span class="t">now</span></div></div><div class="row" style="margin-top:16px"><button class="btn wa" data-confirm>Send on WhatsApp</button><button class="btn ghost" data-close>Cancel</button></div>`,
+  ()=>{ reviews = reviews.filter(x=>x.id!==id); state.reasons=[]; render(); toast('Sent back. It stays on the vendor\'s list until they upload again.'); });
+}
+function remindModal(ids, ev){
+  const vs = ids.map(V);
+  const v = vs[0];
+  const what = vv => { const {gas,id,coas}=vendorDocs(vv); if(ev){const r=eventCheck(ev,vv); return [r.coa.m==='n'?r.coa.why:'', r.gas.m==='n'?r.gas.why:'', r.id.m==='n'?r.id.why:'', r.staff&&r.staff.m==='n'?r.staff.why:''].filter(Boolean).join('; ').toLowerCase();}
+    if(gas.st==='bad'||gas.st==='miss') return 'your gas certificate'; if(id.st==='miss') return 'a copy of your ID'; if(gas.st==='warn') return 'your new gas certificate'; const c=coas.find(c=>c.st!=='ok'); return c?'your '+c.c.region+' COA':'your latest documents'; };
+  const msg = ev
+    ? `Hi ${v.first}, it's the Good & Proper team. You're booked for ${ev.name} on ${fmt(ev.date)}. Before then we still need: ${what(v)}.\n\nUpload here:\n`
+    : `Hi ${v.first}, it's the Good & Proper team. Please send us ${what(v)} so we can keep booking you.\n\nUpload here:\n`;
+  modal(vs.length>1?'Remind '+vs.length+' vendors':'Ask '+esc(v.first)+' on WhatsApp', `${vs.length>1?`<p style="margin:0 0 10px;color:var(--muted)">Each vendor gets their own message listing only what they're missing:</p><div class="row" style="margin-bottom:12px">${vs.map(x=>`<span class="tag">${esc(x.name)}</span>`).join('')}</div>`:''}<div class="wa-wrap"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>${esc(msg)}<span class="lk">vendors.goodandproperfoodtrucks.co.za/c/${v.id}</span>\n\nThank you!<span class="t">now</span></div></div><div class="row" style="margin-top:16px"><button class="btn wa" data-confirm>${vs.length>1?'Send '+vs.length+' messages':'Send on WhatsApp'}</button><button class="btn ghost" data-close>Cancel</button></div>`,
+  ()=>toast(vs.length>1? vs.length+' reminders sent. You\'ll see who uploads on the Overview.' : 'Sent to '+v.first+'. Their upload lands in To check.'));
+}
+function shareModal(ev){
+  modal('Share with the venue', `<p style="margin:0;color:var(--muted)">Venues and council ask for the same documents again and again. Send them one link instead. It shows only the vendors in this lineup and switches off the day after the event.</p>
+  <div class="linkbox"><code>vendors.goodandproperfoodtrucks.co.za/e/${ev.id}-${ev.date.slice(5).replace('-','')}</code><button class="btn sm" data-copy>Copy</button></div>
+  <div class="fields" style="margin:6px 0 4px"><div class="field"><label for="sh-to">Venue contact</label><input id="sh-to" placeholder="Name or email"></div><div class="field"><label for="sh-exp">Link works until</label><input id="sh-exp" type="date" value="${new Date(+d(ev.date)+DAY).toISOString().slice(0,10)}"></div></div>
+  <div class="checks"><label><input type="checkbox" checked> Include COAs and gas certificates</label><label><input type="checkbox" ${ev.gov?'checked':''}> Include ID copies</label></div>
+  <div class="row"><button class="btn pri" data-confirm>Create link</button><button class="btn ghost" data-close>Cancel</button></div>`,
+  ()=>toast('Link created. The venue sees a read-only page, nothing else.'));
+  const c = layer.querySelector('[data-copy]'); if(c) c.onclick=()=>toast('Link copied.');
+}
+function viewModal(t,w){
+  modal(esc(t), `<p style="margin:0 0 14px;color:var(--muted)">${esc(w)}</p><div class="paperdoc" style="transform:none"><div class="pl h"></div><div class="pl" style="width:45%"></div><div class="pl"></div><div class="pl"></div><div class="pl" style="width:80%"></div><div class="pl"></div><div class="stamp"></div></div><p style="text-align:center;font-size:12.5px;color:var(--muted)">Sample preview. The real portal shows the uploaded file.</p><div class="row" style="justify-content:center"><button class="btn" data-close>Close</button></div>`);
+}
+function inviteModal(){
+  modal('Invite a vendor', `<p style="margin:0 0 12px;color:var(--muted)">Add their name and number. They get a WhatsApp with a link to set up their documents. No app to install, no password.</p>
+  <div class="fields" style="margin:0 0 14px"><div class="field"><label for="i-n">Vendor name</label><input id="i-n" placeholder="e.g. Fire &amp; Flour"></div><div class="field"><label for="i-p">WhatsApp number</label><input id="i-p" placeholder="082 000 0000"></div></div>
+  <div class="row"><button class="btn wa" data-confirm>Send invite</button><button class="btn ghost" data-close>Cancel</button></div>`, ()=>toast('Invite sent. They show as "Missing documents" until they upload.'));
+}
+function modal(title, html, onConfirm){
+  layer.innerHTML = `<div class="scrim" data-scrim><div class="modal" role="dialog" aria-modal="true" aria-label="${title.replace(/<[^>]+>/g,'')}"><div class="mh"><h2>${title}</h2><button class="x" data-close aria-label="Close">×</button></div><div class="mb">${html}</div></div></div>`;
+  const close=()=>{layer.innerHTML=''; document.removeEventListener('keydown',onKey);};
+  const onKey=e=>{ if(e.key==='Escape') close(); };
+  document.addEventListener('keydown',onKey);
+  layer.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
+  layer.querySelector('[data-scrim]').onclick=e=>{ if(e.target.dataset.scrim!==undefined) close(); };
+  const c=layer.querySelector('[data-confirm]'); if(c) c.onclick=()=>{close(); onConfirm&&onConfirm();};
+  const f=layer.querySelector('.modal button, .modal input'); if(f) f.focus();
+}
+let tt;
+function toast(msg){
+  let t=document.querySelector('.toast'); if(!t){t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t);}
+  t.textContent=msg; clearTimeout(tt); tt=setTimeout(()=>t.remove(),3800);
+}
+
+/* ---------- tour ---------- */
+const TOUR = [
+ {k:'Overview', set:()=>{state.mode='team';state.screen='overview';state.vendor=null;}, p:'The first screen your team sees. Every vendor sorted into cleared, expiring and blocked, worked out from the expiry dates on their documents.'},
+ {k:'Vendors', set:()=>{state.mode='team';state.screen='vendors';state.vendor=null;state.fStatus='all';}, p:'The whole roster in one list, filtered by region or status. Each tag is a document: green is valid, amber is due soon, red is expired or missing.'},
+ {k:'One vendor', set:()=>{state.mode='team';state.screen='vendors';state.vendor='coal';}, p:'One page per vendor: every COA by region, the gas certificate and IDs. No more digging through Dropbox folders, email and WhatsApp chats.'},
+ {k:'Booked events', set:()=>{state.mode='team';state.screen='events';state.event='e1';}, p:'Pick an event and the portal checks the lineup against that venue\'s rules on the day: the right COA region, gas still valid, and a JOC flag over 500 guests.'},
+ {k:'Tshwane and government', set:()=>{state.mode='team';state.screen='events';state.event='e2';}, p:'Tshwane needs a new COA for every event, and government events need staff IDs for security clearance. The portal knows, and asks only the vendors on that lineup.'},
+ {k:'Venues and council', set:()=>{state.mode='team';state.screen='events';state.event='e1';}, p:'Instead of sending the same documents again and again, share one read-only link with the venue, or download the whole pack for a JOC submission.'},
+ {k:'The vendor\'s side', set:()=>{state.mode='vendor';state.phone='wa';}, p:'Vendors get a WhatsApp, tap the link and upload a photo of the certificate. No app and no password. Click through the four steps on the left.'},
+ {k:'To check', set:()=>{state.mode='team';state.screen='review';}, p:'Every upload lands here. The team approves it in one click, or sends it back with a reason the vendor gets on WhatsApp.'},
+ {k:'Reminders', set:()=>{state.mode='team';state.screen='reminders';}, p:'WhatsApp reminders go out 60, 30 and 7 days before anything expires. Once it expires, the vendor is blocked from new lineups until they upload.'},
+ {k:'Your rules', set:()=>{state.mode='team';state.screen='rules';}, p:'You decide what is required. Add a document type, like public liability insurance, and every vendor is asked for it. That\'s the tour. Click around as much as you like.'}
+];
+function renderTour(){
+  let el=document.querySelector('.tour');
+  if(state.tour===null){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.className='tour'; el.setAttribute('role','region'); el.setAttribute('aria-label','Guided tour'); document.body.appendChild(el); }
+  const i=state.tour, s=TOUR[i];
+  el.innerHTML = `<div class="k">${i+1} of ${TOUR.length} · ${esc(s.k)}</div><p>${esc(s.p)}</p><div class="tb"><div class="tdots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><span class="sp"></span><button class="cl" data-tclose>Close</button>${i>0?'<button class="pv" data-tprev>Back</button>':''}<button class="nx" data-tnext>${i===TOUR.length-1?'Finish':'Next'}</button></div>`;
+  el.querySelector('[data-tnext]').onclick=()=>{ if(state.tour===TOUR.length-1){state.tour=null; render(); return;} tourGo(state.tour+1); };
+  const p=el.querySelector('[data-tprev]'); if(p) p.onclick=()=>tourGo(state.tour-1);
+  el.querySelector('[data-tclose]').onclick=()=>{state.tour=null; render();};
+}
+function tourGo(i){ state.tour=i; TOUR[i].set(); render(); scrollTop(); }
+
+document.getElementById('tourStart').onclick=()=>tourGo(0);
+document.getElementById('m-team').onclick=()=>{state.mode='team'; render();};
+document.getElementById('m-vendor').onclick=()=>{state.mode='vendor'; render(); scrollTop();};
+render();
+})();
+</script>
+</body>
+</html>
