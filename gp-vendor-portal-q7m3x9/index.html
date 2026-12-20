@@ -288,7 +288,7 @@ main{padding:28px 32px 120px;min-width:0}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .two,.rv{grid-template-columns:1fr}
   .docs,.evs{grid-template-columns:1fr 1fr}
-  .vendorstage{grid-template-columns:1fr;justify-items:center}
+  .vendorstage{grid-template-columns:minmax(0,1fr);justify-items:center}
   .vs-copy{max-width:520px}
 }
 @media (max-width:760px){
@@ -324,6 +324,29 @@ main{padding:28px 32px 120px;min-width:0}
   .screen{border-radius:32px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* v2: units, history, rules */
+.chip.na{background:var(--sand);color:var(--muted)}
+.unit{display:inline-flex;gap:3px;align-items:center;padding:2px 4px 2px 2px;border:1px solid var(--line);border-radius:7px}
+.unit .ul{font-size:11px;color:var(--muted);padding:0 4px;white-space:nowrap}
+.trucks{display:grid;gap:16px;margin-top:18px}
+.truck .sec-t{align-items:flex-start}
+.truck h2{font-size:17px}
+.truck .reg{font-size:13px;color:var(--muted);letter-spacing:.06em}
+.coa-t .sm,.sm{font-size:12.5px;color:var(--muted);font-weight:400}
+.hint{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.replaces{font-size:13px;color:var(--muted);background:var(--sand);border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.why.y{color:var(--muted)}
+.hlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hlist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;display:grid;gap:3px}
+.hlist li.hcur{border-color:var(--ok);background:var(--ok-bg)}
+.hlist .hrow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.hlist .btn{justify-self:start;margin-top:4px}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;font-weight:500;background:var(--sand);border-radius:8px;padding:8px 12px}
+.rsel{border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;font-weight:600}
+
+.mo{display:none}
+@media (max-width:760px){.mo{display:inline}.truck .hide-m{display:none}.truck .coa-t td,.truck .coa-t th{padding:10px 10px}.truck .coa-t td:last-child{white-space:normal!important;text-align:right}.truck .coa-t td:last-child .btn{margin:2px 0}.truck .coa-t td:first-child{word-break:break-word}}
+.ph-sub{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:14px 0 6px}
 </style>
 </head>
 <body>
@@ -337,7 +360,7 @@ main{padding:28px 32px 120px;min-width:0}
   </div>
   <button class="tourbtn" id="tourStart">Take the tour</button>
 </header>
-<div class="proto"><b>Prototype.</b> The vendors, dates and documents below are samples made up to show how it works. Click anything.</div>
+<div class="proto"><b>Prototype, version 2.</b> Rebuilt on 20 Dec around Good &amp; Proper's real certificates: documents now sit on the truck or trailer they were issued for, COAs go by date issued (they carry no expiry), and every replaced certificate is kept. Vendors, dates and numbers are made-up samples. Click anything.</div>
 <div id="app"></div>
 <div id="layer"></div>
 
@@ -350,134 +373,195 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const fmt = s => { if(!s) return ''; const x=d(s); return x.getDate()+' '+MON[x.getMonth()]+' '+x.getFullYear(); };
 const fmtShort = s => { const x=d(s); return x.getDate()+' '+MON[x.getMonth()]; };
 const days = (s, from=TODAY) => Math.round((d(s)-from)/DAY);
+const iso = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const addMonths = (s, m) => { const x=d(s); x.setMonth(x.getMonth()+m); return iso(x); };
+const yearsAgo = s => (TODAY-d(s))/DAY/365.25;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const initials = n => n.replace(/&/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const WARN_DAYS = 60;
 
-/* ---------- sample data ---------- */
+/* ---------- Good & Proper's own rules (editable on "Documents we ask for") ----------
+   Real certificates carry no expiry date. A COA shows only the date it was
+   issued and stays valid until the truck or kitchen changes. A gas
+   certificate is dated on the day of the inspection. So the renewal
+   periods below are G&P's choice, not the certificate's. */
+const RULES = { gasMonths:60, coaMaxYears:5 };
+
+/* the region is in the certificate number: COJ/RA/... is Joburg Region A,
+   KEM/... is Ekurhuleni (Kempton Park), BKS/... is Ekurhuleni (Boksburg) */
+function regionFromNo(no){
+  const m = String(no||'').toUpperCase();
+  let x = m.match(/^COJ\/R([A-G])\//); if(x) return 'JHB Region '+x[1];
+  if(/^(KEM|BKS|GER|BEN|SPR|ALB|EDE)\b/.test(m)) return 'Ekurhuleni';
+  if(/^(TSH|COT)\b/.test(m)) return 'Tshwane';
+  return '';
+}
+
+/* ---------- sample data: invented vendors, trucks and numbers ---------- */
 const vendors = [
- {id:'coal', name:'Coal & Crust Pizza', cuisine:'Wood-fired pizza', owner:'Sipho Mokoena', first:'Sipho', phone:'082 *** 4471',
-  coas:[{region:'JHB Region A',exp:'2027-08-30'},{region:'JHB Region C',exp:'2027-05-11'},{region:'Ekurhuleni',exp:'2027-03-02'}], gas:'2027-01-14', idDoc:true, staff:0},
- {id:'bao', name:'Bao Wow Buns', cuisine:'Steamed bao', owner:'Lerato Khumalo', first:'Lerato', phone:'071 *** 0932',
-  coas:[{region:'JHB Region B',exp:'2027-09-18'}], gas:'2029-06-02', idDoc:true, staff:0},
- {id:'mama', name:"Mama Thandi's Kitchen", cuisine:'Home-style African', owner:'Thandi Ndlovu', first:'Thandi', phone:'083 *** 5520',
-  coas:[{region:'JHB Region D',exp:'2026-12-02'}], gas:'2028-04-10', idDoc:true, staff:0},
- {id:'taco', name:'Taco Truck 27', cuisine:'Mexican street food', owner:'Diego Fernandes', first:'Diego', phone:'076 *** 1184',
-  coas:[{region:'JHB Region A',exp:'2027-07-01'}], gas:null, idDoc:true, staff:0},
- {id:'grill', name:'The Rolling Grill', cuisine:'Smash burgers', owner:'Pieter van Wyk', first:'Pieter', phone:'082 *** 7710',
-  coas:[{region:'JHB Region A',exp:'2027-11-20'},{region:'Ekurhuleni',exp:'2027-10-05'}], gas:'2030-02-14', idDoc:true, staff:6},
- {id:'churro', name:'Churro Chaps', cuisine:'Churros and dips', owner:'Kyle Peters', first:'Kyle', phone:'072 *** 3398',
-  coas:[{region:'Ekurhuleni',exp:'2027-01-29'}], gas:'2027-09-09', idDoc:true, staff:0},
- {id:'koffie', name:'Koffie Karavaan', cuisine:'Coffee bar', owner:'Annelie Botha', first:'Annelie', phone:'084 *** 2266',
-  coas:[{region:'JHB Region A',exp:'2027-06-15'}], gas:'2031-01-20', idDoc:true, staff:3},
- {id:'shaw', name:'Shawarma Station', cuisine:'Middle Eastern', owner:'Omar Hassan', first:'Omar', phone:'079 *** 6045',
-  coas:[{region:'JHB Region A',exp:'2027-04-04'}], gas:'2026-11-28', idDoc:true, staff:0},
- {id:'vet', name:'Vetkoek Republic', cuisine:'Proudly SA street food', owner:'Nomsa Dlamini', first:'Nomsa', phone:'073 *** 8813',
-  coas:[{region:'JHB Region B',exp:'2027-02-10'}], gas:'2028-08-08', idDoc:false, staff:0},
- {id:'green', name:'Green Bowl Co.', cuisine:'Plant-based bowls', owner:'Priya Singh', first:'Priya', phone:'061 *** 4527',
-  coas:[{region:'JHB Region A',exp:'2027-10-10'}], gas:'2029-03-03', idDoc:true, staff:4},
- {id:'gelato', name:'Gelato on Wheels', cuisine:'Italian gelato', owner:'Marco Rossi', first:'Marco', phone:'082 *** 9054',
-  coas:[{region:'JHB Region A',exp:'2027-12-01'}], gas:'2030-05-05', idDoc:true, staff:2},
- {id:'smoke', name:'Smoke & Oak BBQ', cuisine:'Low and slow barbecue', owner:'Johan Louw', first:'Johan', phone:'083 *** 1147',
-  coas:[{region:'JHB Region A',exp:'2027-03-15'},{region:'Ekurhuleni',exp:'2027-03-15'}], gas:'2028-11-11', idDoc:true, staff:5}
+ {id:'coal', name:'Coal & Crust Pizza', cuisine:'Wood-fired pizza', owner:'Sipho Mokoena', first:'Sipho', phone:'082 *** 4471', idDoc:true, staff:0,
+  trucks:[
+   {id:'coal-1', label:'Main truck', reg:'KX 14 PL GP',
+    coas:[{region:'JHB Region A', issued:'2025-07-14', no:'COJ/RA/COA/2025-26/0881',
+           hist:[{issued:'2021-03-02', no:'COJ/RA/COA/2020-21/0310', replaced:'2025-07-20', why:'New certificate after the kitchen refit. Approved by the team.'}]},
+          {region:'Ekurhuleni', issued:'2024-09-26', no:'BKS/6612/2024', hist:[]}],
+    gas:{issued:'2022-01-14', prac:'SAQCC 4308', hist:[]}},
+   {id:'coal-2', label:'Pizza trailer', reg:'KX 22 TR GP',
+    coas:[{region:'JHB Region C', issued:'2019-10-09', no:'COJ/RC/COA/2019-20/0217', hist:[]}],
+    gas:{issued:'2024-05-03', prac:'SAQCC 4596', hist:[]}}
+  ]},
+ {id:'bao', name:'Bao Wow Buns', cuisine:'Steamed bao', owner:'Lerato Khumalo', first:'Lerato', phone:'071 *** 0932', idDoc:true, staff:0,
+  trucks:[{id:'bao-1', label:'Bao truck', reg:'MN 31 BW GP', coas:[{region:'JHB Region B', issued:'2023-02-18', no:'COJ/RB/COA/2022-23/1140', hist:[]}], gas:{issued:'2024-06-02', prac:'SAQCC 3911', hist:[]}}]},
+ {id:'mama', name:"Mama Thandi's Kitchen", cuisine:'Home-style African', owner:'Thandi Ndlovu', first:'Thandi', phone:'083 *** 5520', idDoc:true, staff:0,
+  trucks:[{id:'mama-1', label:'Food truck', reg:'TN 08 MK GP', coas:[{region:'JHB Region D', issued:'2018-11-02', no:'COJ/RD/COA/2018-19/0076', hist:[]}], gas:{issued:'2023-04-10', prac:'SAQCC 4120', hist:[]}}]},
+ {id:'taco', name:'Taco Truck 27', cuisine:'Mexican street food', owner:'Diego Fernandes', first:'Diego', phone:'076 *** 1184', idDoc:true, staff:0,
+  trucks:[{id:'taco-1', label:'Taco truck', reg:'DF 27 TT GP', coas:[{region:'JHB Region A', issued:'2024-07-01', no:'COJ/RA/COA/2024-25/0502', hist:[]}], gas:null}]},
+ {id:'grill', name:'The Rolling Grill', cuisine:'Smash burgers', owner:'Pieter van Wyk', first:'Pieter', phone:'082 *** 7710', idDoc:true, staff:6,
+  trucks:[{id:'grill-1', label:'Burger truck', reg:'PV 77 RG GP', coas:[{region:'JHB Region A', issued:'2025-11-20', no:'COJ/RA/COA/2025-26/1302', hist:[]},{region:'Ekurhuleni', issued:'2023-10-05', no:'KEM/COA/131/2023', hist:[]}], gas:{issued:'2025-02-14', prac:'SAQCC 4308', hist:[]}}]},
+ {id:'churro', name:'Churro Chaps', cuisine:'Churros and dips', owner:'Kyle Peters', first:'Kyle', phone:'072 *** 3398', idDoc:true, staff:0,
+  trucks:[{id:'churro-1', label:'Churro cart', reg:'KP 33 CC GP', coas:[{region:'Ekurhuleni', issued:'2024-01-29', no:'BKS/5120/2024', hist:[]}], gas:{issued:'2022-09-09', prac:'SAQCC 3911', hist:[]}}]},
+ {id:'koffie', name:'Koffie Karavaan', cuisine:'Coffee bar', owner:'Annelie Botha', first:'Annelie', phone:'084 *** 2266', idDoc:true, staff:3,
+  trucks:[{id:'koffie-1', label:'Coffee trailer', reg:'AB 66 KK GP', coas:[{region:'JHB Region A', issued:'2022-06-15', no:'COJ/RA/COA/2022-23/0459', hist:[]}], gas:'none'}]},
+ {id:'shaw', name:'Shawarma Station', cuisine:'Middle Eastern', owner:'Omar Hassan', first:'Omar', phone:'079 *** 6045', idDoc:true, staff:0, halaal:{exp:'2027-06-30'},
+  trucks:[{id:'shaw-1', label:'Shawarma truck', reg:'OH 45 SS GP', coas:[{region:'JHB Region A', issued:'2022-04-04', no:'COJ/RA/COA/2022-23/0118', hist:[]}], gas:{issued:'2021-11-28', prac:'SAQCC 2874', hist:[]}}]},
+ {id:'vet', name:'Vetkoek Republic', cuisine:'Proudly SA street food', owner:'Nomsa Dlamini', first:'Nomsa', phone:'073 *** 8813', idDoc:false, staff:0,
+  trucks:[{id:'vet-1', label:'Food trailer', reg:'ND 13 VR GP', coas:[{region:'JHB Region B', issued:'2024-02-10', no:'COJ/RB/COA/2023-24/0951', hist:[]}], gas:{issued:'2023-08-08', prac:'SAQCC 4120', hist:[]}}]},
+ {id:'green', name:'Green Bowl Co.', cuisine:'Plant-based bowls', owner:'Priya Singh', first:'Priya', phone:'061 *** 4527', idDoc:true, staff:4, halaal:{exp:'2027-01-15'},
+  trucks:[{id:'green-1', label:'Bowl truck', reg:'PS 27 GB GP', coas:[{region:'JHB Region A', issued:'2024-10-10', no:'COJ/RA/COA/2024-25/0774', hist:[]}], gas:{issued:'2024-03-03', prac:'SAQCC 4596', hist:[]}}]},
+ {id:'gelato', name:'Gelato on Wheels', cuisine:'Italian gelato', owner:'Marco Rossi', first:'Marco', phone:'082 *** 9054', idDoc:true, staff:2, halaal:{exp:'2027-09-30'},
+  trucks:[{id:'gelato-1', label:'Gelato cart', reg:'MR 54 GW GP', coas:[{region:'JHB Region A', issued:'2025-12-01', no:'COJ/RA/COA/2025-26/1417', hist:[]}], gas:'none'}]},
+ {id:'smoke', name:'Smoke & Oak BBQ', cuisine:'Low and slow barbecue', owner:'Johan Louw', first:'Johan', phone:'083 *** 1147', idDoc:true, staff:5,
+  trucks:[
+   {id:'smoke-1', label:'Smoker trailer', reg:'JL 47 SO GP', coas:[{region:'JHB Region A', issued:'2024-03-15', no:'COJ/RA/COA/2023-24/1288', hist:[]},{region:'Ekurhuleni', issued:'2024-03-15', no:'KEM/COA/044/2024', hist:[]}], gas:{issued:'2023-11-11', prac:'SAQCC 2874', hist:[]}},
+   {id:'smoke-2', label:'Prep truck', reg:'JL 48 SO GP', coas:[{region:'JHB Region A', issued:'2024-03-15', no:'COJ/RA/COA/2023-24/1289', hist:[]}], gas:{issued:'2020-11-11', prac:'SAQCC 2874', hist:[]}}
+  ]}
 ];
 const V = id => vendors.find(v=>v.id===id);
+const T = id => { for(const v of vendors){ const t=v.trucks.find(t=>t.id===id); if(t) return t; } return null; };
+const truckName = t => t.label+' · '+t.reg;
 
 let reviews = [
- {id:'r1', vendor:'mama', type:'coa', region:'JHB Region D', exp:'2027-12-01', when:'Today, 08:14', file:'coa-region-d.jpg', note:'Photo taken on a phone'},
- {id:'r2', vendor:'taco', type:'gas', exp:'2031-12-09', when:'Yesterday, 15:42', file:'gas-cert-taco27.pdf', note:'PDF, 1 page'},
- {id:'r3', vendor:'green', type:'coa', region:'Tshwane (this event only)', event:'e2', exp:'2027-02-12', when:'15 Dec, 10:05', file:'tshwane-coa-12feb.pdf', note:'PDF, 2 pages'}
+ {id:'r1', vendor:'mama', truck:'mama-1', type:'coa', no:'COJ/RD/COA/2026-27/0412', issued:'2026-12-14', when:'Today, 08:14', file:'coa-region-d.jpg', note:'Photo taken on a phone'},
+ {id:'r2', vendor:'taco', truck:'taco-1', type:'gas', issued:'2026-12-09', prac:'SAQCC 4308', when:'Yesterday, 15:42', file:'gas-cert-taco27.pdf', note:'PDF, 5 pages'},
+ {id:'r3', vendor:'green', truck:'green-1', type:'coa', no:'TSH/EH/COA/0093/2027', region:'Tshwane', event:'e2', issued:'2026-12-15', when:'15 Dec, 10:05', file:'tshwane-coa-12feb.pdf', note:'PDF, 2 pages'}
 ];
-const typeName = r => r.type==='gas' ? 'Gas compliance certificate' : r.type==='id' ? 'ID copy' : 'Certificate of acceptability';
+const typeName = r => r.type==='gas' ? 'Gas certificate of conformity' : r.type==='halaal' ? 'Halaal certificate' : r.type==='id' ? 'ID copy' : 'Certificate of acceptability';
 
 const events = [
- {id:'e3', name:'Product launch', venue:'Midrand (JHB Region A)', date:'2027-01-20', guests:250, coaAny:['JHB Region A'], gov:false,
-  lineup:['grill','koffie','gelato']},
- {id:'e1', name:'Corporate family day', venue:'Kyalami (JHB Region A)', date:'2027-01-30', guests:900, coaAny:['JHB Region A','Kyalami venue'], gov:false,
-  lineup:['coal','grill','churro','gelato','smoke','taco']},
+ {id:'e3', name:'Product launch', venue:'Midrand (JHB Region A)', date:'2027-01-20', guests:250, coaAny:['JHB Region A'], halaal:true,
+  lineup:[{v:'shaw',t:'shaw-1'},{v:'green',t:'green-1'},{v:'gelato',t:'gelato-1'}]},
+ {id:'e1', name:'Corporate family day', venue:'Kyalami (JHB Region A)', date:'2027-01-30', guests:900, coaAny:['JHB Region A','Kyalami venue'],
+  lineup:[{v:'coal',t:'coal-1'},{v:'grill',t:'grill-1'},{v:'churro',t:'churro-1'},{v:'gelato',t:'gelato-1'},{v:'smoke',t:'smoke-1'},{v:'taco',t:'taco-1'}]},
  {id:'e2', name:'Government year-start function', venue:'Pretoria (Tshwane)', date:'2027-02-12', guests:400, tshwane:true, gov:true,
-  lineup:['green','grill','smoke']}
+  lineup:[{v:'green',t:'green-1'},{v:'grill',t:'grill-1'},{v:'smoke',t:'smoke-1'}]}
 ];
 const E = id => events.find(e=>e.id===id);
 
 /* ---------- status logic ---------- */
-function expStatus(exp, on){
-  if(!exp) return 'miss';
-  if(on){ return d(exp) < d(on) ? 'bad' : 'ok'; }
-  const n = days(exp);
+function dueStatus(due, on){
+  if(on) return d(due) < d(on) ? 'bad' : 'ok';
+  const n = days(due);
   if(n < 0) return 'bad';
   if(n <= WARN_DAYS) return 'warn';
   return 'ok';
 }
-const pending = (vid, type) => reviews.filter(r=>r.vendor===vid && (!type || r.type===type));
-function vendorDocs(v){
-  const gas = {key:'Gas', st: expStatus(v.gas)};
-  if(gas.st!=='ok' && pending(v.id,'gas').length) gas.rev = true;
-  const id = {key:'ID', st: v.idDoc ? 'ok' : 'miss'};
-  const coas = v.coas.filter(c=>!c.event).map(c=>({key:c.region.replace('JHB Region ','JHB ').replace('Ekurhuleni','EKU'), st:expStatus(c.exp), c}));
-  return {gas,id,coas};
+const gasDue = g => addMonths(g.issued, RULES.gasMonths);
+function gasState(t){
+  if(t.gas==='none') return {st:'na'};
+  if(!t.gas) return {st:'miss'};
+  const due = gasDue(t.gas);
+  return {st:dueStatus(due), due};
 }
-function vendorStatus(v){
-  const {gas,id,coas} = vendorDocs(v);
-  const anyCoa = coas.some(c=>c.st==='ok'||c.st==='warn');
-  const blocked = gas.st==='bad'||gas.st==='miss'||id.st==='miss'||!anyCoa;
-  if(blocked) return 'bad';
-  if(gas.st==='warn'||coas.some(c=>c.st==='warn')) return 'warn';
+function coaState(c){
+  if(c.event) return {st:'ok'};
+  if(RULES.coaMaxYears && yearsAgo(c.issued) > RULES.coaMaxYears) return {st:'warn', old:true};
+  return {st:'ok'};
+}
+const pending = (vid, type, tid) => reviews.filter(r=>r.vendor===vid && (!type || r.type===type) && (!tid || r.truck===tid));
+function truckStatus(v,t){
+  const g=gasState(t), coas=t.coas.filter(c=>!c.event);
+  if(g.st==='bad'||g.st==='miss'||!coas.length) return 'bad';
+  if(g.st==='warn'||coas.some(c=>coaState(c).st==='warn')) return 'warn';
   return 'ok';
 }
-const ST_LABEL = {ok:'Cleared', warn:'Expiring soon', bad:'Blocked', miss:'Missing', rev:'Checking upload'};
+function halaalState(v){ return v.halaal ? {st:dueStatus(v.halaal.exp), exp:v.halaal.exp} : null; }
+function vendorStatus(v){
+  if(!v.idDoc) return 'bad';
+  const ts = v.trucks.map(t=>truckStatus(v,t));
+  if(ts.every(s=>s==='bad')) return 'bad';
+  const h=halaalState(v);
+  if(ts.some(s=>s!=='ok') || (h && h.st!=='ok')) return 'warn';
+  return 'ok';
+}
+const ST_LABEL = {ok:'Cleared', warn:'Needs a look', bad:'Blocked', miss:'Missing', rev:'Checking upload', na:'Not needed'};
 const chip = (st, label) => `<span class="chip ${st}">${esc(label||ST_LABEL[st])}</span>`;
-function docLine(st, exp){
-  if(st==='miss') return 'Not uploaded';
-  const n = days(exp);
-  if(st==='bad') return 'Expired '+fmt(exp)+' ('+(-n)+' days ago)';
-  if(st==='warn') return 'Expires '+fmt(exp)+' (in '+n+' days)';
-  return 'Valid until '+fmt(exp);
+const short = r => r.replace('JHB Region ','JHB ').replace('Ekurhuleni','EKU');
+function gasLine(t){
+  const g=gasState(t);
+  if(g.st==='na') return 'No gas on this unit';
+  if(g.st==='miss') return 'Not uploaded';
+  const n=days(g.due), insp='Inspected '+fmt(t.gas.issued);
+  if(g.st==='bad') return insp+'. Renewal was due '+fmt(g.due)+' ('+(-n)+' days ago)';
+  if(g.st==='warn') return insp+'. Renewal due '+fmt(g.due)+' (in '+n+' days)';
+  return insp+'. Next one due '+fmt(g.due);
+}
+function coaLine(c){
+  const s=coaState(c);
+  return 'Issued '+fmt(c.issued)+(s.old?'. Older than '+RULES.coaMaxYears+' years':'');
 }
 function attention(){
   const out=[];
   vendors.forEach(v=>{
-    const {gas,id,coas}=vendorDocs(v);
-    if(gas.st==='bad') out.push({v,st:'bad',txt:'Gas certificate expired '+fmtShort(v.gas),rank:0});
-    if(gas.st==='miss') out.push({v,st: gas.rev?'rev':'bad',txt: gas.rev?'Gas certificate uploaded, waiting for a check':'No gas certificate on file',rank:gas.rev?2:0});
-    if(id.st==='miss') out.push({v,st:'bad',txt:'Owner ID copy missing',rank:0});
-    coas.forEach(c=>{
-      if(c.st==='bad'){ const r = pending(v.id,'coa').some(p=>p.region===c.c.region); out.push({v,st:r?'rev':'bad',txt:c.c.region+' COA expired '+fmtShort(c.c.exp)+(r?', new one uploaded':''),rank:r?2:0}); }
-      if(c.st==='warn') out.push({v,st:'warn',txt:c.c.region+' COA expires '+fmtShort(c.c.exp),rank:1,n:days(c.c.exp)});
+    if(!v.idDoc) out.push({v,st:'bad',txt:'Owner ID copy missing',rank:0});
+    v.trucks.forEach(t=>{
+      const g=gasState(t), multi=v.trucks.length>1, on=multi?' ('+t.label+')':'';
+      const rev=pending(v.id,'gas',t.id).length;
+      if(g.st==='bad') out.push({v,st:rev?'rev':'bad',txt:'Gas renewal was due '+fmtShort(g.due)+on+(rev?', new one uploaded':''),rank:rev?2:0});
+      if(g.st==='miss') out.push({v,st:rev?'rev':'bad',txt:(rev?'Gas certificate uploaded, waiting for a check':'No gas certificate on file')+on,rank:rev?2:0});
+      if(g.st==='warn') out.push({v,st:'warn',txt:'Gas renewal due '+fmtShort(g.due)+on,rank:1,n:days(g.due)});
+      t.coas.forEach(c=>{ if(coaState(c).old){ const r=pending(v.id,'coa',t.id).some(p=>regionFromNo(p.no)===c.region);
+        out.push({v,st:r?'rev':'warn',txt:c.region+' COA issued in '+d(c.issued).getFullYear()+on+(r?', new one uploaded':''),rank:r?2:3}); } });
     });
-    if(gas.st==='warn') out.push({v,st:'warn',txt:'Gas certificate expires '+fmtShort(v.gas),rank:1,n:days(v.gas)});
+    const h=halaalState(v);
+    if(h && h.st!=='ok') out.push({v,st:h.st,txt:'Halaal certificate '+(h.st==='bad'?'expired ':'expires ')+fmtShort(h.exp),rank:h.st==='bad'?0:1,n:days(h.exp)});
   });
   return out.sort((a,b)=>a.rank-b.rank||(a.n||0)-(b.n||0));
 }
 
-/* event readiness for one vendor */
-function eventCheck(ev, v){
-  const res = {gas:{}, id:{}, coa:{}, staff:null};
-  // gas valid on the event date
-  if(!v.gas){ res.gas = pending(v.id,'gas').length ? {m:'r',why:'Uploaded, waiting for a check'} : {m:'n',why:'No gas certificate'}; }
-  else if(d(v.gas) < d(ev.date)){ res.gas = pending(v.id,'gas').length ? {m:'r',why:'New one uploaded, waiting for a check'} : {m:'n',why: d(v.gas)<TODAY ? 'Expired '+fmtShort(v.gas) : 'Expires '+fmtShort(v.gas)+', before the event'}; }
+/* event readiness for one booked truck */
+function eventCheck(ev, entry){
+  const v=V(entry.v), t=T(entry.t);
+  const res = {gas:{}, id:{}, coa:{}, staff:null, halaal:null, v, t};
+  const g=gasState(t), gp=pending(v.id,'gas',t.id).length;
+  if(g.st==='na') res.gas={m:'y',why:'No gas on this unit'};
+  else if(g.st==='miss') res.gas = gp ? {m:'r',why:'Uploaded, waiting for a check'} : {m:'n',why:'No gas certificate'};
+  else if(d(g.due) < d(ev.date)) res.gas = gp ? {m:'r',why:'New one uploaded, waiting for a check'} : {m:'n',why: d(g.due)<TODAY ? 'Renewal was due '+fmtShort(g.due) : 'Renewal due '+fmtShort(g.due)+', before the event'};
   else res.gas = {m:'y'};
   res.id = v.idDoc ? {m:'y'} : {m:'n',why:'Owner ID missing'};
   if(ev.tshwane){
-    const c = v.coas.find(c=>c.event===ev.id);
+    const c = t.coas.find(c=>c.event===ev.id);
     if(c) res.coa = {m:'y'};
-    else if(reviews.some(r=>r.vendor===v.id && r.event===ev.id)) res.coa = {m:'r',why:'Tshwane COA uploaded, waiting for a check'};
+    else if(reviews.some(r=>r.truck===t.id && r.event===ev.id)) res.coa = {m:'r',why:'Tshwane COA uploaded, waiting for a check'};
     else res.coa = {m:'n',why:'Needs a Tshwane COA for this event'};
   } else {
-    const ok = v.coas.find(c=>ev.coaAny.includes(c.region) && d(c.exp) >= d(ev.date));
-    if(ok) res.coa = {m:'y'};
+    const ok = t.coas.find(c=>ev.coaAny.includes(c.region));
+    if(ok) res.coa = coaState(ok).old ? {m:'y',why:'Issued '+d(ok.issued).getFullYear()} : {m:'y'};
     else {
-      const had = v.coas.find(c=>ev.coaAny.includes(c.region));
-      res.coa = {m:'n', why: had ? had.region+' COA expires before the event' : 'No '+ev.coaAny[0]+' COA (has '+v.coas.map(c=>c.region.replace('JHB ','')).join(', ')+')'};
+      const other = v.trucks.find(o=>o!==t && o.coas.some(c=>ev.coaAny.includes(c.region)));
+      res.coa = {m:'n', why: other ? 'This unit has no '+ev.coaAny[0]+' COA. The '+other.label.toLowerCase()+' does' : 'No '+ev.coaAny[0]+' COA (has '+t.coas.map(c=>short(c.region)).join(', ')+')'};
     }
   }
   if(ev.gov) res.staff = v.staff>0 ? {m:'y',why:v.staff+' staff IDs'} : {m:'n',why:'Staff IDs needed for security clearance'};
-  const marks = [res.gas.m,res.id.m,res.coa.m].concat(res.staff?[res.staff.m]:[]);
+  if(ev.halaal){
+    const h=halaalState(v);
+    res.halaal = !h ? {m:'n',why:'No Halaal certificate'} : d(h.exp)<d(ev.date) ? {m:'n',why:'Expires '+fmtShort(h.exp)+', before the event'} : {m:'y'};
+  }
+  const marks = [res.gas.m,res.id.m,res.coa.m].concat(res.staff?[res.staff.m]:[]).concat(res.halaal?[res.halaal.m]:[]);
   res.overall = marks.includes('n') ? 'bad' : marks.includes('r') ? 'rev' : 'ok';
   return res;
 }
 function eventSummary(ev){
-  const rs = ev.lineup.map(id=>eventCheck(ev,V(id)));
+  const rs = ev.lineup.map(x=>eventCheck(ev,x));
   return {ok: rs.filter(r=>r.overall==='ok').length, rev: rs.filter(r=>r.overall==='rev').length, bad: rs.filter(r=>r.overall==='bad').length, total: rs.length};
 }
 
@@ -522,18 +606,19 @@ function overview(){
   const c = k => sts.filter(s=>s===k).length;
   const att = attention().slice(0,7);
   const upcoming = events.slice().sort((a,b)=>d(a.date)-d(b.date));
+  const units = vendors.reduce((n,v)=>n+v.trucks.length,0);
   return `
-  <div class="hd"><div><div class="eyebrow">Thursday 17 December</div><h1>Vendor compliance</h1><p>Every vendor sorted by the expiry dates on their documents. ${vendors.length} sample vendors shown; your full roster loads in at setup.</p></div>
+  <div class="hd"><div><div class="eyebrow">Thursday 17 December</div><h1>Vendor compliance</h1><p>${vendors.length} sample vendors running ${units} trucks and trailers. Each certificate sits on the unit it was issued for. Your full roster of 129 loads in at setup.</p></div>
   <div class="row"><button class="btn" data-go="rules">Documents we ask for</button><button class="btn pri" data-invite>Invite a vendor</button></div></div>
   <div class="grid kpis">
     <button class="kpi ok" data-filter="ok"><div class="n num">${c('ok')}</div><div class="l">Cleared to book</div></button>
-    <button class="kpi warn" data-filter="warn"><div class="n num">${c('warn')}</div><div class="l">Something expires in the next 60 days</div></button>
-    <button class="kpi bad" data-filter="bad"><div class="n num">${c('bad')}</div><div class="l">Blocked: expired or missing</div></button>
+    <button class="kpi warn" data-filter="warn"><div class="n num">${c('warn')}</div><div class="l">Something due in 60 days, or a unit to check</div></button>
+    <button class="kpi bad" data-filter="bad"><div class="n num">${c('bad')}</div><div class="l">Blocked: overdue or missing</div></button>
     <button class="kpi rev" data-go="review"><div class="n num">${reviews.length}</div><div class="l">Uploads waiting for a check</div></button>
   </div>
   <div class="grid two">
     <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Needs attention</h2><button class="link" data-go="vendors">All vendors</button></div>
-      <ul class="list" style="margin-top:8px">${att.map(a=>`<li class="clickrow" data-vendor="${a.v.id}"><span class="avatar" style="width:38px;height:38px;border-radius:10px;font-size:13px">${initials(a.v.name)}</span><div class="who"><b>${esc(a.v.name)}</b><span>${esc(a.txt)}</span></div>${chip(a.st, a.st==='rev'?'Checking':a.st==='bad'?'Blocked':'Expiring')}</li>`).join('')}</ul>
+      <ul class="list" style="margin-top:8px">${att.map(a=>`<li class="clickrow" data-vendor="${a.v.id}"><span class="avatar" style="width:38px;height:38px;border-radius:10px;font-size:13px">${initials(a.v.name)}</span><div class="who"><b>${esc(a.v.name)}</b><span>${esc(a.txt)}</span></div>${chip(a.st, a.st==='rev'?'Checking':a.st==='bad'?(a.v.trucks.length>1&&a.v.idDoc?'Unit blocked':'Blocked'):'Due')}</li>`).join('')}</ul>
     </section>
     <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Coming up</h2><button class="link" data-go="events">All events</button></div>
       <ul class="list" style="margin-top:8px">${upcoming.map(ev=>{const s=eventSummary(ev);return `<li class="clickrow" data-event="${ev.id}" style="flex-direction:column;align-items:stretch;gap:8px"><div class="row" style="justify-content:space-between"><div class="who"><b>${esc(ev.name)}</b><span>${fmt(ev.date)} · ${esc(ev.venue)} · <span class="num">${ev.guests.toLocaleString('en-ZA')}</span> guests</span></div>${s.bad?chip('bad',s.bad+' not cleared'):s.rev?chip('rev','Checking'):chip('ok','All cleared')}</div><div class="bar" aria-label="${s.ok} of ${s.total} vendors cleared"><i style="width:${s.ok/s.total*100}%;background:var(--ok)"></i><i style="width:${s.rev/s.total*100}%;background:var(--blue)"></i><i style="width:${s.bad/s.total*100}%;background:var(--bad)"></i></div></li>`}).join('')}</ul>
@@ -545,84 +630,121 @@ function vendorList(){
   const regions = ['JHB Region A','JHB Region B','JHB Region C','JHB Region D','Ekurhuleni'];
   let list = vendors.filter(v=>{
     if(state.fStatus!=='all' && vendorStatus(v)!==state.fStatus) return false;
-    if(state.fRegion!=='all' && !v.coas.some(c=>c.region===state.fRegion && expStatus(c.exp)!=='bad')) return false;
-    if(state.q && !(v.name+' '+v.cuisine+' '+v.owner).toLowerCase().includes(state.q.toLowerCase())) return false;
+    if(state.fRegion!=='all' && !v.trucks.some(t=>t.coas.some(c=>c.region===state.fRegion))) return false;
+    if(state.q && !(v.name+' '+v.cuisine+' '+v.owner+' '+v.trucks.map(t=>t.reg).join(' ')).toLowerCase().includes(state.q.toLowerCase())) return false;
     return true;
   });
-  const rowDocs = v => { const {gas,id,coas}=vendorDocs(v); return `<div class="dots">${coas.map(c=>`<span class="d ${c.st}" title="${esc(c.c.region)}: ${docLine(c.st,c.c.exp)}">${esc(c.key)}</span>`).join('')}<span class="d ${gas.rev?'rev':gas.st}" title="Gas: ${gas.st==='miss'?'not uploaded':docLine(gas.st,v.gas)}">Gas</span><span class="d ${id.st}">ID</span></div>`; };
+  const unitTags = (v,t) => { const g=gasState(t), gr=pending(v.id,'gas',t.id).length;
+    return t.coas.filter(c=>!c.event).map(c=>{const s=coaState(c);return `<span class="d ${s.st}" title="${esc(c.region)} COA: ${esc(coaLine(c))}">${esc(short(c.region))}</span>`;}).join('')
+      + (g.st==='na' ? '' : `<span class="d ${gr&&g.st!=='ok'?'rev':g.st}" title="Gas: ${esc(gasLine(t))}">Gas</span>`); };
+  const rowDocs = v => {
+    const units = v.trucks.length>1
+      ? v.trucks.map(t=>`<span class="unit"><span class="ul">${esc(t.label)}</span>${unitTags(v,t)}</span>`).join('')
+      : unitTags(v,v.trucks[0]);
+    const h=halaalState(v);
+    return `<div class="dots">${units}<span class="d ${v.idDoc?'ok':'miss'}">ID</span>${h?`<span class="d ${h.st}" title="Halaal: expires ${fmt(h.exp)}">Halaal</span>`:''}</div>`; };
   return `
-  <div class="hd"><div><div class="eyebrow">Roster</div><h1>Vendors</h1><p>Green means valid, amber expires within 60 days, red is expired or missing. Hover a tag to see the date.</p></div><button class="btn pri" data-invite>Invite a vendor</button></div>
+  <div class="hd"><div><div class="eyebrow">Roster</div><h1>Vendors</h1><p>Green is in order, amber needs a look soon, red is overdue or missing. A vendor with two units shows each one. Hover a tag for the dates.</p></div><button class="btn pri" data-invite>Invite a vendor</button></div>
   <div class="filters">
-    <input type="search" id="q" placeholder="Search a vendor, cuisine or owner" value="${esc(state.q)}" aria-label="Search vendors">
-    <select id="fStatus" aria-label="Status"><option value="all">Every status</option><option value="ok" ${state.fStatus==='ok'?'selected':''}>Cleared</option><option value="warn" ${state.fStatus==='warn'?'selected':''}>Expiring soon</option><option value="bad" ${state.fStatus==='bad'?'selected':''}>Blocked</option></select>
+    <input type="search" id="q" placeholder="Search a vendor, cuisine, owner or registration" value="${esc(state.q)}" aria-label="Search vendors">
+    <select id="fStatus" aria-label="Status"><option value="all">Every status</option><option value="ok" ${state.fStatus==='ok'?'selected':''}>Cleared</option><option value="warn" ${state.fStatus==='warn'?'selected':''}>Needs a look</option><option value="bad" ${state.fStatus==='bad'?'selected':''}>Blocked</option></select>
     <select id="fRegion" aria-label="COA region"><option value="all">Any COA region</option>${regions.map(r=>`<option ${state.fRegion===r?'selected':''}>${r}</option>`).join('')}</select>
     <span class="tag num">${list.length} shown</span>
   </div>
   <div class="card" style="overflow:hidden"><table class="vt"><thead><tr><th>Vendor</th><th>Documents</th><th class="hide-m">Owner</th><th>Status</th></tr></thead><tbody>
-  ${list.map(v=>`<tr data-vendor="${v.id}" tabindex="0"><td class="nm"><b>${esc(v.name)}</b><span>${esc(v.cuisine)}</span></td><td>${rowDocs(v)}</td><td class="hide-m">${esc(v.owner)}</td><td>${chip(vendorStatus(v))}${pending(v.id).length?' '+chip('rev','Upload to check'):''}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">No vendors match those filters.</td></tr>`}
+  ${list.map(v=>`<tr data-vendor="${v.id}" tabindex="0"><td class="nm"><b>${esc(v.name)}</b><span>${esc(v.cuisine)}${v.trucks.length>1?' · '+v.trucks.length+' units':''}</span></td><td>${rowDocs(v)}</td><td class="hide-m">${esc(v.owner)}</td><td>${chip(vendorStatus(v))}${pending(v.id).length?' '+chip('rev','Upload to check'):''}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">No vendors match those filters.</td></tr>`}
   </tbody></table></div>`;
 }
 
+/* every document keeps the certificates it replaced: the newest is the one in force */
+function histBtn(kind, vid, tid, key){
+  const doc = kind==='gas' ? T(tid).gas : T(tid).coas.find(c=>c.region===key);
+  const n = doc && doc.hist ? doc.hist.length : 0;
+  return `<button class="btn sm ghost" data-hist="${kind}|${vid}|${tid}|${esc(key||'')}">History${n?' ('+(n+1)+')':''}</button>`;
+}
 function profile(v){
-  const {gas,id} = vendorDocs(v);
   const st = vendorStatus(v);
-  const coas = v.coas;
-  const evs = events.filter(e=>e.lineup.includes(v.id));
+  const evs = events.filter(e=>e.lineup.some(x=>x.v===v.id));
+  const h = halaalState(v);
+  const truckCard = t => {
+    const g=gasState(t), ts=truckStatus(v,t);
+    const coaRows = t.coas.map(c=>{const s=coaState(c);return `<tr><td><b style="font-weight:600">COA, ${esc(c.region)}</b><div class="sm">${c.event?'For '+esc(E(c.event).name)+' only':esc(c.no)}<span class="mo"> · issued ${fmt(c.issued)}</span></div></td><td>${chip(s.st, s.old?'Issued '+d(c.issued).getFullYear():'In force')}</td><td class="num hide-m">Issued ${fmt(c.issued)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm ghost" data-view="Certificate of acceptability, ${esc(c.region)}|${esc(v.name)}, ${esc(truckName(t))}">View</button> ${c.event?'':histBtn('coa',v.id,t.id,c.region)}</td></tr>`}).join('');
+    const pend = pending(v.id,null,t.id).map(r=>`<tr><td><b style="font-weight:600">${typeName(r)}${r.type==='coa'?', '+esc(r.region||regionFromNo(r.no)):''}</b><div class="sm">Uploaded ${esc(r.when)}</div></td><td>${chip('rev','Checking')}</td><td class="num hide-m">${r.issued?'Dated '+fmt(r.issued):''}</td><td style="text-align:right"><button class="btn sm" data-goreview="${r.id}">Check it</button></td></tr>`).join('');
+    const gasRow = g.st==='na'
+      ? `<tr><td><b style="font-weight:600">Gas certificate</b><div class="sm">This unit doesn't cook with gas</div></td><td>${chip('na','Not needed')}</td><td class="hide-m"></td><td></td></tr>`
+      : `<tr><td><b style="font-weight:600">Gas certificate of conformity</b><div class="sm">${t.gas?esc(t.gas.prac)+' · renew every '+gasRuleText()+'<span class="mo"> · next due '+fmt(g.due)+'</span>':'Needed before any booking'}</div></td><td>${chip(g.st, g.st==='ok'?'In force':g.st==='warn'?'Due soon':g.st==='bad'?'Overdue':'Missing')}</td><td class="num hide-m">${t.gas?'Next due '+fmt(g.due):''}</td><td style="text-align:right;white-space:nowrap">${t.gas?`<button class="btn sm ghost" data-view="Gas certificate of conformity|${esc(v.name)}, ${esc(truckName(t))}">View</button> ${histBtn('gas',v.id,t.id,'')}`:`<button class="btn sm ghost" data-remind="${v.id}">Request it</button>`}</td></tr>`;
+    return `<section class="card truck"><div class="pad sec-t" style="padding-bottom:6px"><div><h2>${esc(t.label)}</h2><div class="reg num">${esc(t.reg)}</div></div>${chip(ts, ts==='ok'?'Bookable':ts==='warn'?'Bookable, needs a look':'Not bookable')}</div>
+      <table class="coa-t"><thead><tr><th>Document</th><th>Status</th><th class="hide-m">Date</th><th></th></tr></thead><tbody>${coaRows}${gasRow}${pend}</tbody></table></section>`;
+  };
   const hist = [
-    {t:'Today', x:'Portal checked expiry dates overnight'},
-    gas.st==='warn' ? {t:'17 Nov', x:'WhatsApp reminder sent: gas certificate expires in 60 days'} : null,
-    {t:'3 Sep', x:'Uploaded '+(coas[0]?coas[0].region:'')+' COA, approved by the team'},
-    {t:'12 Aug', x:'Joined the portal from a WhatsApp invite'}
+    {t:'Today', x:'Portal checked every date overnight'},
+    {t:'17 Nov', x:'WhatsApp reminder sent: a document is due within 60 days'},
+    v.id==='coal' ? {t:'20 Jul 2025', x:'New JHB Region A COA approved. The 2021 one moved to history'} : null,
+    {t:'12 Aug 2024', x:'Joined the portal from a WhatsApp invite'}
   ].filter(Boolean);
   return `
   <button class="back" data-back>&larr; All vendors</button>
   <div class="hd"><div class="vp-head"><span class="avatar">${initials(v.name)}</span><div><h1>${esc(v.name)}</h1><p style="margin:2px 0 0">${esc(v.cuisine)} · ${esc(v.owner)} · <span class="num">${esc(v.phone)}</span></p><div class="row" style="margin-top:8px">${chip(st)}${pending(v.id).length?chip('rev','Upload to check'):''}</div></div></div>
   <div class="row"><button class="btn wa" data-remind="${v.id}">Ask for documents on WhatsApp</button></div></div>
+  <div class="trucks">${v.trucks.map(truckCard).join('')}</div>
   <div class="grid docs">
-    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Gas compliance certificate</h3>${gas.rev?chip('rev','Checking'):chip(gas.st, gas.st==='ok'?'Valid':gas.st==='warn'?'Expiring':gas.st==='bad'?'Expired':'Missing')}</div><div class="meta">${gas.st==='miss'?'Not uploaded yet':docLine(gas.st,v.gas)}. Valid for 5 years.</div><div class="acts">${v.gas?`<button class="btn sm ghost" data-view="Gas compliance certificate|${esc(v.name)}">View</button>`:''}<button class="btn sm ghost" data-remind="${v.id}">Request new one</button></div></div>
-    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Owner ID copy</h3>${chip(id.st, id.st==='ok'?'On file':'Missing')}</div><div class="meta">${id.st==='ok'?'On file. IDs don\'t expire.':'Needed for government events and some venues.'}</div><div class="acts">${v.idDoc?`<button class="btn sm ghost" data-view="ID copy|${esc(v.owner)}">View</button>`:`<button class="btn sm ghost" data-remind="${v.id}">Request it</button>`}</div></div>
+    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Owner ID copy</h3>${chip(v.idDoc?'ok':'miss', v.idDoc?'On file':'Missing')}</div><div class="meta">${v.idDoc?'On file. IDs don\'t expire.':'Needed for government events and some venues.'}</div><div class="acts">${v.idDoc?`<button class="btn sm ghost" data-view="ID copy|${esc(v.owner)}">View</button>`:`<button class="btn sm ghost" data-remind="${v.id}">Request it</button>`}</div></div>
     <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Staff ID copies</h3>${v.staff?chip('ok',v.staff+' on file'):chip('miss','None yet')}</div><div class="meta">Only needed for government events that need security clearance.</div><div class="acts">${v.staff?`<button class="btn sm ghost" data-view="Staff ID copies|${esc(v.name)}">View</button>`:''}</div></div>
+    <div class="card doc"><div class="row" style="justify-content:space-between"><h3>Halaal certificate</h3>${h?chip(h.st, h.st==='ok'?'In force':h.st==='warn'?'Due soon':'Expired'):chip('na','Not held')}</div><div class="meta">${h?(h.st==='bad'?'Expired ':'Valid until ')+fmt(h.exp)+'. Renewed every year.':'Only asked for when a client wants Halaal food.'}</div><div class="acts">${h?`<button class="btn sm ghost" data-view="Halaal certificate|${esc(v.name)}">View</button>`:''}</div></div>
   </div>
-  <section class="card" style="margin-top:16px"><div class="pad sec-t" style="padding-bottom:6px"><h2>Certificates of acceptability</h2><span class="tag">One per region</span></div>
-    <table class="coa-t"><thead><tr><th>Region</th><th>Status</th><th class="hide-m">Valid until</th><th></th></tr></thead><tbody>
-    ${coas.map(c=>{const s=expStatus(c.exp);return `<tr><td><b style="font-weight:600">${esc(c.region)}</b>${c.event?'<div class="meta" style="font-size:12.5px;color:var(--muted)">For '+esc(E(c.event).name)+' only</div>':''}</td><td>${chip(s, s==='ok'?'Valid':s==='warn'?'Expiring':'Expired')}</td><td class="num">${fmt(c.exp)}</td><td style="text-align:right"><button class="btn sm ghost" data-view="Certificate of acceptability, ${esc(c.region)}|${esc(v.name)}">View</button></td></tr>`}).join('')}
-    ${pending(v.id,'coa').map(r=>`<tr><td><b style="font-weight:600">${esc(r.region)}</b></td><td>${chip('rev','Uploaded, checking')}</td><td class="num">${fmt(r.exp)}</td><td style="text-align:right"><button class="btn sm" data-goreview="${r.id}">Check it</button></td></tr>`).join('')}
-    </tbody></table>
-  </section>
   <div class="grid two">
     <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Booked for</h2></div>
-      <ul class="list" style="margin-top:6px">${evs.length?evs.map(ev=>{const r=eventCheck(ev,v);return `<li class="clickrow" data-event="${ev.id}"><div class="who"><b>${esc(ev.name)}</b><span>${fmt(ev.date)} · ${esc(ev.venue)}</span></div>${chip(r.overall, r.overall==='ok'?'Cleared':r.overall==='rev'?'Checking':'Not cleared')}</li>`}).join(''):'<li><div class="who"><span>No upcoming bookings.</span></div></li>'}</ul>
+      <ul class="list" style="margin-top:6px">${evs.length?evs.map(ev=>{const x=ev.lineup.find(l=>l.v===v.id);const r=eventCheck(ev,x);return `<li class="clickrow" data-event="${ev.id}"><div class="who"><b>${esc(ev.name)}</b><span>${fmt(ev.date)} · ${esc(T(x.t).label)}</span></div>${chip(r.overall, r.overall==='ok'?'Cleared':r.overall==='rev'?'Checking':'Not cleared')}</li>`}).join(''):'<li><div class="who"><span>No upcoming bookings.</span></div></li>'}</ul>
     </section>
-    <section class="card"><div class="pad sec-t" style="padding-bottom:4px"><h2>History</h2></div><ul class="timeline">${hist.map(h=>`<li><time>${h.t}</time>${esc(h.x)}</li>`).join('')}</ul></section>
+    <section class="card"><div class="pad sec-t" style="padding-bottom:4px"><h2>Activity</h2></div><ul class="timeline">${hist.map(h=>`<li><time>${h.t}</time>${esc(h.x)}</li>`).join('')}</ul></section>
   </div>`;
+}
+function gasRuleText(){ return RULES.gasMonths===12 ? '12 months' : (RULES.gasMonths/12)+' years'; }
+
+function histModal(kind, vid, tid, key){
+  const v=V(vid), t=T(tid);
+  const doc = kind==='gas' ? t.gas : t.coas.find(c=>c.region===key);
+  const title = kind==='gas' ? 'Gas certificate history' : key+' COA history';
+  const cur = `<li class="hcur"><div class="hrow"><b>In force</b>${chip('ok','Current')}</div><div>${kind==='gas'?'Inspected '+fmt(doc.issued)+' · '+esc(doc.prac):'Issued '+fmt(doc.issued)+' · '+esc(doc.no)}</div><button class="btn sm ghost" data-close>View</button></li>`;
+  const old = (doc.hist||[]).slice().reverse().map(h=>`<li><div class="hrow"><b>${kind==='gas'?'Inspected':'Issued'} ${fmt(h.issued)}</b>${chip('miss','Replaced '+fmt(h.replaced))}</div><div>${esc(h.no||h.prac||'')}</div><div class="sm">${esc(h.why||'')}</div><button class="btn sm ghost" data-close>View</button></li>`).join('');
+  modal(esc(title), `<p style="margin:0 0 12px;color:var(--muted)">${esc(v.name)} · ${esc(truckName(t))}. Nothing is deleted. When a new certificate is approved, the old one moves here with the date it was replaced, so you can always show what was in force on the day of an event.</p>
+  <ul class="hlist">${cur}${old||'<li class="sm" style="color:var(--muted)">No earlier certificates. The first replacement will show here.</li>'}</ul>
+  <div class="row" style="margin-top:14px"><button class="btn" data-close>Close</button></div>`);
 }
 
 function reviewScreen(){
   if(!reviews.length) return `<div class="hd"><div><div class="eyebrow">Uploads</div><h1>To check</h1></div></div><div class="card empty"><b>All caught up</b>Every upload has been checked. New ones land here with a WhatsApp ping to the team.</div>`;
   if(!reviews.find(r=>r.id===state.review)) state.review = reviews[0].id;
-  const r = reviews.find(x=>x.id===state.review); const v = V(r.vendor);
+  const r = reviews.find(x=>x.id===state.review); const v = V(r.vendor); const t=T(r.truck);
+  const read = r.type==='coa' ? (r.region || regionFromNo(r.no)) : '';
+  const replaces = r.type==='gas' ? (t.gas&&t.gas!=='none'?'inspected '+fmt(t.gas.issued):'') : (t.coas.find(c=>c.region===read&&!c.event)||{}).issued;
+  const fields = r.type==='coa'
+    ? `<div class="field"><label for="f-no">Certificate number</label><input id="f-no" value="${esc(r.no)}"></div>
+       <div class="field"><label for="f-reg">Region</label><input id="f-reg" value="${esc(read)}"><span class="hint">Read from the number${r.event?'. Event-specific':''}</span></div>
+       <div class="field"><label for="f-iss">Date issued</label><input id="f-iss" type="date" value="${r.issued}"></div>`
+    : `<div class="field"><label for="f-prac">Gas practitioner (SAQCC reg)</label><input id="f-prac" value="${esc(r.prac)}"></div>
+       <div class="field"><label for="f-iss">Date of inspection</label><input id="f-iss" type="date" value="${r.issued}"><span class="hint">Next one due ${fmt(addMonths(r.issued,RULES.gasMonths))} on your ${gasRuleText()} rule</span></div>`;
   return `
-  <div class="hd"><div><div class="eyebrow">Uploads</div><h1>To check</h1><p>Vendors upload, the team checks. Approve in one click, or send it back with a reason the vendor gets on WhatsApp.</p></div></div>
+  <div class="hd"><div><div class="eyebrow">Uploads</div><h1>To check</h1><p>Vendors upload, the team checks. Approve in one click, or send it back with a reason the vendor gets on WhatsApp. An approved certificate replaces the old one, and the old one moves to its history.</p></div></div>
   <div class="grid rv">
-    <div class="card" style="overflow:hidden;align-self:start">${reviews.map(x=>`<button class="rv-item" data-review="${x.id}" ${x.id===r.id?'aria-current="true"':''}><b>${esc(V(x.vendor).name)}</b><span>${typeName(x)}${x.region?', '+esc(x.region):''}</span><br><span>${esc(x.when)}</span></button>`).join('')}</div>
+    <div class="card" style="overflow:hidden;align-self:start">${reviews.map(x=>`<button class="rv-item" data-review="${x.id}" ${x.id===r.id?'aria-current="true"':''}><b>${esc(V(x.vendor).name)}</b><span>${typeName(x)}${x.type==='coa'?', '+esc(x.region||regionFromNo(x.no)):''}</span><br><span>${esc(T(x.truck).label)} · ${esc(x.when)}</span></button>`).join('')}</div>
     <div class="card pad">
       <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h2 style="font-size:19px;font-weight:600">${typeName(r)}</h2><div style="color:var(--muted);font-size:14px">${esc(v.name)} · uploaded ${esc(r.when)} · ${esc(r.file)}</div></div>${chip('rev','Waiting for a check')}</div>
       <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px" id="rvgrid">
         <div><div class="paperdoc" aria-label="Uploaded document preview"><div class="pl h"></div><div class="pl" style="width:45%"></div><div class="pl"></div><div class="pl"></div><div class="pl" style="width:80%"></div><div class="pl"></div><div class="pl" style="width:60%"></div><div class="stamp"></div></div><p style="text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 0">${esc(r.note)}. Sample preview.</p></div>
         <div>
           <div class="fields">
-            <div class="field"><label for="f-type">Document</label><select id="f-type"><option>${typeName(r)}</option></select></div>
-            ${r.type==='coa'?`<div class="field"><label for="f-reg">Region</label><select id="f-reg"><option>${esc(r.region)}</option></select></div>`:`<div class="field"><label for="f-name">Name on it</label><input id="f-name" value="${esc(v.name)}"></div>`}
-            <div class="field"><label for="f-exp">Valid until</label><input id="f-exp" type="date" value="${r.exp}"></div>
-            <div class="field"><label for="f-ven">Vendor</label><input id="f-ven" value="${esc(v.name)}" readonly></div>
+            <div class="field"><label for="f-unit">Truck or trailer</label><select id="f-unit">${v.trucks.map(x=>`<option ${x.id===t.id?'selected':''}>${esc(truckName(x))}</option>`).join('')}</select></div>
+            ${fields}
           </div>
+          ${replaces && !r.event ? `<p class="replaces">Replaces the certificate ${r.type==='gas'?esc(replaces):'issued '+fmt(replaces)}. That one moves to the history.</p>`:''}
           <div class="checks">
-            <label><input type="checkbox" checked> The name matches ${esc(v.name)}</label>
-            <label><input type="checkbox" checked> The expiry date is readable and matches</label>
-            <label><input type="checkbox"> Stamp and signature are visible</label>
+            <label><input type="checkbox" checked> The trade name matches ${esc(v.name)}</label>
+            <label><input type="checkbox" checked> The registration on it is ${esc(t.reg)}</label>
+            <label><input type="checkbox"> Stamp and signature are visible${r.type==='coa'?' (some carry two dates: use the signing date)':''}</label>
           </div>
           <div class="row"><button class="btn pri" data-approve="${r.id}">Approve</button><button class="btn" data-sendback="${r.id}">Send back to vendor</button></div>
-          <div class="reasons" aria-label="Reasons to send back">${['Blurry photo','Expired','Wrong document','Name doesn\'t match','Pages missing'].map(x=>`<button data-reason="${esc(x)}" aria-pressed="${state.reasons.includes(x)}">${esc(x)}</button>`).join('')}</div>
+          <div class="reasons" aria-label="Reasons to send back">${['Blurry photo','Wrong truck','Wrong document','Name doesn\'t match','Pages missing'].map(x=>`<button data-reason="${esc(x)}" aria-pressed="${state.reasons.includes(x)}">${esc(x)}</button>`).join('')}</div>
         </div>
       </div>
     </div>
@@ -632,20 +754,20 @@ function reviewScreen(){
 function eventsScreen(){
   const ev = E(state.event);
   const sorted = events.slice().sort((a,b)=>d(a.date)-d(b.date));
-  const rows = ev.lineup.map(id=>({v:V(id), r:eventCheck(ev,V(id))}));
+  const rows = ev.lineup.map(x=>eventCheck(ev,x));
   const s = eventSummary(ev);
-  const mk = x => x ? `<span class="mk ${x.m}">${x.m==='y'?'✓':x.m==='r'?'…':'✕'}</span>${x.why && x.m!=='y'?`<div class="why ${x.m==='r'?'r':''}">${esc(x.why)}</div>`:''}` : '<span class="mk na">-</span>';
-  const rules = ev.tshwane
-    ? ['Tshwane COA for this event','Gas certificate valid on the day','Owner ID','Staff IDs for security clearance']
-    : [ev.coaAny.join(' or ')+' COA','Gas certificate valid on the day','Owner ID'];
-  const notCleared = rows.filter(x=>x.r.overall==='bad');
+  const mk = x => x ? `<span class="mk ${x.m}">${x.m==='y'?'✓':x.m==='r'?'…':'✕'}</span>${x.why?`<div class="why ${x.m==='r'?'r':x.m==='y'?'y':''}">${esc(x.why)}</div>`:''}` : '<span class="mk na">-</span>';
+  const rules = (ev.tshwane
+    ? ['Tshwane COA for this event','Gas renewal not due before the day','Owner ID','Staff IDs for security clearance']
+    : [ev.coaAny.join(' or ')+' COA on the booked unit','Gas renewal not due before the day','Owner ID']).concat(ev.halaal?['Halaal certificate valid on the day']:[]);
+  const notCleared = rows.filter(x=>x.overall==='bad');
   return `
-  <div class="hd"><div><div class="eyebrow">Events</div><h1>Is the lineup cleared?</h1><p>Pick an event. The portal checks every vendor in the lineup against that venue's rules, on the date of the event, not just today.</p></div></div>
+  <div class="hd"><div><div class="eyebrow">Events</div><h1>Is the lineup cleared?</h1><p>Pick an event. The portal checks the actual truck or trailer booked against that venue's rules, on the date of the event, not just today.</p></div></div>
   <div class="grid evs">${sorted.map(e=>{const x=eventSummary(e);return `<button class="ev" data-event="${e.id}" ${e.id===ev.id?'aria-current="true"':''}><span class="date">${fmt(e.date)}</span><h3>${esc(e.name)}</h3><span class="meta">${esc(e.venue)} · <span class="num">${e.guests.toLocaleString('en-ZA')}</span> guests</span><div class="row">${x.bad?chip('bad',x.bad+' of '+x.total+' not cleared'):x.rev?chip('rev','Checking '+x.rev):chip('ok','All '+x.total+' cleared')}</div></button>`}).join('')}</div>
   <section class="card" style="margin-top:18px">
     <div class="pad" style="border-bottom:1px solid var(--line)">
       <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px">
-        <div><h2 style="font-size:20px;font-weight:600">${esc(ev.name)}</h2><div style="color:var(--muted);font-size:14px">${fmt(ev.date)} · ${esc(ev.venue)} · <span class="num">${ev.guests.toLocaleString('en-ZA')}</span> guests</div>
+        <div><h2 style="font-size:20px;font-weight:600">${esc(ev.name)}</h2><div style="color:var(--muted);font-size:14px">${fmt(ev.date)} · ${esc(ev.venue)} · <span class="num">${ev.guests.toLocaleString('en-ZA')}</span> guests${ev.halaal?' · client asked for Halaal food':''}</div>
           <div class="rules">${rules.map(x=>`<span class="rule">${esc(x)}</span>`).join('')}${ev.guests>500?'<span class="rule hot">Over 500 guests: JOC submission</span>':''}</div></div>
         <div class="ready"><div><div class="big num">${s.ok} of ${s.total}</div><div style="font-size:13px;color:var(--muted)">vendors cleared</div></div></div>
       </div>
@@ -655,8 +777,8 @@ function eventsScreen(){
         <button class="btn" data-pack="${ev.id}">${ev.guests>500?'Download JOC vendor pack':'Download vendor pack'}</button>
       </div>
     </div>
-    <table class="lt"><thead><tr><th>Vendor</th><th>COA</th><th>Gas</th><th>ID</th>${ev.gov?'<th>Staff IDs</th>':''}<th>Result</th></tr></thead><tbody>
-    ${rows.map(({v,r})=>`<tr><td><b style="font-weight:600;cursor:pointer" data-vendor="${v.id}">${esc(v.name)}</b><div style="font-size:12.5px;color:var(--muted)">${esc(v.cuisine)}</div></td><td data-l="COA">${mk(r.coa)}</td><td data-l="Gas">${mk(r.gas)}</td><td data-l="ID">${mk(r.id)}</td>${ev.gov?`<td data-l="Staff IDs">${mk(r.staff)}</td>`:''}<td data-l="Result">${chip(r.overall, r.overall==='ok'?'Cleared':r.overall==='rev'?'Checking':'Not cleared')}</td></tr>`).join('')}
+    <table class="lt"><thead><tr><th>Vendor and unit</th><th>COA</th><th>Gas</th><th>ID</th>${ev.gov?'<th>Staff IDs</th>':''}${ev.halaal?'<th>Halaal</th>':''}<th>Result</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td><b style="font-weight:600;cursor:pointer" data-vendor="${r.v.id}">${esc(r.v.name)}</b><div style="font-size:12.5px;color:var(--muted)">${esc(r.t.label)} · <span class="num">${esc(r.t.reg)}</span></div></td><td data-l="COA">${mk(r.coa)}</td><td data-l="Gas">${mk(r.gas)}</td><td data-l="ID">${mk(r.id)}</td>${ev.gov?`<td data-l="Staff IDs">${mk(r.staff)}</td>`:''}${ev.halaal?`<td data-l="Halaal">${mk(r.halaal)}</td>`:''}<td data-l="Result">${chip(r.overall, r.overall==='ok'?'Cleared':r.overall==='rev'?'Checking':'Not cleared')}</td></tr>`).join('')}
     </tbody></table>
   </section>`;
 }
@@ -664,24 +786,24 @@ function eventsScreen(){
 function remindersScreen(){
   const up=[];
   vendors.forEach(v=>{
-    if(v.gas){const n=days(v.gas); if(n>=0&&n<=WARN_DAYS) up.push({v,doc:'Gas certificate',exp:v.gas,n});}
-    v.coas.forEach(c=>{const n=days(c.exp); if(n>=0&&n<=WARN_DAYS) up.push({v,doc:c.region+' COA',exp:c.exp,n});});
+    v.trucks.forEach(t=>{ const g=gasState(t); if(g.due){ const n=days(g.due); if(n>=0&&n<=WARN_DAYS) up.push({v,doc:'Gas certificate, '+t.label.toLowerCase(),exp:g.due,n}); } });
+    const h=halaalState(v); if(h){ const n=days(h.exp); if(n>=0&&n<=WARN_DAYS) up.push({v,doc:'Halaal certificate',exp:h.exp,n}); }
   });
   up.sort((a,b)=>a.n-b.n);
-  const stepFor = (exp,n) => { const at = n>30 ? 30 : n>7 ? 7 : 0; const dt=new Date(d(exp)-at*DAY); return at? at+'-day reminder on '+dt.getDate()+' '+MON[dt.getMonth()] : 'Final notice on expiry day'; };
+  const stepFor = (exp,n) => { const at = n>30 ? 30 : n>7 ? 7 : 0; const dt=new Date(d(exp)-at*DAY); return at? at+'-day reminder on '+dt.getDate()+' '+MON[dt.getMonth()] : 'Final notice on the due date'; };
   return `
-  <div class="hd"><div><div class="eyebrow">Automatic</div><h1>Reminders</h1><p>Nobody on the team has to chase. Vendors get a WhatsApp with a link straight to their upload page, and the team sees who hasn't replied.</p></div></div>
+  <div class="hd"><div><div class="eyebrow">Automatic</div><h1>Reminders</h1><p>Nobody on the team has to chase. Vendors get a WhatsApp with a link straight to their upload page, and the team sees who hasn't replied. Dates come from your rules: gas every ${gasRuleText()} from the inspection, Halaal from the date on the certificate.</p></div></div>
   <section class="card"><div class="steps">
     <div class="step"><div class="when">60 days</div><div class="what">Friendly heads-up to the vendor</div></div>
     <div class="step"><div class="when">30 days</div><div class="what">Second reminder</div></div>
     <div class="step"><div class="when">7 days</div><div class="what">Last call, the team is copied in</div></div>
-    <div class="step"><div class="when" style="color:var(--bad)">Expired</div><div class="what">Vendor shows as blocked and can't be added to a lineup</div></div>
+    <div class="step"><div class="when" style="color:var(--bad)">Overdue</div><div class="what">That unit is blocked and can't be added to a lineup</div></div>
   </div></section>
   <div class="grid two">
     <section class="card"><div class="pad sec-t" style="padding-bottom:0"><h2>Going out next</h2><span class="tag num">${up.length} scheduled</span></div>
-      <ul class="list" style="margin-top:8px">${up.map(u=>`<li class="clickrow" data-vendor="${u.v.id}"><div class="who"><b>${esc(u.v.name)}</b><span>${esc(u.doc)} expires ${fmt(u.exp)} · ${stepFor(u.exp,u.n)}</span></div><span class="tag num">${u.n} days</span></li>`).join('')}</ul></section>
+      <ul class="list" style="margin-top:8px">${up.length?up.map(u=>`<li class="clickrow" data-vendor="${u.v.id}"><div class="who"><b>${esc(u.v.name)}</b><span>${esc(u.doc)} due ${fmt(u.exp)} · ${stepFor(u.exp,u.n)}</span></div><span class="tag num">${u.n} days</span></li>`).join(''):'<li><div class="who"><span>Nothing due in the next 60 days.</span></div></li>'}</ul></section>
     <section class="card pad"><div class="sec-t"><h2>What the vendor gets</h2></div>
-      <div class="wa-wrap"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi Sipho, it's the Good &amp; Proper team. The gas certificate for Coal &amp; Crust Pizza expires on 14 Jan 2027.
+      <div class="wa-wrap"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi Sipho, it's the Good &amp; Proper team. The gas certificate for your Coal &amp; Crust main truck (KX 14 PL GP) is due for renewal on 14 Jan 2027.
 
 Please upload the new one here so we can keep booking you:
 <span class="lk">vendors.goodandproperfoodtrucks.co.za/c/coal</span>
@@ -697,21 +819,27 @@ Thank you!<span class="t">09:00</span></div></div>
 }
 
 function rulesScreen(){
-  const rc = (t,p,dl,on=true) => `<div class="card rc"><div class="top2"><h3>${t}</h3><button class="toggle" aria-pressed="${on}" aria-label="Ask for ${t}" data-toggle></button></div><p>${p}</p><dl>${dl.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
+  const rc = (t,p,dl,on=true,extra='') => `<div class="card rc"><div class="top2"><h3>${t}</h3><button class="toggle" aria-pressed="${on}" aria-label="Ask for ${t}" data-toggle></button></div><p>${p}</p>${extra}<dl>${dl.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
+  const sel = (id, opts, cur) => `<select id="${id}" class="rsel">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('')}</select>`;
   return `
-  <div class="hd"><div><div class="eyebrow">Settings</div><h1>Documents we ask for</h1><p>You decide what every vendor must have on file. Switch one on and every vendor is asked for it on WhatsApp.</p></div></div>
+  <div class="hd"><div><div class="eyebrow">Settings</div><h1>Documents we ask for</h1><p>You decide what every vendor must have on file, and how often. Change a rule and every vendor's status updates straight away. Try it.</p></div></div>
   <div class="grid rulecards">
-    ${rc('Certificate of acceptability','One per municipal region the vendor trades in. A vendor can hold several.',[['Regions','JHB A, B, C, D, Ekurhuleni, Kyalami venue'],['Tshwane','A new certificate for every event'],['Expiry','Date on the certificate']])}
-    ${rc('Gas compliance certificate','For every truck that cooks with gas.',[['Valid for','5 years'],['Reminders','60, 30 and 7 days before'],['If expired','Blocked from new lineups']])}
+    ${rc('Certificate of acceptability','Issued per truck or trailer under R638, one for each municipal region it trades in. A COA has no expiry date: it stays valid until the unit changes. So the only question is whether you want a newer one after some years.',
+      [['Regions','JHB A to G, Ekurhuleni, Kyalami venue'],['Tshwane','A new certificate for every event'],['Region check','Read from the certificate number']],true,
+      `<label class="rrow">Flag a COA once it is older than ${sel('r-coa',[[0,'never'],[3,'3 years'],[5,'5 years'],[7,'7 years']],RULES.coaMaxYears)}</label>`)}
+    ${rc('Gas certificate of conformity','For every unit that cooks with gas, dated on the day of the inspection. The certificate itself asks for a safety check every 12 months and new hoses every 5 years.',
+      [['Reminders','60, 30 and 7 days before it is due'],['If overdue','That unit is blocked from new lineups'],['Units with no gas','Marked once, never asked again']],true,
+      `<label class="rrow">Ask for a new one every ${sel('r-gas',[[60,'5 years'],[24,'2 years'],[12,'12 months']],RULES.gasMonths)}</label>`)}
+    ${rc('Halaal certificate','Only for vendors who serve Halaal food. Checked when a client asks for Halaal on an event.',[['Expiry','Date on the certificate, usually yearly'],['Needed for','Events marked Halaal']])}
     ${rc('Owner ID copy','Asked for once when the vendor joins.',[['Needed for','Government events, some venues'],['Expiry','None'],['Who sees it','G&amp;P team only']])}
     ${rc('Staff ID copies','Only asked for when the vendor is booked for an event that needs security clearance.',[['Needed for','Government events'],['Expiry','None'],['Asked','When booked']])}
     ${rc('Public liability insurance','Some corporate clients ask for proof of cover.',[['Expiry','Date on the policy'],['Status','Not switched on yet']],false)}
-    <button class="add" data-addtype><b>+ Add a document type</b>Fire extinguisher service, food handler training, a venue's own form. Anything with a name and an expiry date.</button>
+    <button class="add" data-addtype><b>+ Add a document type</b>Fire extinguisher service, food handler training, a venue's own form. Anything with a name, and an expiry date if it has one.</button>
   </div>`;
 }
 
 /* ---------- vendor phone view ---------- */
-const STEPS = [['wa','The WhatsApp','A reminder arrives with a link. No app, no password.'],['home','Their documents','One page: what is valid, what is due, what is missing.'],['upload','Upload','Photo or PDF, pick the expiry date, send.'],['done','Done','It lands in the team\'s To check list.']];
+const STEPS = [['wa','The WhatsApp','A reminder arrives with a link. No app, no password.'],['home','Their documents','One page per truck: what is in order, what is due, what is missing.'],['upload','Upload','Photo or PDF, the date on it, and which truck.'],['done','Done','It lands in the team\'s To check list.']];
 function vendorView(){
   const v = V('coal');
   return `<div class="vendorstage">
@@ -727,7 +855,7 @@ function ringSvg(frac){
 function phoneScreen(v){
   const sb = `<div class="sbar"><span class="num">09:01</span><span>●●● 5G</span></div>`;
   if(state.phone==='wa') return `${sb}<div class="wa-top"><span class="av"><img src="assets/gp-logo-white.png" alt=""></span><div><b>Good &amp; Proper Food Trucks</b><span>Business account</span></div></div>
-    <div class="wa-bg"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi Sipho, it's the Good &amp; Proper team. The gas certificate for Coal &amp; Crust Pizza expires on 14 Jan 2027.
+    <div class="wa-bg"><div class="bubble"><span class="from">Good &amp; Proper Food Trucks</span>Hi Sipho, it's the Good &amp; Proper team. The gas certificate for your main truck (KX 14 PL GP) is due for renewal on 14 Jan 2027.
 
 You're booked for our Kyalami family day on 30 Jan, so we need the new one before then.
 
@@ -737,25 +865,31 @@ Upload it here:
 Thank you!<span class="t">09:00</span></div>
     <button class="ph-btn coral" data-pstep="home" style="margin-top:auto">Tap the link</button></div>`;
   if(state.phone==='home'){
-    const docs = [
-      {t:'Gas compliance certificate', m: state.submitted ? 'New one sent, being checked' : 'Expires 14 Jan 2027', st: state.submitted?'rev':'warn', act:!state.submitted},
-      ...v.coas.map(c=>({t:'COA, '+c.region, m:'Valid until '+fmt(c.exp), st:'ok'})),
-      {t:'ID copy', m:'On file', st:'ok'}
-    ];
-    const okN = docs.filter(x=>x.st==='ok').length;
+    const docs=[];
+    v.trucks.forEach(t=>{
+      const g=gasState(t), main=t.id==='coal-1';
+      docs.push({h:t.label+' · '+t.reg});
+      t.coas.forEach(c=>{const s=coaState(c); docs.push({t:'COA, '+c.region, m:'Issued '+fmt(c.issued)+(s.old?'. A newer one would help':''), st:s.st});});
+      docs.push(main
+        ? {t:'Gas certificate', m: state.submitted ? 'New one sent, being checked' : 'Due for renewal 14 Jan 2027', st: state.submitted?'rev':g.st, act:!state.submitted}
+        : {t:'Gas certificate', m: 'Next one due '+fmt(g.due), st:g.st});
+    });
+    docs.push({h:'You'});
+    docs.push({t:'ID copy', m:'On file', st:'ok'});
+    const items=docs.filter(x=>!x.h), okN=items.filter(x=>x.st==='ok').length;
     return `${sb}<div class="pscroll"><div class="ph-head"><img src="assets/gp-logo-white.png" alt="Good &amp; Proper Food Trucks"><h2>Hi Sipho</h2><p>Coal &amp; Crust Pizza · your documents</p></div>
-    <div class="ph-body"><div class="prog">${ringSvg(okN/docs.length)}<div><b style="font-size:16px">${okN} of ${docs.length} up to date</b><div style="font-size:13px;color:var(--muted)">${state.submitted?'Thank you. We\'re checking your upload.':'One needs your attention.'}</div></div></div>
-    ${docs.map(x=>`<div class="ph-card"><div class="row" style="justify-content:space-between"><h3>${esc(x.t)}</h3>${chip(x.st, x.st==='ok'?'Valid':x.st==='rev'?'Checking':'Due soon')}</div><div class="meta">${esc(x.m)}</div>${x.act?'<button class="ph-btn coral" data-pstep="upload">Upload the new one</button>':''}</div>`).join('')}
-    <button class="ph-btn line" style="margin-top:4px" data-addcoa>+ Add a COA for another region</button>
-    <div class="ph-card" style="margin-top:14px;background:var(--sand)"><h3>Your next booking</h3><div class="meta" style="margin-bottom:0">Corporate family day · Kyalami · 30 Jan 2027</div></div>
+    <div class="ph-body"><div class="prog">${ringSvg(okN/items.length)}<div><b style="font-size:16px">${okN} of ${items.length} in order</b><div style="font-size:13px;color:var(--muted)">${state.submitted?'Thank you. We\'re checking your upload.':'One needs your attention.'}</div></div></div>
+    ${docs.map(x=>x.h?`<div class="ph-sub">${esc(x.h)}</div>`:`<div class="ph-card"><div class="row" style="justify-content:space-between"><h3>${esc(x.t)}</h3>${chip(x.st, x.st==='ok'?'In order':x.st==='rev'?'Checking':'Due soon')}</div><div class="meta">${esc(x.m)}</div>${x.act?'<button class="ph-btn coral" data-pstep="upload">Upload the new one</button>':''}</div>`).join('')}
+    <button class="ph-btn line" style="margin-top:4px" data-addcoa>+ Add a COA or another truck</button>
+    <div class="ph-card" style="margin-top:14px;background:var(--sand)"><h3>Your next booking</h3><div class="meta" style="margin-bottom:0">Corporate family day · Kyalami · 30 Jan 2027 · main truck</div></div>
     </div></div>`;
   }
   if(state.phone==='upload') return `${sb}<div class="pscroll"><div class="ph-head"><img src="assets/gp-logo-white.png" alt="Good &amp; Proper Food Trucks"><h2>Gas certificate</h2><p>Upload the new certificate</p></div>
     <div class="ph-body">
-      ${state.picked ? `<div class="thumb"><span class="th"></span><div style="flex:1"><b style="font-size:14px">gas-certificate.jpg</b><div style="font-size:12.5px;color:var(--ok)">Photo added</div></div><button class="link" data-unpick>Change</button></div>`
+      ${state.picked ? `<div class="thumb"><span class="th"></span><div style="flex:1"><b style="font-size:14px">gas-certificate.jpg</b><div style="font-size:12.5px;color:var(--ok)">Photo added. Add every page</div></div><button class="link" data-unpick>Change</button></div>`
         : `<div class="pick"><button data-pick><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo</button><button data-pick><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>Choose a file</button></div>`}
-      <div class="ph-field"><label for="p-exp">Valid until (on the certificate)</label><input id="p-exp" type="date" value="2031-12-10"></div>
-      <div class="ph-field"><label for="p-truck">Which truck?</label><select id="p-truck"><option>Coal &amp; Crust Pizza (main truck)</option><option>Coal &amp; Crust Pizza (trailer)</option></select></div>
+      <div class="ph-field"><label for="p-truck">Which truck or trailer?</label><select id="p-truck">${v.trucks.map(t=>`<option value="${t.id}">${esc(t.label)} (${esc(t.reg)})</option>`).join('')}</select></div>
+      <div class="ph-field"><label for="p-exp">Date of the inspection (on the certificate)</label><input id="p-exp" type="date" value="2026-12-16"></div>
       <button class="ph-btn" data-submit ${state.picked?'':'disabled'} style="margin-top:18px">Send to Good &amp; Proper</button>
       <p style="font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0">Only the Good &amp; Proper team can see your documents.</p>
     </div></div>`;
@@ -771,13 +905,14 @@ function bindVendor(){
   app.querySelectorAll('[data-unpick]').forEach(b=>b.onclick=()=>{state.picked=false; render();});
   const s = app.querySelector('[data-submit]');
   if(s) s.onclick=()=>{
-    const exp = (document.getElementById('p-exp')||{}).value || '2031-12-10';
-    if(!reviews.find(r=>r.id==='r4')) reviews.unshift({id:'r4', vendor:'coal', type:'gas', exp, when:'Just now', file:'gas-certificate.jpg', note:'Photo taken on a phone'});
+    const issued = (document.getElementById('p-exp')||{}).value || '2026-12-16';
+    const truck = (document.getElementById('p-truck')||{}).value || 'coal-1';
+    if(!reviews.find(r=>r.id==='r4')) reviews.unshift({id:'r4', vendor:'coal', truck, type:'gas', issued, prac:'SAQCC 4308', when:'Just now', file:'gas-certificate.jpg', note:'Photo taken on a phone'});
     state.submitted=true; state.phone='done'; render();
   };
   app.querySelectorAll('[data-seeteam]').forEach(b=>b.onclick=()=>{state.mode='team'; state.screen='review'; state.review='r4'; render(); scrollTop();});
   app.querySelectorAll('[data-backteam]').forEach(b=>b.onclick=()=>{state.mode='team'; render();});
-  app.querySelectorAll('[data-addcoa]').forEach(b=>b.onclick=()=>toast('Vendors can add a COA for a new region the same way.'));
+  app.querySelectorAll('[data-addcoa]').forEach(b=>b.onclick=()=>toast('Vendors add a COA for a new region, or a second truck, the same way.'));
 }
 
 /* ---------- team bindings ---------- */
@@ -797,29 +932,48 @@ function bindTeam(){
   if(q){ q.oninput=()=>{state.q=q.value; const pos=q.selectionStart; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(pos,pos);}; }
   const fs=document.getElementById('fStatus'); if(fs) fs.onchange=()=>{state.fStatus=fs.value; render();};
   const fr=document.getElementById('fRegion'); if(fr) fr.onchange=()=>{state.fRegion=fr.value; render();};
+  const rg=document.getElementById('r-gas'); if(rg) rg.onchange=()=>{RULES.gasMonths=+rg.value; render(); toast(blockedSummary('Gas renewal now every '+gasRuleText()+'.'));};
+  const rcoa=document.getElementById('r-coa'); if(rcoa) rcoa.onchange=()=>{RULES.coaMaxYears=+rcoa.value; render(); toast(blockedSummary(RULES.coaMaxYears?'COAs older than '+RULES.coaMaxYears+' years are flagged.':'COAs are never flagged for age.'));};
+  const fno=document.getElementById('f-no'), freg=document.getElementById('f-reg'); if(fno&&freg) fno.oninput=()=>{ const r=regionFromNo(fno.value); if(r) freg.value=r; };
   app.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{state.review=b.dataset.review; state.reasons=[]; render();});
   app.querySelectorAll('[data-goreview]').forEach(b=>b.onclick=()=>{state.review=b.dataset.goreview; go('review');});
   app.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{const x=b.dataset.reason; state.reasons = state.reasons.includes(x)?state.reasons.filter(y=>y!==x):[...state.reasons,x]; render();});
   app.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>approve(b.dataset.approve));
   app.querySelectorAll('[data-sendback]').forEach(b=>b.onclick=()=>sendBack(b.dataset.sendback));
   app.querySelectorAll('[data-remind]').forEach(b=>b.onclick=()=>remindModal([b.dataset.remind]));
-  app.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{const ev=E(b.dataset.bulk); remindModal(ev.lineup.filter(id=>eventCheck(ev,V(id)).overall==='bad'), ev);});
+  app.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{const ev=E(b.dataset.bulk); remindModal(ev.lineup.filter(x=>eventCheck(ev,x).overall==='bad').map(x=>x.v), ev);});
   app.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareModal(E(b.dataset.share)));
-  app.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{const ev=E(b.dataset.pack); const n=ev.lineup.length; toast('Pack built: '+n+' vendors, '+(n*3+(ev.gov?n:0))+' documents in one zip, named for '+ev.name+'.');});
+  app.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{const ev=E(b.dataset.pack); const n=ev.lineup.length; toast('Pack built: '+n+' vendors, the certificates in force for each booked unit on '+fmt(ev.date)+', in one zip named for '+ev.name+'.');});
   app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const [t,w]=b.dataset.view.split('|'); viewModal(t,w);});
+  app.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const [k,v,t,key]=b.dataset.hist.split('|'); histModal(k,v,t,key);});
   app.querySelectorAll('[data-invite]').forEach(b=>b.onclick=inviteModal);
   app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=e=>{e.preventDefault(); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true');});
   app.querySelectorAll('[data-addtype]').forEach(b=>b.onclick=()=>toast('Name it, say if it expires, and every vendor is asked for it.'));
   const g=document.getElementById('rvgrid'); if(g && window.innerWidth<760) g.style.gridTemplateColumns='1fr';
 }
+function blockedSummary(lead){
+  const sts=vendors.map(vendorStatus);
+  return lead+' Now '+sts.filter(s=>s==='ok').length+' cleared, '+sts.filter(s=>s==='warn').length+' to look at, '+sts.filter(s=>s==='bad').length+' blocked.';
+}
 function approve(id){
-  const r = reviews.find(x=>x.id===id); const v=V(r.vendor);
-  const exp = (document.getElementById('f-exp')||{}).value || r.exp;
-  if(r.type==='gas') v.gas = exp;
-  else if(r.event) v.coas.push({region:'Tshwane', exp, event:r.event});
-  else { const c=v.coas.find(c=>c.region===r.region); if(c) c.exp=exp; else v.coas.push({region:r.region, exp}); }
+  const r = reviews.find(x=>x.id===id); const v=V(r.vendor); const t=T(r.truck);
+  const issued = (document.getElementById('f-iss')||{}).value || r.issued;
+  const stamp = {replaced:'2026-12-17', why:'Replaced by an upload approved on 17 Dec 2026.'};
+  if(r.type==='gas'){
+    const prac=(document.getElementById('f-prac')||{}).value || r.prac;
+    const old = t.gas && t.gas!=='none' ? t.gas : null;
+    t.gas = {issued, prac, hist: old ? (old.hist||[]).concat([{issued:old.issued, prac:old.prac, ...stamp}]) : []};
+  } else if(r.event){
+    t.coas.push({region:'Tshwane', issued, no:r.no, event:r.event, hist:[]});
+  } else {
+    const no=(document.getElementById('f-no')||{}).value || r.no;
+    const region=(document.getElementById('f-reg')||{}).value || regionFromNo(no);
+    const c=t.coas.find(c=>c.region===region);
+    if(c){ c.hist=(c.hist||[]).concat([{issued:c.issued, no:c.no, ...stamp}]); c.issued=issued; c.no=no; }
+    else t.coas.push({region, issued, no, hist:[]});
+  }
   reviews = reviews.filter(x=>x.id!==id); state.reasons=[];
-  render(); toast('Approved. '+v.first+' gets a WhatsApp to say thank you.');
+  render(); toast('Approved. '+v.first+' gets a WhatsApp to say thank you.'+(r.event?'':' The old certificate is kept in the history.'));
 }
 function sendBack(id){
   const r = reviews.find(x=>x.id===id); const v=V(r.vendor);
@@ -833,8 +987,13 @@ Please upload it again here:
 function remindModal(ids, ev){
   const vs = ids.map(V);
   const v = vs[0];
-  const what = vv => { const {gas,id,coas}=vendorDocs(vv); if(ev){const r=eventCheck(ev,vv); return [r.coa.m==='n'?r.coa.why:'', r.gas.m==='n'?r.gas.why:'', r.id.m==='n'?r.id.why:'', r.staff&&r.staff.m==='n'?r.staff.why:''].filter(Boolean).join('; ').toLowerCase();}
-    if(gas.st==='bad'||gas.st==='miss') return 'your gas certificate'; if(id.st==='miss') return 'a copy of your ID'; if(gas.st==='warn') return 'your new gas certificate'; const c=coas.find(c=>c.st!=='ok'); return c?'your '+c.c.region+' COA':'your latest documents'; };
+  const what = vv => {
+    if(ev){ const x=ev.lineup.find(l=>l.v===vv.id); const r=eventCheck(ev,x); return [r.coa.m==='n'?r.coa.why:'', r.gas.m==='n'?'gas certificate for the '+r.t.label.toLowerCase()+' ('+r.gas.why.toLowerCase()+')':'', r.id.m==='n'?r.id.why:'', r.staff&&r.staff.m==='n'?r.staff.why:'', r.halaal&&r.halaal.m==='n'?'Halaal certificate ('+r.halaal.why.toLowerCase()+')':''].filter(Boolean).join('; ').toLowerCase(); }
+    if(!vv.idDoc) return 'a copy of your ID';
+    const t=vv.trucks.find(t=>['bad','miss','warn'].includes(gasState(t).st));
+    if(t) return 'the gas certificate for your '+t.label.toLowerCase()+' ('+t.reg+')';
+    const h=halaalState(vv); if(h&&h.st!=='ok') return 'your new Halaal certificate';
+    return 'your latest documents'; };
   const msg = ev
     ? `Hi ${v.first}, it's the Good & Proper team. You're booked for ${ev.name} on ${fmt(ev.date)}. Before then we still need: ${what(v)}.\n\nUpload here:\n`
     : `Hi ${v.first}, it's the Good & Proper team. Please send us ${what(v)} so we can keep booking you.\n\nUpload here:\n`;
@@ -842,10 +1001,10 @@ function remindModal(ids, ev){
   ()=>toast(vs.length>1? vs.length+' reminders sent. You\'ll see who uploads on the Overview.' : 'Sent to '+v.first+'. Their upload lands in To check.'));
 }
 function shareModal(ev){
-  modal('Share with the venue', `<p style="margin:0;color:var(--muted)">Venues and council ask for the same documents again and again. Send them one link instead. It shows only the vendors in this lineup and switches off the day after the event.</p>
+  modal('Share with the venue', `<p style="margin:0;color:var(--muted)">Venues and council ask for the same documents again and again. Send them one link instead. It shows only the units in this lineup, the certificates in force on the day, and switches off the day after the event.</p>
   <div class="linkbox"><code>vendors.goodandproperfoodtrucks.co.za/e/${ev.id}-${ev.date.slice(5).replace('-','')}</code><button class="btn sm" data-copy>Copy</button></div>
   <div class="fields" style="margin:6px 0 4px"><div class="field"><label for="sh-to">Venue contact</label><input id="sh-to" placeholder="Name or email"></div><div class="field"><label for="sh-exp">Link works until</label><input id="sh-exp" type="date" value="${new Date(+d(ev.date)+DAY).toISOString().slice(0,10)}"></div></div>
-  <div class="checks"><label><input type="checkbox" checked> Include COAs and gas certificates</label><label><input type="checkbox" ${ev.gov?'checked':''}> Include ID copies</label></div>
+  <div class="checks"><label><input type="checkbox" checked> Include COAs and gas certificates</label><label><input type="checkbox" ${ev.halaal?'checked':''}> Include Halaal certificates</label><label><input type="checkbox" ${ev.gov?'checked':''}> Include ID copies (they carry ID numbers: share only where required)</label></div>
   <div class="row"><button class="btn pri" data-confirm>Create link</button><button class="btn ghost" data-close>Cancel</button></div>`,
   ()=>toast('Link created. The venue sees a read-only page, nothing else.'));
   const c = layer.querySelector('[data-copy]'); if(c) c.onclick=()=>toast('Link copied.');
@@ -854,7 +1013,7 @@ function viewModal(t,w){
   modal(esc(t), `<p style="margin:0 0 14px;color:var(--muted)">${esc(w)}</p><div class="paperdoc" style="transform:none"><div class="pl h"></div><div class="pl" style="width:45%"></div><div class="pl"></div><div class="pl"></div><div class="pl" style="width:80%"></div><div class="pl"></div><div class="stamp"></div></div><p style="text-align:center;font-size:12.5px;color:var(--muted)">Sample preview. The real portal shows the uploaded file.</p><div class="row" style="justify-content:center"><button class="btn" data-close>Close</button></div>`);
 }
 function inviteModal(){
-  modal('Invite a vendor', `<p style="margin:0 0 12px;color:var(--muted)">Add their name and number. They get a WhatsApp with a link to set up their documents. No app to install, no password.</p>
+  modal('Invite a vendor', `<p style="margin:0 0 12px;color:var(--muted)">Add their name and number. They get a WhatsApp with a link to set up their trucks and documents. No app to install, no password.</p>
   <div class="fields" style="margin:0 0 14px"><div class="field"><label for="i-n">Vendor name</label><input id="i-n" placeholder="e.g. Fire &amp; Flour"></div><div class="field"><label for="i-p">WhatsApp number</label><input id="i-p" placeholder="082 000 0000"></div></div>
   <div class="row"><button class="btn wa" data-confirm>Send invite</button><button class="btn ghost" data-close>Cancel</button></div>`, ()=>toast('Invite sent. They show as "Missing documents" until they upload.'));
 }
@@ -871,21 +1030,21 @@ function modal(title, html, onConfirm){
 let tt;
 function toast(msg){
   let t=document.querySelector('.toast'); if(!t){t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t);}
-  t.textContent=msg; clearTimeout(tt); tt=setTimeout(()=>t.remove(),3800);
+  t.textContent=msg; clearTimeout(tt); tt=setTimeout(()=>t.remove(),4200);
 }
 
 /* ---------- tour ---------- */
 const TOUR = [
- {k:'Overview', set:()=>{state.mode='team';state.screen='overview';state.vendor=null;}, p:'The first screen your team sees. Every vendor sorted into cleared, expiring and blocked, worked out from the expiry dates on their documents.'},
- {k:'Vendors', set:()=>{state.mode='team';state.screen='vendors';state.vendor=null;state.fStatus='all';}, p:'The whole roster in one list, filtered by region or status. Each tag is a document: green is valid, amber is due soon, red is expired or missing.'},
- {k:'One vendor', set:()=>{state.mode='team';state.screen='vendors';state.vendor='coal';}, p:'One page per vendor: every COA by region, the gas certificate and IDs. No more digging through Dropbox folders, email and WhatsApp chats.'},
- {k:'Booked events', set:()=>{state.mode='team';state.screen='events';state.event='e1';}, p:'Pick an event and the portal checks the lineup against that venue\'s rules on the day: the right COA region, gas still valid, and a JOC flag over 500 guests.'},
+ {k:'Overview', set:()=>{state.mode='team';state.screen='overview';state.vendor=null;}, p:'The first screen your team sees. Every vendor sorted into cleared, needs a look and blocked, worked out from the dates on their certificates and your own renewal rules.'},
+ {k:'Vendors', set:()=>{state.mode='team';state.screen='vendors';state.vendor=null;state.fStatus='all';}, p:'The whole roster in one list, filtered by region or status. A vendor with a truck and a trailer shows each unit, because a certificate belongs to the unit it was issued for.'},
+ {k:'One vendor', set:()=>{state.mode='team';state.screen='vendors';state.vendor='coal';}, p:'One page per vendor, one card per truck or trailer with its registration. COAs show the date issued, since they carry no expiry. "History" keeps every certificate a unit has ever had.'},
+ {k:'Booked events', set:()=>{state.mode='team';state.screen='events';state.event='e1';}, p:'Pick an event and the portal checks the actual unit booked against that venue\'s rules on the day: the right COA region, gas not due before the event, and a JOC flag over 500 guests.'},
  {k:'Tshwane and government', set:()=>{state.mode='team';state.screen='events';state.event='e2';}, p:'Tshwane needs a new COA for every event, and government events need staff IDs for security clearance. The portal knows, and asks only the vendors on that lineup.'},
- {k:'Venues and council', set:()=>{state.mode='team';state.screen='events';state.event='e1';}, p:'Instead of sending the same documents again and again, share one read-only link with the venue, or download the whole pack for a JOC submission.'},
- {k:'The vendor\'s side', set:()=>{state.mode='vendor';state.phone='wa';}, p:'Vendors get a WhatsApp, tap the link and upload a photo of the certificate. No app and no password. Click through the four steps on the left.'},
- {k:'To check', set:()=>{state.mode='team';state.screen='review';}, p:'Every upload lands here. The team approves it in one click, or sends it back with a reason the vendor gets on WhatsApp.'},
- {k:'Reminders', set:()=>{state.mode='team';state.screen='reminders';}, p:'WhatsApp reminders go out 60, 30 and 7 days before anything expires. Once it expires, the vendor is blocked from new lineups until they upload.'},
- {k:'Your rules', set:()=>{state.mode='team';state.screen='rules';}, p:'You decide what is required. Add a document type, like public liability insurance, and every vendor is asked for it. That\'s the tour. Click around as much as you like.'}
+ {k:'Halaal', set:()=>{state.mode='team';state.screen='events';state.event='e3';}, p:'When a client asks for Halaal food, the lineup is also checked for a Halaal certificate that is still valid on the day.'},
+ {k:'The vendor\'s side', set:()=>{state.mode='vendor';state.phone='wa';}, p:'Vendors get a WhatsApp, tap the link and upload a photo of the certificate, picking which truck it is for. No app and no password. Click through the four steps on the left.'},
+ {k:'To check', set:()=>{state.mode='team';state.screen='review';}, p:'Every upload lands here. The region is read from the certificate number. Approve it and the old certificate moves to that unit\'s history, never deleted. Or send it back with a reason.'},
+ {k:'Reminders', set:()=>{state.mode='team';state.screen='reminders';}, p:'WhatsApp reminders go out 60, 30 and 7 days before a renewal is due. Once it is overdue, that unit is blocked from new lineups until they upload.'},
+ {k:'Your rules', set:()=>{state.mode='team';state.screen='rules';}, p:'The certificates don\'t say when they expire, so you set the rules: how often you want a new gas certificate, and when a COA counts as old. Change one and watch the statuses move. That\'s the tour.'}
 ];
 function renderTour(){
   let el=document.querySelector('.tour');

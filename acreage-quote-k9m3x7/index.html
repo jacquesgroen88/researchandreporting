@@ -807,6 +807,18 @@ tr.bad td{color:#9B1C12;font-weight:600}
 .impl{margin:6px 0 0 18px;padding:0}
 .impl li{margin:2px 0}
 .impl.bad li{color:#9B1C12}
+/* versions */
+.vdiff{margin:4px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.45}
+.vdiff li{padding-left:14px;position:relative}
+.vdiff li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.vdiff li.a::before{background:#2E7D4F}.vdiff li.d::before{background:#A33A2B}
+.vdiff li.m{font-weight:600}
+.vdiff li.w{color:#8A4B00;font-weight:600}.vdiff li.w::before{background:#D98B00;border-radius:1px}
+.vnote{font-size:12.5px;font-style:italic;color:var(--soft);margin-bottom:2px}
+.sentpill{display:inline-block;margin-top:3px;font-size:11px;font-weight:600;color:#1F5E3A;background:#E3F1E7;border-radius:10px;padding:1px 7px}
+tr.curver td{background:#FFF8E6}
+.nowrap{white-space:nowrap}
+.btn.saveas{font-size:12px}
 </style>
 </head>
 <body>
@@ -922,6 +934,7 @@ tr.bad td{color:#9B1C12;font-weight:600}
     <div class="sumacts">
       <button class="btn g" onclick="showDoc()">Produce the quote</button>
       <button class="btn o" onclick="saveQuote()">Save</button>
+      <button class="btn o sm saveas" onclick="saveQuote(true)" title="Keep this as a separate quote with its own number">Save as a new quote</button>
     </div>
   </div>
 </div></div>
@@ -1099,6 +1112,7 @@ tr.bad td{color:#9B1C12;font-weight:600}
     <div class="sumacts">
       <button class="btn g" onclick="showDoc()">Produce the proposal</button>
       <button class="btn o" onclick="saveQuote()">Save</button>
+      <button class="btn o sm saveas" onclick="saveQuote(true)" title="Keep this as a separate quote with its own number">Save as a new quote</button>
     </div>
   </div>
 </div></div>
@@ -1152,9 +1166,9 @@ tr.bad td{color:#9B1C12;font-weight:600}
 </div>
 
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeList()">
-  <div class="sheetin">
-    <h3>Saved quotes <button class="btn o sm" style="margin-left:auto" onclick="closeList()">Close</button></h3>
-    <div class="tscroll"><table class="t" id="listTbl"><thead><tr>
+  <div class="sheetin" style="max-width:980px">
+    <h3><button class="btn o sm" id="listBack" hidden onclick="openList()" style="margin-right:10px">← All quotes</button><span id="listTitle">Saved quotes</span> <button class="btn o sm" style="margin-left:auto" onclick="closeList()">Close</button></h3>
+    <div class="tscroll"><table class="t" id="listTbl"><thead><tr id="listHead">
       <th>No.</th><th>Client</th><th>Date</th><th class="r">Total</th><th></th>
     </tr></thead><tbody></tbody></table></div>
   </div>
@@ -2516,7 +2530,7 @@ function renderAcr(){
   $("aTotal").textContent=money(c.total);
   $("aPer").textContent=money(c.per);
   paintVal("aVal", validAcr(c));
-  $("acrNo").textContent=quoteNo();
+  $("acrNo").textContent=quoteLabel();
 }
 
 function renderGp(){
@@ -2599,7 +2613,7 @@ function renderGp(){
   $("gVat").textContent=money(c.vat);
   $("gIncl").textContent=money(c.incl);
   paintVal("gVal", validGp(c));
-  $("gpNo").textContent=quoteNo();
+  $("gpNo").textContent=quoteLabel();
   var shots=0; S.gp.vendors.forEach(function(v){ shots+=rowShots(v).length; });
   if($("phTot")) $("phTot").textContent = shots ? " ("+shots+")" : "";
 }
@@ -2788,6 +2802,7 @@ function quoteNo(){
 }
 
 function newQuote(){
+  S.cur=null;
   if(S.mode==="acreage"){
     S.acr={items:{},bar:{cold:0,alc:0,coffee:0,setup:0}};
     ["aName","aContact","aDate","aPaste","aHire","aHireExtra"].forEach(function(i){$(i).value="";});
@@ -2802,50 +2817,219 @@ function newQuote(){
   render();
 }
 
-/* ══════════════════ STORAGE ══════════════════ */
-function store(){ try{ return JSON.parse(localStorage.getItem("acreageQuotes")||"[]"); }catch(e){ return []; } }
-function put(a){ try{ localStorage.setItem("acreageQuotes",JSON.stringify(a)); }catch(e){} }
+/* ══════════════════ STORAGE AND VERSIONS ══════════════════
 
-function saveQuote(){
-  var a=store();
-  var rec;
+   A quote keeps one number for its whole life and gains a version every
+   time it is saved: GP-0012 v1.0, v1.1, v1.2. This is what Steph does by
+   hand today, a new copy of the costing sheet per change (the Adapt IT
+   sheets went v1.0 to v1.4 as guests went 350, 400, 430, 450).
+
+   Every version is kept whole and never overwritten. Saving compares the
+   new state with the last version and writes down what changed, so the
+   history reads like the change log nobody has time to keep. When guests
+   change, any line or vendor still sitting on the old guest count is
+   called out: that is how the wristbands stayed at 400 on a 450 event.
+
+   Opening an older version and saving makes a new version from it, so
+   going back never loses the versions after it. "Mark as sent" records
+   which version the client holds. Old saves from before versions existed
+   open as v1.0. */
+function store(){
+  try{ var a=JSON.parse(localStorage.getItem("acreageQuotes")||"[]"); return a.map(normRec); }
+  catch(e){ return []; }
+}
+function put(a){ try{ localStorage.setItem("acreageQuotes",JSON.stringify(a)); }catch(e){ alert("This browser would not store the quote. It may be full or in private mode."); } }
+function normRec(r){
+  if(!r.vers) r.vers=[{v:"1.0", at:null, note:"Saved before versions existed.", total:r.total, data:r.data, snap:null, sent:false}];
+  return r;
+}
+function nextVer(v){ var p=String(v||"1.0").split("."); return p[0]+"."+((+p[1]||0)+1); }
+function latest(r){ return r.vers[r.vers.length-1]; }
+
+function quoteData(){
+  if(S.mode==="acreage")
+    return {acr:JSON.parse(JSON.stringify(S.acr)), f:grab(["aName","aContact","aType","aDate","aPax","aHire","aHireExtra"]), sp:$("aSpace").selectedIndex};
+  return {gp:JSON.parse(JSON.stringify(S.gp)), f:grab(["gName","gContact","gVenue","gDate","gWindow","gPax","gHire","gHireOn"])};
+}
+/* a small picture of the quote, enough to say what changed between versions */
+function quoteSnap(){
   if(S.mode==="acreage"){
     var c=calcAcr();
-    rec={no:quoteNo(),mode:"acreage",client:val("aName")||"(no name)",date:val("aDate"),
-         total:c.total, data:{acr:S.acr, f:grab(["aName","aContact","aType","aDate","aPax","aHire","aHireExtra"]), sp:$("aSpace").selectedIndex}};
-    S.seq.acr++;
-  } else {
-    var g=calcGp();
-    rec={no:quoteNo(),mode:"gp",client:val("gName")||"(no name)",date:val("gDate"),
-         total:g.total, data:{gp:S.gp, f:grab(["gName","gContact","gVenue","gDate","gWindow","gPax","gHire"])}};
-    S.seq.gp++;
+    return {client:val("aName"), date:val("aDate"), venue:($("aSpace").options[$("aSpace").selectedIndex]||{}).text||"",
+            pax:c.pax, total:c.total, per:c.per,
+            lines:c.lines.map(function(l){ return {k:l.l, n:l.l, amt:l.v}; }), vendors:[]};
   }
+  var g=calcGp(), seen={};
+  function key(k){ seen[k]=(seen[k]||0)+1; return k+"#"+seen[k]; }   /* the same line or vendor can appear twice */
+  return {client:val("gName"), date:val("gDate"), venue:val("gVenue"), pax:g.pax, total:g.total, per:g.per,
+          lines:g.lines.map(function(l,i){
+            var u = sheetOn() && S.gp.sheet.lines[i] ? S.gp.sheet.lines[i].units : undefined;
+            return {k:key("L"+l.k), n:l.n, amt:l.amt, rate:l.rate, qty:l.qty, units:u}; }),
+          vendors:S.gp.vendors.map(function(v){ var sv=v.svc||v.s||""; return {k:key("V"+v.n+"|"+sv), n:v.n+(sv?" ("+sv+")":""), s:v.s, pax:v.pax||0}; })};
+}
+
+/* what changed from version a to version b, as short plain lines */
+function diffSnap(a,b,past){
+  var out=[];
+  if(!a||!b) return out;
+  /* a quantity left on any earlier guest count while guests moved is the wristbands mistake */
+  past=(past||[]).concat([a.pax]);
+  function stale(x,y,field){ return paxMoved && x[field]===y[field] && y[field]!==b.pax && past.indexOf(y[field])>=0; }
+  function f(n){ return money(n); }
+  if((a.client||"")!==(b.client||"")) out.push({t:"c",m:"Client: "+(a.client||"none")+" → "+(b.client||"none")});
+  if((a.date||"")!==(b.date||""))     out.push({t:"c",m:"Date: "+(a.date||"none")+" → "+(b.date||"none")});
+  if((a.venue||"")!==(b.venue||""))   out.push({t:"c",m:"Venue: "+(a.venue||"none")+" → "+(b.venue||"none")});
+  var paxMoved = a.pax!==b.pax;
+  if(paxMoved) out.push({t:"c",m:"Guests: "+a.pax+" → "+b.pax});
+
+  function byKey(list){ var o={}; (list||[]).forEach(function(x){ o[x.k]=x; }); return o; }
+  var la=byKey(a.lines), lb=byKey(b.lines), moved=0;
+  Object.keys(lb).forEach(function(k){
+    var x=la[k], y=lb[k];
+    if(!x){ out.push({t:"a",m:"Added: "+y.n+", "+f(y.amt)}); return; }
+    if(y.units!==undefined && stale(x,y,"units"))
+      out.push({t:"w",m:y.n+" is still priced for "+y.units+", the old guest count. Guests are now "+b.pax+"."});
+    if(Math.abs((x.amt||0)-(y.amt||0))>0.004){
+      /* a per-head line that simply followed the guest count is not news */
+      if(paxMoved && x.amt && x.rate===y.rate && Math.abs(y.amt/x.amt - b.pax/a.pax)<0.0005){ moved++; return; }
+      var why = (x.rate!==undefined && x.rate!==y.rate) ? " (rate "+f(x.rate)+" → "+f(y.rate)+")" : "";
+      out.push({t:"c",m:y.n+": "+f(x.amt)+" → "+f(y.amt)+why});
+    }
+  });
+  if(moved) out.splice(paxMoved?out.findIndex(function(x){return /^Guests:/.test(x.m);})+1:0, 0,
+    {t:"c",m:moved+" per-head line"+(moved>1?"s":"")+" moved with the guest count, same rates"});
+  Object.keys(la).forEach(function(k){ if(!lb[k]) out.push({t:"d",m:"Removed: "+la[k].n+", "+f(la[k].amt)}); });
+
+  var va=byKey(a.vendors), vb=byKey(b.vendors), vmoved=0;
+  Object.keys(vb).forEach(function(k){
+    var x=va[k], y=vb[k];
+    if(!x){ out.push({t:"a",m:"Vendor added: "+y.n+", "+y.pax+" portions"}); return; }
+    if(x.pax!==y.pax){
+      if(paxMoved && x.pax && Math.abs(y.pax/x.pax - b.pax/a.pax)<0.0005){ vmoved++; return; }
+      out.push({t:"c",m:y.n+": "+x.pax+" → "+y.pax+" portions"});
+    }
+    else if(stale(x,y,"pax"))
+      out.push({t:"w",m:y.n+" is still at "+y.pax+", an old guest count. Guests are now "+b.pax+"."});
+  });
+  if(vmoved) out.push({t:"c",m:vmoved+" vendor row"+(vmoved>1?"s":"")+" moved with the guest count"});
+  Object.keys(va).forEach(function(k){ if(!vb[k]) out.push({t:"d",m:"Vendor removed: "+va[k].n}); });
+
+  if(Math.abs((a.total||0)-(b.total||0))>0.004)
+    out.push({t:"m",m:"Total: "+f(a.total)+" → "+f(b.total)+" ("+(b.total>=a.total?"+":"−")+f(Math.abs(b.total-a.total))+"), "
+      +f(b.per)+" a head"});
+  return out;
+}
+function pastPax(vers, upto){
+  var o=[]; for(var i=0;i<upto;i++) if(vers[i].snap) o.push(vers[i].snap.pax); return o;
+}
+function diffHtml(d){
+  if(!d.length) return '<span class="sub">No change from the version before.</span>';
+  return '<ul class="vdiff">'+d.map(function(x){ return '<li class="'+x.t+'">'+esc(x.m)+'</li>'; }).join("")+'</ul>';
+}
+
+/* the version being edited, shown next to the quote number */
+function quoteLabel(){
+  if(S.cur && S.cur.mode===S.mode) return S.cur.no+" v"+S.cur.v;
+  return quoteNo()+" (new)";
+}
+function quoteRef(){ return (S.cur && S.cur.mode===S.mode) ? S.cur.no+" v"+S.cur.v : quoteNo()+" v1.0"; }
+
+function saveQuote(asNew){
+  var a=store(), data=quoteData(), snap=quoteSnap(), now=new Date().toISOString();
+  var idx = (!asNew && S.cur && S.cur.mode===S.mode) ? a.findIndex(function(r){ return r.no===S.cur.no; }) : -1;
+
+  if(idx>=0){
+    var r=a[idx], last=latest(r), base=r.vers.filter(function(x){ return x.v===S.cur.v; })[0]||last;
+    var d=diffSnap(base.snap, snap, pastPax(r.vers, r.vers.indexOf(base)));
+    if(base===last && last.snap && !d.length){ alert("Nothing has changed since "+r.no+" v"+last.v+". Not saved."); return; }
+    var nv=nextVer(last.v);
+    var auto = base!==last ? "Made from v"+base.v+". " : "";
+    var note = prompt("Saving "+r.no+" v"+nv+". Add a note for the history (optional), for example \"client added 50 guests\":", "");
+    if(note===null) return;
+    r.vers.push({v:nv, at:now, from:base.v, note:(auto+(note||"")).trim(), total:snap.total, data:data, snap:snap, sent:false});
+    r.client=snap.client||"(no name)"; r.date=snap.date; r.total=snap.total;
+    a.splice(idx,1); a.unshift(r); put(a);
+    S.cur={no:r.no, mode:S.mode, v:nv};
+    render();
+    var lines=d.filter(function(x){ return x.t!=="m"; }).slice(0,6).map(function(x){ return "• "+x.m; });
+    alert("Saved as "+r.no+" v"+nv+"."+(lines.length?"\n\nWhat changed:\n"+lines.join("\n"):""));
+    return;
+  }
+
+  var no=quoteNo();
+  var rec={no:no, mode:S.mode, client:snap.client||"(no name)", date:snap.date, total:snap.total,
+           vers:[{v:"1.0", at:now, note:asNew&&S.cur?"Started from "+S.cur.no+" v"+S.cur.v+".":"", total:snap.total, data:data, snap:snap, sent:false}]};
+  if(S.mode==="acreage") S.seq.acr++; else S.seq.gp++;
   a.unshift(rec); put(a);
   try{ localStorage.setItem("acreageSeq",JSON.stringify(S.seq)); }catch(e){}
+  S.cur={no:no, mode:S.mode, v:"1.0"};
   render();
-  alert("Saved as "+rec.no+".");
+  alert("Saved as "+no+" v1.0.");
 }
 function grab(ids){ var o={}; ids.forEach(function(i){ o[i]=val(i); }); return o; }
 function fill(o){ if(!o) return; Object.keys(o).forEach(function(i){ if($(i)) $(i).value=o[i]; }); }
 
+function when(iso){
+  if(!iso) return "before versions";
+  var d=new Date(iso);
+  return d.toLocaleDateString("en-ZA",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"});
+}
 function openList(){
-  var a=store(), tb=$("listTbl").querySelector("tbody"), h="";
+  var a=store(), h="";
+  $("listHead").innerHTML='<th>No.</th><th>Client</th><th>Event date</th><th>Version</th><th class="r">Total</th><th></th>';
+  $("listTitle").textContent="Saved quotes";
   a.forEach(function(r,i){
+    var l=latest(r), sent=r.vers.filter(function(x){return x.sent;}).pop();
     h+='<tr><td><span class="pill '+(r.mode==="gp"?"gp":"acr")+'">'+esc(r.no)+'</span></td>'
      + '<td>'+esc(r.client)+'</td><td class="sub">'+esc(r.date||"—")+'</td>'
+     + '<td>v'+esc(l.v)+(r.vers.length>1?' <span class="sub">of '+r.vers.length+'</span>':'')
+     +   (sent?'<div class="sentpill">Client has v'+esc(sent.v)+'</div>':'')+'</td>'
      + '<td class="r num">'+money(r.total)+'</td>'
-     + '<td class="r"><button class="btn o sm" onclick="loadQuote('+i+')">Open</button></td></tr>';
+     + '<td class="r nowrap"><button class="btn o sm" onclick="openHistory('+i+')">History</button> '
+     +   '<button class="btn o sm" onclick="loadQuote('+i+')">Open</button></td></tr>';
   });
-  $("listTbl").querySelector("tbody").innerHTML = h || '<tr><td colspan="5" class="sub">Nothing saved yet.</td></tr>';
+  $("listTbl").querySelector("tbody").innerHTML = h || '<tr><td colspan="6" class="sub">Nothing saved yet.</td></tr>';
+  $("listBack").hidden=true;
   $("sheet").classList.add("open");
 }
-function closeList(){ $("sheet").classList.remove("open"); }
-function loadQuote(i){
+function openHistory(i){
   var r=store()[i]; if(!r) return;
+  $("listTitle").textContent=r.no+" · "+r.client;
+  $("listHead").innerHTML='<th>Version</th><th>Saved</th><th class="r">Guests</th><th class="r">Total</th><th>What changed</th><th></th>';
+  var h="";
+  for(var j=r.vers.length-1;j>=0;j--){
+    var v=r.vers[j], prev=j>0?r.vers[j-1]:null;
+    var base = v.from ? r.vers.filter(function(x){return x.v===v.from;})[0] : prev;
+    var d = j===0 ? '<span class="sub">First version.</span>'
+          : (v.snap && base && base.snap ? diffHtml(diffSnap(base.snap, v.snap, pastPax(r.vers, r.vers.indexOf(base)))) : '<span class="sub">Nothing to compare: the version before was saved before versions existed.</span>');
+    h+='<tr class="'+(S.cur&&S.cur.no===r.no&&S.cur.v===v.v?'curver':'')+'"><td class="nowrap"><b>v'+esc(v.v)+'</b>'
+     + (v.sent?'<div class="sentpill">Sent to client</div>':'')+'</td>'
+     + '<td class="sub nowrap">'+when(v.at)+'</td>'
+     + '<td class="r num">'+(v.snap?v.snap.pax:"—")+'</td>'
+     + '<td class="r num nowrap">'+money(v.total)+(v.snap?'<div class="sub">'+money(v.snap.per)+' pp</div>':'')+'</td>'
+     + '<td>'+(v.note?'<div class="vnote">'+esc(v.note)+'</div>':'')+d+'</td>'
+     + '<td class="r nowrap"><button class="btn o sm" onclick="loadQuote('+i+',\''+v.v+'\')">Open</button>'
+     +   '<button class="btn o sm" style="margin-top:4px;display:block;margin-left:auto" onclick="markSent('+i+',\''+v.v+'\')">'+(v.sent?'Not sent':'Mark sent')+'</button></td></tr>';
+  }
+  $("listTbl").querySelector("tbody").innerHTML=h;
+  $("listBack").hidden=false;
+}
+function markSent(i,ver){
+  var a=store(), r=a[i]; if(!r) return;
+  r.vers.forEach(function(x){ if(x.v===ver) x.sent=!x.sent; });
+  put(a); openHistory(i);
+}
+function closeList(){ $("sheet").classList.remove("open"); }
+function loadQuote(i,ver){
+  var r=store()[i]; if(!r) return;
+  var v = ver ? r.vers.filter(function(x){return x.v===ver;})[0] : latest(r);
+  if(!v) return;
   setMode(r.mode);
-  if(r.mode==="acreage"){ S.acr=r.data.acr; fill(r.data.f); $("aSpace").selectedIndex=r.data.sp||0; }
-  else { S.gp=r.data.gp; fill(r.data.f); }
+  if(r.mode==="acreage"){ S.acr=v.data.acr; fill(v.data.f); $("aSpace").selectedIndex=v.data.sp||0; }
+  else { S.gp=v.data.gp; fill(v.data.f); }
+  S.cur={no:r.no, mode:r.mode, v:v.v};
   closeList(); render();
+  if(v!==latest(r)) alert("Opened "+r.no+" v"+v.v+", an older version. Saving makes v"+nextVer(latest(r).v)+" from it, and v"+latest(r).v+" stays in the history.");
 }
 
 /* ══════════════════ DOCUMENT ══════════════════ */
@@ -2883,7 +3067,7 @@ function docAcr(){
 
   return '<div class="docpage">'
    + '<div class="dochead"><div class="co"><img class="dlogo" src="'+LOGO.ACR_DARK.src+'" alt="The Acreage, Restaurant and Event Venue"></div>'
-   +   '<div class="meta"><b>Quotation '+esc(quoteNo())+'</b><br>'+today()+'<br>Valid until '+validTo()+'</div></div>'
+   +   '<div class="meta"><b>Quotation '+esc(quoteRef())+'</b><br>'+today()+'<br>Valid until '+validTo()+'</div></div>'
    + '<div class="docttl">Quotation</div>'
    + '<div class="docgrid">'
    +   '<div><dt>Client</dt><dd>'+esc(val("aName")||"—")+'</dd></div>'
@@ -3379,6 +3563,7 @@ function gpCover(c){
   +     '<div><dt>Date</dt><dd>'+gpDateLong(val("gDate"))+'</dd></div>'
   +     '<div><dt>Service</dt><dd>'+esc(val("gWindow")||"To be confirmed")+'</dd></div>'
   +     '<div><dt>Proposal date</dt><dd>'+gpToday()+'</dd></div>'
+  +     '<div><dt>Reference</dt><dd>'+esc(quoteRef())+'</dd></div>'
   +   '</dl>'
   +   '<div class="gpcovfoot">'
   +     GPDOC.contacts.map(function(p){ return p.e+" &middot; "+p.c; }).join("<br>")+'<br>'
