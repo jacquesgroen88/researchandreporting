@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Demo Bistro · booking assistant demo</title>
+<style>
+  :root{
+    --bg:#0f1720; --panel:#ffffff; --ink:#111b21; --muted:#667781; --line:#e9edef;
+    --chat-bg:#efeae2; --out:#d9fdd3; --in:#ffffff; --brand:#0b6e4f; --brand-2:#075e54;
+    --accent:#d5a64a; --alert:#fff4d6; --esc:#fde7e7; --ok:#e6f4ea;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:Inter,Segoe UI,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+  body{display:flex;flex-direction:column}
+
+  /* controls */
+  #controls{display:flex;gap:8px;align-items:center;padding:10px 16px;background:#0b1118;color:#c9d3db;font-size:13px;flex-wrap:wrap}
+  #controls button{background:#1c2733;color:#e6edf3;border:1px solid #2b3946;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px}
+  #controls button.on{background:var(--brand);border-color:var(--brand)}
+  #controls .sep{width:1px;height:20px;background:#2b3946;margin:0 4px}
+  #controls .hint{margin-left:auto;color:#7d8b97}
+  body.clean #controls{display:none}
+
+  #stage{flex:1;display:flex;gap:40px;align-items:center;justify-content:center;padding:28px;min-height:0}
+  body.phone-only #staff{display:none}
+  body.staff-only #phoneWrap{display:none}
+
+  /* phone */
+  #phoneWrap{flex:0 0 auto}
+  .phone{width:390px;height:800px;background:#000;border-radius:48px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .screen{width:100%;height:100%;border-radius:38px;overflow:hidden;display:flex;flex-direction:column;background:var(--chat-bg)}
+  .status{height:34px;background:var(--brand-2);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+  .chathead{background:var(--brand-2);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px 12px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;color:#101923;font-size:15px;flex:0 0 auto}
+  .chathead .name{font-weight:700;font-size:16px;line-height:1.2}
+  .chathead .sub{font-size:12px;opacity:.85}
+  .verified{display:inline-block;width:14px;height:14px;border-radius:50%;background:#25d366;color:#fff;font-size:10px;text-align:center;line-height:14px;margin-left:4px;vertical-align:1px}
+  .msgs{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+  .day{align-self:center;background:#e1f2fb;color:#54656f;font-size:12px;padding:4px 10px;border-radius:8px;margin:4px 0 6px}
+  .bubble{max-width:82%;padding:7px 9px 18px;border-radius:9px;font-size:14.5px;line-height:1.38;position:relative;box-shadow:0 1px .5px rgba(11,20,26,.13);white-space:pre-wrap;animation:pop .18s ease-out}
+  .bubble.out{align-self:flex-end;background:var(--out);border-top-right-radius:2px}
+  .bubble.in{align-self:flex-start;background:var(--in);border-top-left-radius:2px}
+  .bubble.staff{align-self:flex-start;background:#fff;border-left:3px solid var(--accent)}
+  .bubble .who{display:block;font-size:12px;font-weight:700;color:#a5762a;margin-bottom:2px}
+  .bubble .t{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--muted)}
+  .bubble.out .t::after{content:" ✓✓";color:#53bdeb}
+  .typing{align-self:flex-start;background:#fff;border-radius:9px;padding:10px 12px;display:flex;gap:4px;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+  .typing span{width:7px;height:7px;border-radius:50%;background:#9aa5ac;animation:blink 1s infinite}
+  .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+  @keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+  .composer{display:flex;align-items:center;gap:8px;padding:8px 10px 14px}
+  .composer .box{flex:1;background:#fff;border-radius:22px;padding:10px 14px;color:#8696a0;font-size:14px}
+  .composer .mic{width:42px;height:42px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+
+  /* staff app */
+  #staff{flex:1;max-width:1180px;height:800px;background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative}
+  .topbar{height:52px;background:#101923;color:#f4f5f6;display:flex;align-items:center;padding:0 18px;gap:14px}
+  .topbar .logo{width:28px;height:28px;border-radius:7px;background:var(--accent);color:#101923;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .topbar .ttl{font-weight:700}
+  .topbar .tabs{display:flex;gap:4px;margin-left:24px}
+  .topbar .tab{padding:7px 12px;border-radius:7px;font-size:13px;color:#b8c4ce;cursor:pointer}
+  .topbar .tab.on{background:#1f2c39;color:#fff}
+  .topbar .acct{margin-left:auto;font-size:13px;color:#b8c4ce}
+  .cols{flex:1;display:flex;min-height:0}
+  .inbox{width:300px;border-right:1px solid var(--line);overflow-y:auto}
+  .inbox h4{margin:14px 16px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .conv{display:flex;gap:10px;padding:11px 16px;border-bottom:1px solid #f3f5f6;cursor:default}
+  .conv.active{background:#f0f6f4}
+  .conv .av{width:36px;height:36px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-weight:700;color:#54656f;font-size:13px;flex:0 0 auto}
+  .conv .meta{flex:1;min-width:0}
+  .conv .row{display:flex;justify-content:space-between;font-size:13.5px}
+  .conv .row b{font-weight:600}
+  .conv .row span{color:var(--muted);font-size:12px}
+  .conv .last{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv .pill{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:9px;margin-top:3px;background:#eef2f4;color:#54656f}
+  .conv .pill.esc{background:var(--esc);color:#b42318}
+  .conv .pill.req{background:var(--alert);color:#8a5a00}
+  .conv .pill.ok{background:var(--ok);color:#1e7b3a}
+  .thread{flex:1;display:flex;flex-direction:column;min-width:0;background:#fafbfb}
+  .thread .head{padding:14px 18px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px}
+  .thread .head b{font-size:15px}
+  .chan{font-size:11.5px;color:#1e7b3a;background:var(--ok);padding:2px 8px;border-radius:9px}
+  .assign{margin-left:auto;font-size:12.5px;color:var(--muted)}
+  .assign b{color:var(--ink)}
+  .tmsgs{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+  .tm{max-width:78%;padding:8px 11px;border-radius:8px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;animation:pop .18s ease-out}
+  .tm.c{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+  .tm.b{align-self:flex-end;background:#e8f3ef;border:1px solid #cfe7de}
+  .tm.s{align-self:flex-end;background:#fff6e3;border:1px solid #f0dcae}
+  .tm .lbl{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .sys{align-self:center;font-size:12px;color:#54656f;background:#eef2f4;padding:4px 10px;border-radius:8px}
+  .sys.esc{background:var(--esc);color:#b42318}
+  .reply{border-top:1px solid var(--line);background:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center}
+  .reply .box{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13.5px;color:#8696a0;min-height:38px}
+  .reply .box.typed{color:var(--ink)}
+  .reply .send{background:var(--brand);color:#fff;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600}
+  .contact{width:300px;border-left:1px solid var(--line);overflow-y:auto;padding:16px}
+  .contact h4{margin:0 0 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  .field .v{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:13.5px;min-height:33px;background:#fff;transition:background .6s}
+  .field .v.flash{background:#fff4d6}
+  .field .v:empty::before{content:"—";color:#c4ccd1}
+  .status-box{margin-top:14px;border-radius:9px;padding:10px 12px;font-size:13px;background:#eef2f4;color:#54656f}
+  .status-box.req{background:var(--alert);color:#8a5a00}
+  .status-box.esc{background:var(--esc);color:#b42318}
+  .status-box.ok{background:var(--ok);color:#1e7b3a}
+  .status-box b{display:block;font-size:13.5px;margin-bottom:2px}
+
+  /* rules view */
+  .rules{flex:1;overflow-y:auto;padding:22px 30px;display:none}
+  .rules.on{display:block}
+  .rules h3{margin:0 0 4px;font-size:18px}
+  .rules p.sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+  .rules pre{white-space:pre-wrap;font-family:Inter,Segoe UI,system-ui,sans-serif;font-size:15px;line-height:1.6;background:#f7f9fa;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:0}
+  .rules mark{background:#fff0c2;padding:0 2px;border-radius:3px}
+  .cols.hide{display:none}
+
+  /* alert toast */
+  .toast{position:absolute;top:66px;right:18px;width:340px;background:#101923;color:#f4f5f6;border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.35);transform:translateX(420px);transition:transform .35s ease;z-index:5}
+  .toast.show{transform:none}
+  .toast .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+  .toast .h{font-weight:700;font-size:15px;margin:3px 0 6px}
+  .toast .b{font-size:13px;line-height:1.45;color:#d7dee4;white-space:pre-wrap}
+
+  .demo-label{position:fixed;right:14px;bottom:10px;font-size:11.5px;color:#8b98a3;letter-spacing:.02em}
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <strong style="color:#fff">Demo Bistro</strong>
+  <div class="sep"></div>
+  <span>Scene:</span>
+  <button data-scene="0">1 · Table for 4</button>
+  <button data-scene="1">2 · After hours</button>
+  <button data-scene="2">3 · Group of 22</button>
+  <button data-scene="3">4 · Questions</button>
+  <button data-scene="4">5 · Cancellation</button>
+  <div class="sep"></div>
+  <button id="btnNext">Next ▸</button>
+  <button id="btnAuto">Auto play</button>
+  <button id="btnReset">Reset</button>
+  <div class="sep"></div>
+  <button data-view="both" class="on">Both</button>
+  <button data-view="phone">Phone</button>
+  <button data-view="staff">Staff</button>
+  <span class="hint">Space = next · A = auto · R = reset · 1-5 = scene · H = hide controls · T = rules tab</span>
+</div>
+
+<div id="stage">
+  <div id="phoneWrap">
+    <div class="phone"><div class="screen">
+      <div class="status"><span id="clock">19:02</span><span>▂▄▆ 5G ▮</span></div>
+      <div class="chathead">
+        <span style="font-size:20px">‹</span>
+        <div class="avatar">DB</div>
+        <div><div class="name">Demo Bistro<span class="verified">✓</span></div><div class="sub">Business account</div></div>
+      </div>
+      <div class="msgs" id="phoneMsgs"></div>
+      <div class="composer"><div class="box">Message</div><div class="mic">🎤</div></div>
+    </div></div>
+  </div>
+
+  <div id="staff">
+    <div class="topbar">
+      <div class="logo">DB</div><div class="ttl">Demo Bistro · Front desk</div>
+      <div class="tabs"><div class="tab on" data-tab="inbox">Conversations</div><div class="tab" data-tab="rules">Assistant rules</div></div>
+      <div class="acct">Lerato (front desk)</div>
+    </div>
+    <div class="cols" id="cols">
+      <div class="inbox"><h4>Conversations</h4><div id="convList"></div></div>
+      <div class="thread">
+        <div class="head"><b id="tName">Guest</b><span class="chan">WhatsApp</span><span class="assign" id="tAssign">Handled by: <b>Booking assistant</b></span></div>
+        <div class="tmsgs" id="staffMsgs"></div>
+        <div class="reply"><div class="box" id="replyBox">Type a reply to take over…</div><div class="send">Send</div></div>
+      </div>
+      <div class="contact">
+        <h4>Booking details</h4>
+        <div class="field"><label>Name</label><div class="v" id="f_name"></div></div>
+        <div class="field"><label>Guests</label><div class="v" id="f_guests"></div></div>
+        <div class="field"><label>Date</label><div class="v" id="f_date"></div></div>
+        <div class="field"><label>Time</label><div class="v" id="f_time"></div></div>
+        <div class="field"><label>Notes</label><div class="v" id="f_notes"></div></div>
+        <div class="status-box" id="statusBox"><b>Waiting</b>The assistant is talking to the guest.</div>
+      </div>
+    </div>
+    <div class="rules" id="rules">
+      <h3>Assistant rules · Demo Bistro</h3>
+      <p class="sub">The instructions the booking assistant works to. Edited by the venue, not by the guest.</p>
+<pre>You are Demo Bistro's table booking assistant on WhatsApp.
+
+You sound like a calm, friendly front-of-house host. Polite, confident and structured.
+
+<mark>You never promise availability or confirm a booking yourself.</mark> You collect booking details
+clearly, then hand the booking to a person for final confirmation.
+
+COLLECT
+Name, number of guests, date, time of day, and any notes.
+
+HARD RULES
+• <mark>Do NOT confirm bookings. Do NOT guarantee availability.</mark>
+• Do NOT negotiate exact minutes outside the meal periods.
+• Do NOT take takeaway orders.
+• <mark>15 or more guests, or any function or event: collect the basics, then hand to a person straight away.</mark>
+
+MEAL PERIODS
+Breakfast 08:00-11:30 · Lunch 12:00-16:00 · Dinner 17:30 to close
+
+TRADING HOURS
+Tue-Thu 08:00-22:00 · Fri-Sat 08:00-23:00 · Sun 08:00-15:00 · Closed Mondays
+
+SPECIAL REQUESTS
+Notes only: "We'll do our best to accommodate this, but we can't guarantee it."
+
+HANDING OVER
+"Thank you! We're checking availability and the team will confirm shortly."
+Then assign the conversation to a person.
+
+CHANGES AND CANCELLATIONS
+Pass to the team. Never handle them yourself.</pre>
+    </div>
+    <div class="toast" id="toast"><div class="k">New booking request</div><div class="h" id="toastH"></div><div class="b" id="toastB"></div></div>
+  </div>
+</div>
+
+<div class="demo-label">Demo venue · conversations re-created from the live assistant's rules</div>
+
+<script>
+/* Each step: who = c (customer) | b (assistant) | s (staff, shown on phone and in inbox)
+   optional: fields {}, alert {h,b}, status {cls,title,text}, assign "name", sys "text", sysEsc bool */
+const SCENES = [
+  { title:"Table for 4", guest:"Sam", initials:"S", day:"TODAY", clock:"14:12", steps:[
+    {who:"c", t:"14:12", text:"Hi, can I book a table for 4 on Saturday evening?", fields:{guests:"4", date:"Saturday"}},
+    {who:"b", t:"14:12", text:"Hi there 😊 Happy to help! Could you share:\n• Name for the booking\n• Preferred time (dinner starts at 17:30)\n• Any special occasion or requests?"},
+    {who:"c", t:"14:13", text:"It's Sam. Around 7pm please. It's my wife's birthday", fields:{name:"Sam", time:"Dinner, about 19:00", notes:"Wife's birthday"}},
+    {who:"b", t:"14:13", text:"Lovely, happy birthday to her! 🙌 Here's what I have:\n• Name: Sam\n• Guests: 4\n• Date: Saturday\n• Time: Dinner, about 19:00\n• Occasion: birthday\nAnything to add?"},
+    {who:"c", t:"14:14", text:"Could we sit outside?", fields:{notes:"Wife's birthday · would like to sit outside"}},
+    {who:"b", t:"14:14", text:"Noted ✨ We'll do our best to accommodate this, but we can't guarantee it."},
+    {who:"c", t:"14:14", text:"Perfect, thanks"},
+    {who:"b", t:"14:14", text:"Thank you! We're checking availability and the team will confirm shortly 🍽️",
+      alert:{h:"Sam · 4 guests · Saturday", b:"Dinner, about 19:00\nWife's birthday · would like to sit outside"},
+      status:{cls:"req", title:"Needs confirmation", text:"Assigned to the front desk."}, assign:"Lerato (front desk)", sys:"Assistant handed this booking to Lerato"},
+    {who:"s", t:"14:21", name:"Lerato · Demo Bistro", text:"Hi Sam, this is Lerato from Demo Bistro. You're confirmed for 4 at 19:00 on Saturday, and we've put you on the terrace. See you then! 😊",
+      status:{cls:"ok", title:"Confirmed by staff", text:"Lerato confirmed the booking."}}
+  ]},
+  { title:"After hours", guest:"Thandi", initials:"T", day:"TODAY", clock:"23:14", steps:[
+    {who:"c", t:"23:14", text:"Table for 2 tomorrow morning please", fields:{guests:"2", date:"Tomorrow"}},
+    {who:"b", t:"23:14", text:"Hi 😊 We open at 08:00 tomorrow and breakfast runs until 11:30. What name should I put it under, and roughly what time?"},
+    {who:"c", t:"23:15", text:"Thandi, 9am", fields:{name:"Thandi", time:"Breakfast, about 09:00"}},
+    {who:"b", t:"23:15", text:"Here's what I have:\n• Name: Thandi\n• Guests: 2\n• Date: Tomorrow\n• Time: Breakfast, about 09:00\nThank you! We're checking availability and the team will confirm shortly 🍽️",
+      alert:{h:"Thandi · 2 guests · tomorrow", b:"Breakfast, about 09:00\nReceived after hours (23:15)"},
+      status:{cls:"req", title:"Needs confirmation", text:"Waiting for the front desk at opening."}, assign:"Front desk (opens 08:00)", sys:"Assistant handed this booking to the front desk"}
+  ]},
+  { title:"Group of 22", guest:"Naledi", initials:"N", day:"TODAY", clock:"10:41", steps:[
+    {who:"c", t:"10:41", text:"Hi, I want to book for 22 people for my mom's 60th next month", fields:{guests:"22", notes:"Mom's 60th birthday"}},
+    {who:"b", t:"10:41", text:"What a special occasion 😊 For groups of 15 or more, our team looks after you personally. Could you share your name and the date you have in mind?"},
+    {who:"c", t:"10:42", text:"Naledi. Saturday 23 January, lunch", fields:{name:"Naledi", date:"Sat 23 January", time:"Lunch"}},
+    {who:"b", t:"10:42", text:"Thank you, Naledi! Here's what I have:\n• Guests: 22\n• Date: Saturday 23 January\n• Time: Lunch\n• Occasion: 60th birthday\nI'm passing this to our team now and they'll be in touch shortly 🙌",
+      alert:{h:"Group booking · 22 guests", b:"Naledi · Sat 23 January, lunch\n60th birthday · handed to a person"},
+      status:{cls:"esc", title:"Handed to a person", text:"15+ guests: the assistant stopped and passed it on."}, assign:"Lerato (front desk)", sys:"15+ guests: handed to a person", sysEsc:true}
+  ]},
+  { title:"Questions", guest:"Chris", initials:"C", day:"TODAY", clock:"16:05", steps:[
+    {who:"c", t:"16:05", text:"Are you open on Mondays?"},
+    {who:"b", t:"16:05", text:"We're closed on Mondays 😊 We're open Tuesday to Sunday from 08:00. Would you like to book for another day?"},
+    {who:"c", t:"16:06", text:"Maybe. Do you have a kids menu?"},
+    {who:"b", t:"16:06", text:"Yes, we do! ✨"},
+    {who:"c", t:"16:06", text:"And can I bring my dog?"},
+    {who:"b", t:"16:06", text:"Dogs are welcome on our terrace 🙌",
+      status:{cls:"", title:"Answered", text:"Questions only. Nothing for the team to do."}}
+  ]},
+  { title:"Cancellation", guest:"Pieter", initials:"P", day:"TODAY", clock:"08:32", steps:[
+    {who:"c", t:"08:32", text:"Hi, I need to cancel my booking for Friday", fields:{name:"Pieter", date:"Friday", notes:"Wants to cancel"}},
+    {who:"b", t:"08:32", text:"No problem, Pieter. I'll pass this to the team now and they'll sort it out for you 😊",
+      status:{cls:"esc", title:"Handed to a person", text:"Cancellations always go to the team."}, assign:"Lerato (front desk)", sys:"Cancellation: handed to a person", sysEsc:true}
+  ]}
+];
+
+const OTHER_CONVS = [
+  {n:"Ayesha", i:"A", last:"Thank you! We're checking availability…", time:"13:52", pill:["ok","Confirmed"]},
+  {n:"Marco", i:"M", last:"Do you have parking?", time:"12:30", pill:["","Answered"]},
+  {n:"Lindiwe", i:"L", last:"Table for 6, Friday dinner", time:"11:08", pill:["ok","Confirmed"]},
+  {n:"Johan", i:"J", last:"Year-end function for 30…", time:"09:47", pill:["esc","With a person"]}
+];
+
+let scene = 0, step = 0, busy = false, auto = false, autoTimer = null;
+const $ = id => document.getElementById(id);
+
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+function renderConvList(currentPill){
+  const s = SCENES[scene];
+  const lastStep = s.steps[Math.max(0, step-1)];
+  const items = [{n:s.guest, i:s.initials, last: step? lastStep.text.split("\n")[0] : "…", time: step? lastStep.t : s.clock, pill:currentPill, active:true}, ...OTHER_CONVS];
+  $("convList").innerHTML = items.map(c=>`
+    <div class="conv ${c.active?'active':''}"><div class="av">${c.i}</div><div class="meta">
+      <div class="row"><b>${esc(c.n)}</b><span>${c.time}</span></div>
+      <div class="last">${esc(c.last)}</div>
+      ${c.pill?`<span class="pill ${c.pill[0]}">${c.pill[1]}</span>`:""}
+    </div></div>`).join("");
+}
+
+let currentPill = ["","Assistant"];
+
+function reset(){
+  clearTimeout(autoTimer); busy=false; step=0;
+  const s = SCENES[scene];
+  $("phoneMsgs").innerHTML = `<div class="day">${s.day}</div>`;
+  $("staffMsgs").innerHTML = "";
+  $("clock").textContent = s.clock;
+  $("tName").textContent = s.guest;
+  $("tAssign").innerHTML = "Handled by: <b>Booking assistant</b>";
+  ["name","guests","date","time","notes"].forEach(k=>$("f_"+k).textContent="");
+  setStatus({cls:"",title:"Waiting",text:"The assistant is talking to the guest."});
+  $("toast").classList.remove("show");
+  $("replyBox").textContent = "Type a reply to take over…"; $("replyBox").classList.remove("typed");
+  currentPill = ["","Assistant"];
+  renderConvList(currentPill);
+  document.querySelectorAll("[data-scene]").forEach(b=>b.classList.toggle("on", +b.dataset.scene===scene));
+}
+
+function setStatus(st){
+  const b=$("statusBox"); b.className="status-box "+(st.cls||"");
+  b.innerHTML=`<b>${esc(st.title)}</b>${esc(st.text)}`;
+  currentPill = st.cls==="req"?["req","Needs confirmation"]: st.cls==="esc"?["esc","With a person"]: st.cls==="ok"?["ok","Confirmed"]:["","Answered"];
+}
+
+function scrollDown(el){el.scrollTop = el.scrollHeight;}
+
+function addPhone(st){
+  const cls = st.who==="c"?"out": st.who==="s"?"staff":"in";
+  const who = st.who==="s"?`<span class="who">${esc(st.name)}</span>`:"";
+  $("phoneMsgs").insertAdjacentHTML("beforeend",`<div class="bubble ${cls}">${who}${esc(st.text)}<span class="t">${st.t}</span></div>`);
+  scrollDown($("phoneMsgs"));
+  $("clock").textContent = st.t;
+}
+function addStaff(st){
+  const cls = st.who==="c"?"c": st.who==="s"?"s":"b";
+  const lbl = st.who==="c"?SCENES[scene].guest: st.who==="s"?st.name:"Booking assistant";
+  $("staffMsgs").insertAdjacentHTML("beforeend",`<div class="tm ${cls}"><span class="lbl">${esc(lbl)} · ${st.t}</span>${esc(st.text)}</div>`);
+  scrollDown($("staffMsgs"));
+}
+
+function applyExtras(st){
+  if(st.fields){ for(const k in st.fields){ const el=$("f_"+k); el.textContent=st.fields[k]; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),900);} }
+  if(st.sys){ $("staffMsgs").insertAdjacentHTML("beforeend",`<div class="sys ${st.sysEsc?'esc':''}">${esc(st.sys)}</div>`); scrollDown($("staffMsgs")); }
+  if(st.assign){ $("tAssign").innerHTML = `Assigned to: <b>${esc(st.assign)}</b>`; }
+  if(st.status){ setStatus(st.status); }
+  if(st.alert){ $("toastH").textContent=st.alert.h; $("toastB").textContent=st.alert.b; $("toast").classList.add("show"); setTimeout(()=>$("toast").classList.remove("show"),5200); }
+  renderConvList(currentPill);
+}
+
+function typeStaffReply(text, done){
+  const box=$("replyBox"); box.classList.add("typed"); box.textContent=""; let i=0;
+  const tick=()=>{ i+=2; box.textContent=text.slice(0,i); if(i<text.length) setTimeout(tick,22); else setTimeout(()=>{box.textContent="Type a reply to take over…"; box.classList.remove("typed"); done();},350); };
+  tick();
+}
+
+function next(){
+  if(busy) return;
+  const s=SCENES[scene];
+  if(step>=s.steps.length) return;
+  const st=s.steps[step]; step++; busy=true;
+  const finish=()=>{ busy=false; if(auto) autoTimer=setTimeout(next, st.who==="c"?900:1700); };
+  if(st.who==="b"){
+    $("phoneMsgs").insertAdjacentHTML("beforeend",`<div class="typing" id="typing"><span></span><span></span><span></span></div>`);
+    scrollDown($("phoneMsgs"));
+    setTimeout(()=>{ const t=$("typing"); if(t) t.remove(); addPhone(st); addStaff(st); applyExtras(st); finish(); }, 1100);
+  } else if(st.who==="s"){
+    typeStaffReply(st.text, ()=>{ addStaff(st); addPhone(st); applyExtras(st); finish(); });
+  } else {
+    addPhone(st); addStaff(st); applyExtras(st); finish();
+  }
+}
+
+function setAuto(on){ auto=on; $("btnAuto").classList.toggle("on",on); if(on && !busy) next(); else clearTimeout(autoTimer); }
+function setView(v){
+  document.body.classList.toggle("phone-only", v==="phone");
+  document.body.classList.toggle("staff-only", v==="staff");
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+}
+function setTab(t){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x.dataset.tab===t));
+  $("cols").classList.toggle("hide", t==="rules");
+  $("rules").classList.toggle("on", t==="rules");
+}
+
+document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{scene=+b.dataset.scene; setAuto(false); reset();});
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setTab(t.dataset.tab));
+$("btnNext").onclick=next; $("btnReset").onclick=()=>{setAuto(false);reset();}; $("btnAuto").onclick=()=>setAuto(!auto);
+
+document.addEventListener("keydown",e=>{
+  if(e.key===" "||e.key==="ArrowRight"){e.preventDefault(); next();}
+  else if(e.key==="a"||e.key==="A") setAuto(!auto);
+  else if(e.key==="r"||e.key==="R"){setAuto(false); reset();}
+  else if(e.key==="h"||e.key==="H") document.body.classList.toggle("clean");
+  else if(e.key==="t"||e.key==="T") setTab($("rules").classList.contains("on")?"inbox":"rules");
+  else if(/^[1-5]$/.test(e.key)){scene=+e.key-1; setAuto(false); reset();}
+});
+
+/* URL options: ?scene=3&view=phone&clean=1 */
+const q=new URLSearchParams(location.search);
+if(q.get("scene")) scene=Math.min(4,Math.max(0,+q.get("scene")-1));
+if(q.get("view")) setView(q.get("view"));
+if(q.get("clean")) document.body.classList.add("clean");
+reset();
+</script>
+</body>
+</html>
