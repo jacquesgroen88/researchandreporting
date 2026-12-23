@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ADXC day-one kit: Jacques Groenewald</title>
+<meta name="description" content="The working kit behind the ADXC launch plan: assumptions and scorecard, first-week runbook with drafts, tracking spec, operating rhythm and gate checklists.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#8f1e56;--navy:#32002b;--ink:#241820;--mute:#6f5a68;--line:#eadfe5;--pink:#f6e3ec;--amb:#fff1d6;--grn:#e3f3ea}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:#fbf8fa;font-size:16.5px;line-height:1.6}
+.top{background:var(--navy);color:#fff;padding:44px 24px 36px}.top .in{max-width:1100px;margin:0 auto}
+.top .eb{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#f0c3d9;font-weight:800}
+.top h1{font-size:36px;line-height:1.15;margin:10px 0 12px;max-width:820px}.top p{color:#e8dbe3;max-width:780px;margin:0 0 8px}
+.top .meta{font-size:13px;color:#c9b3c1;margin-top:14px}.top a{color:#f0c3d9}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:36px;padding:28px 24px 60px}
+aside{position:sticky;top:18px;align-self:start;font-size:14px}aside a{display:block;padding:6px 10px;border-left:3px solid transparent;color:var(--mute);text-decoration:none}
+aside a small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a08a98}
+aside a.on{border-left-color:var(--acc);color:var(--acc);font-weight:700;background:var(--pink)}
+.jump{display:none}
+main{min-width:0}section{scroll-margin-top:14px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:26px}
+h2{font-size:27px;line-height:1.2;margin:4px 0 10px;color:var(--navy)}h3{font-size:19px;margin:22px 0 8px;color:var(--navy)}h4{margin:0 0 6px;font-size:15.5px}
+.k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:800}
+a{color:var(--acc)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.box p{margin:4px 0;font-size:15px}
+.call{background:var(--pink);border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:15.5px}
+.gate{background:var(--grn);border:1px solid #bfe3cd;border-radius:12px;padding:14px 18px;margin:14px 0}.gate h4{color:#1f6b46}
+.dec{background:var(--amb);border:1px solid #f1d699;border-radius:12px;padding:14px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--navy);color:#fff;font-size:13px;letter-spacing:.03em}td.wk{white-space:nowrap;font-weight:700;color:var(--acc)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+code{background:#f2eaf0;border-radius:4px;padding:1px 5px;font-size:14px}
+ul.ck{list-style:none;padding:0;margin:6px 0}ul.ck li{padding:6px 0 6px 30px;position:relative;border-bottom:1px dashed var(--line)}
+ul.ck li input{position:absolute;left:4px;top:10px;width:17px;height:17px;accent-color:var(--acc)}
+ul.ck li.done{color:#9b8794;text-decoration:line-through}
+.draft{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.draft .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f7f0f4;padding:10px 14px;border-bottom:1px solid var(--line)}
+.draft .hd b{font-size:15px}.draft .hd span{font-size:12.5px;color:var(--mute);display:block;font-weight:400}
+.draft pre{margin:0;padding:14px 16px;white-space:pre-wrap;font-family:inherit;font-size:15px}
+button.cp{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:700 13px Manrope,sans-serif;cursor:pointer;flex:none}
+button.cp.ok{background:#1f8a5b}
+.dl{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:10px;margin:8px 8px 8px 0}
+.dl.alt{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--acc)}
+.src{font-size:13.5px;color:var(--mute)}
+.prog{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);font-size:13px;padding:6px 24px;color:var(--mute)}
+.prog b{color:var(--acc)}
+footer{max-width:1100px;margin:0 auto;padding:0 24px 40px;font-size:13px;color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0;padding:18px 16px 40px}aside{display:none}.jump{display:block;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font:700 15px Manrope,sans-serif;margin:0 0 18px;background:#fff;color:var(--navy)}
+.grid3,.grid2{grid-template-columns:1fr}.top{padding:28px 18px 24px}.top h1{font-size:26px}h2{font-size:23px}.prog{padding:6px 16px}}
+</style></head><body>
+<div class="prog">Week-one checklist: <b id="pc">0</b> of <b id="pt">0</b> done (saved in this browser)</div>
+<header class="top"><div class="in">
+<div class="eb">ADXC launch plan &middot; the working kit</div>
+<h1>Day one, ready to run: the numbers, the first two weeks, and every message already written</h1>
+<p>The <a href="/adxc-launch-plan-v2-3d533e/">launch plan</a> says what happens and when. This kit is what I'd work from: a spreadsheet where every target is built from an input with an owner, a runbook for 4 to 15 January with the drafts written, the tracking spec for engineering, and the weekly rhythm and gate checklists.</p>
+<div class="meta">Jacques Groenewald &middot; 23 December 2026 &middot; assumes a start on Monday 4 January 2027. Planning values are my assumptions, not ADXC data.</div>
+</div></header>
+
+<div class="wrap">
+<aside id="nav">
+<a href="#sheet"><small>1 &middot; The numbers</small>Assumptions and scorecard</a>
+<a href="#day1"><small>2 &middot; Mon 4 Jan</small>Day one</a>
+<a href="#week1"><small>3 &middot; 4 to 15 Jan</small>The first two weeks</a>
+<a href="#drafts"><small>4 &middot; Ready to send</small>Drafts</a>
+<a href="#script"><small>5 &middot; Interviews</small>Script and notes</a>
+<a href="#track"><small>6 &middot; For engineering</small>Tracking spec</a>
+<a href="#rhythm"><small>7 &middot; Every week</small>Operating rhythm</a>
+<a href="#gates"><small>8 &middot; Decision points</small>Gate checklists</a>
+<a href="#open"><small>9 &middot; Unknowns</small>What I don't know yet</a>
+</aside>
+<main>
+<select class="jump" id="jump" aria-label="Jump to a section"><option value="">Jump to a section</option></select>
+
+<!-- ================= 1. SHEET ================= -->
+<section id="sheet">
+<div class="k">1 &middot; The numbers</div>
+<h2>Every target, built from an input someone can confirm</h2>
+<p>The plan's day-90 targets (1,000 try, 150 pay, 40% buy again) are outputs, not inputs. The spreadsheet works them out from 24 inputs. Each input has a planning value, the person who can confirm it and a date. Week two turns amber rows into green ones, and the targets move with them.</p>
+<a class="dl" href="ADXC-day-one-scorecard.xlsx" download>Download the scorecard (Excel, works in Google Sheets)</a>
+<div class="grid3">
+<div class="box"><h4>Assumptions</h4><p>24 inputs across Miro, DEPT, the assistants, outbound, product and paid. Planning value, how to confirm it, who, by when, and a confirmed value that overrides the plan.</p></div>
+<div class="box"><h4>Model and scorecard</h4><p>Tries by source, payers, revenue, repeat, the cost of free answers and the paid-media rule. Checkpoint targets at launch, day 30, 60 and 90, with actuals beside them.</p></div>
+<div class="box"><h4>Tracker and decisions</h4><p>A column for every Friday from 8 January to 14 May, and the eleven dated decisions with what I'd bring to each.</p></div>
+</div>
+<h3>What the planning values produce</h3>
+<div class="tw"><table>
+<tr><th>Source of free first answers</th><th>Inputs</th><th>Day 90</th></tr>
+<tr><td>Miro reps</td><td>100 reps &times; 3 intros &times; 50% try</td><td>150</td></tr>
+<tr><td>Miro launch email</td><td>15,000 research and strategy users &times; 2%</td><td>300</td></tr>
+<tr><td>Miro templates and listing</td><td>Installs from templates and the connector listing</td><td>150</td></tr>
+<tr><td>DEPT</td><td>400 strategists in 3 markets &times; 50% try</td><td>200</td></tr>
+<tr><td>Claude and ChatGPT direct</td><td>Directory and registry installs</td><td>100</td></tr>
+<tr><td>Direct campaign</td><td>100 agencies &times; 30% reply &times; 2 workspaces, plus 40 from content and webinars</td><td>100</td></tr>
+<tr><td><b>Total</b></td><td>Pay at 15% &rarr; 150 payers &rarr; 270 answers &rarr; $5,400 self-serve</td><td><b>1,000</b></td></tr>
+</table></div>
+<div class="call"><b>Two things the model shows straight away.</b> First, Miro supplies 60% of tries on these inputs. That is exactly the concentration cap in the risk table, so a weak Miro email pulls the whole plan down. The first Miro call has to confirm the segment size and the rep count. Second, the paid gate on 2 April can only read about <b>25</b> paying workspaces with a full 30 days, not the 30 to 45 the plan page says. At a 30% repeat rate that is 8 workspaces. The gate rule below is written for that.</div>
+<p class="src">Free first answers at a placeholder provider cost of $8 cost about $8,000 over 90 days. The real cost per answer is the first number to get from the providers, because it decides who funds the allowance (decision 4, 22 January).</p>
+</section>
+
+<!-- ================= 2. DAY ONE ================= -->
+<section id="day1">
+<div class="k">2 &middot; Monday 4 January</div>
+<h2>Day one: get access, read the data, start the calendar</h2>
+<p>Nothing gets built on day one. The aim is to have every meeting for the next ten days booked by 5pm, and to know what the alpha data says.</p>
+<div class="tw"><table>
+<tr><th>When</th><th>What</th><th>Done when</th></tr>
+<tr><td class="wk">09:00</td><td>Send Josh the day-one note (draft 1): access list, the two intros, and a 20-minute slot each week.</td><td>Josh has the list</td></tr>
+<tr><td class="wk">09:30</td><td>Accounts: email, shared drive, analytics, brand files, the website CMS, LinkedIn page admin.</td><td>Can log in to each</td></tr>
+<tr><td class="wk">10:00</td><td>First read of the alpha data: how many workspaces connected, asked, paid, came back. Write the four numbers down even if they're rough.</td><td>P1, P2, P3 in the sheet have a first value</td></tr>
+<tr><td class="wk">11:30</td><td>Pull the alpha users into three lists: paid and came back, paid once, never paid. Send the interview invites (drafts 3 and 4).</td><td>15 or more invites out</td></tr>
+<tr><td class="wk">13:30</td><td>Read the query logs: the top 50 questions, which provider answered, which ones got no answer.</td><td>A short list of what users actually ask</td></tr>
+<tr><td class="wk">15:00</td><td>Walk the product as a new user: from the website to the connect screen to the first paid answer to the second. Note every place it could leak or lose the source.</td><td>A leak list for the tracking audit</td></tr>
+<tr><td class="wk">16:30</td><td>Book the Miro partner owner (draft 2, after Josh's intro), the DEPT leads (draft 5, after Roy's), and the provider calls (draft 6).</td><td>Every week-two meeting has a slot</td></tr>
+</table></div>
+</section>
+
+<!-- ================= 3. WEEKS 1-2 ================= -->
+<section id="week1">
+<div class="k">3 &middot; 4 to 15 January</div>
+<h2>The first two weeks: learn, confirm the numbers, get the first decisions</h2>
+<p>Tick these off as they happen. The progress bar at the top keeps count, and the ticks are saved in this browser.</p>
+<h3>Week of 4 January (T-6): learn</h3>
+<ul class="ck" data-k="w1">
+<li><input type="checkbox">Day-one note to Josh sent; access to alpha data, query logs and analytics</li>
+<li><input type="checkbox">Alpha data read: connected, first answer, paid, came back. First values for P1, P2, P3 and P6 in the sheet</li>
+<li><input type="checkbox">15 or more interview invites out, across paid, paid-once and never-paid users</li>
+<li><input type="checkbox">Tracking audit: the path from connect screen to second answer checked against the spec in section 6, with gaps listed for engineering</li>
+<li><input type="checkbox">Homepage claims audit: every claim on the site with its source, or marked "needs a source"</li>
+<li><input type="checkbox">Intro call with Miro's partner owner booked or held; the questions in draft 2 sent ahead</li>
+<li><input type="checkbox">DEPT strategy leads contacted (draft 5); first DEPT interviews booked</li>
+<li><input type="checkbox">Provider notes sent via Josh (draft 6): cost per answer, free-answer funding, launch quotes</li>
+<li><input type="checkbox">First 3 to 5 interviews done, notes in the template</li>
+<li><input type="checkbox">Friday 8 January: first weekly update to the founders (template in section 7)</li>
+</ul>
+<h3>Week of 11 January (T-5): confirm and decide</h3>
+<ul class="ck" data-k="w2">
+<li><input type="checkbox">Interviews 6 to 15 done; patterns written up on one page</li>
+<li><input type="checkbox">January Fiction Index rerun, split by industry</li>
+<li><input type="checkbox">The eleven buying moments re-scored with the interview and alpha data</li>
+<li><input type="checkbox">Miro: surface, launch date, admin defaults, rep count and incentive, in writing (M1 to M7 confirmed or dated)</li>
+<li><input type="checkbox">DEPT: strategist headcount in the three markets (D1) and the committed-spend schedule from Josh (D4)</li>
+<li><input type="checkbox">Scorecard rebased: every row in the sheet confirmed, or still amber with an owner and a date</li>
+<li><input type="checkbox">Thursday 14 January: decision memo to the founders (draft 7)</li>
+<li><input type="checkbox">Friday 15 January: decisions 1 to 3 agreed (scorecard, Miro terms, freelance budget)</li>
+</ul>
+<div class="dec"><b>What I'd have by Friday 15 January:</b> a scorecard the founders have agreed, Miro's terms in writing, what 15 users actually said, and a list of the questions people really ask. That is everything the build weeks (18 January to 12 February) need.</div>
+</section>
+
+<!-- ================= 4. DRAFTS ================= -->
+<section id="drafts">
+<div class="k">4 &middot; Ready to send</div>
+<h2>Drafts, written</h2>
+<p>Each one is short, asks for one thing and gives a date. The words in square brackets need filling in on the day.</p>
+
+<div class="draft"><div class="hd"><div><b>1 &middot; To Josh, Monday 9:00</b><span>Access, two intros, one standing slot</span></div><button class="cp">Copy</button></div><pre>Subject: Week one: what I need from you
+
+Hi Josh,
+
+Good to be in. Three things so this week turns into decisions by the 15th:
+
+1. Access: the alpha usage data, read access to the query logs, analytics, the shared drive and the brand files.
+2. Two intros: Miro's partner owner for ADXC, and the YouGov, Quid and Serpstat contacts who can talk about cost per answer. I'll ask Roy for two DEPT strategy leads separately.
+3. Twenty minutes with you every Monday to agree the week.
+
+By Friday you'll have a first read of the alpha data and a list of what users actually ask. By the 15th, the rebased scorecard for you to sign off.
+
+Jacques</pre></div>
+
+<div class="draft"><div class="hd"><div><b>2 &middot; To Miro's partner owner, after Josh's intro</b><span>The call, and what to bring</span></div><button class="cp">Copy</button></div><pre>Subject: ADXC launch on Miro: 30 minutes this week?
+
+Hi [name],
+
+I've just joined ADXC to run marketing for the launch with Miro. I'd like 30 minutes this week to plan it around what helps your team, not just us.
+
+So I can come with a draft rather than questions, it would help to know:
+- Where ADXC shows up in Sidekick, and the launch date you're working to
+- How many reps are incentivised on it, and how the incentive works
+- The size of the research and strategy segment for a co-branded launch email
+- On Enterprise plans, what it takes for an admin to switch on a new connector, and roughly how many do in the first 90 days
+- What reps find hardest to explain about partner tools
+
+Would [day] or [day] suit?
+
+Jacques Groenewald
+Marketing, ADXC</pre></div>
+
+<div class="draft"><div class="hd"><div><b>3 &middot; Alpha users who paid</b><span>20 minutes, the last real time</span></div><button class="cp">Copy</button></div><pre>Subject: 20 minutes on how you used ADXC?
+
+Hi [first name],
+
+You were one of the first people to pay for an answer on ADXC, so you know more about it than we do. Could I have 20 minutes this week or next?
+
+I'd like to hear what you asked first, what made you pay, and what brought you back. No pitch and no prep needed.
+
+Here's my calendar: [link]. Or reply with a time that suits.
+
+Thank you,
+Jacques</pre></div>
+
+<div class="draft"><div class="hd"><div><b>4 &middot; Alpha users who never paid</b><span>The most useful calls of all</span></div><button class="cp">Copy</button></div><pre>Subject: Where did ADXC fall short?
+
+Hi [first name],
+
+You tried ADXC during the alpha but didn't pay for an answer. That's exactly why I'd like to talk to you.
+
+Was it the price, the answer, trust in the data, or just hassle? Fifteen minutes of your honest view would shape what we launch in February, and I'll put a free answer on your account as a thank you.
+
+[calendar link], or reply with a time.
+
+Jacques</pre></div>
+
+<div class="draft"><div class="hd"><div><b>5 &middot; DEPT strategy leads, after Roy's intro</b><span>Find where ADXC fits the pitch</span></div><button class="cp">Copy</button></div><pre>Subject: ADXC in DEPT pitches: 30 minutes?
+
+Hi [name],
+
+Roy suggested I speak to you. I'm running marketing for ADXC's launch, and DEPT's strategists are the people it should help most.
+
+I'd like 30 minutes to understand where research happens in a pitch today, who needs data but has no research licence, and what a client needs to see next to a stat. I'd also like to find two or three people in your team who'd use it in private preview from late January.
+
+Would [day] or [day] work?
+
+Jacques</pre></div>
+
+<div class="draft"><div class="hd"><div><b>6 &middot; To each provider, via Josh</b><span>Cost, the free first answer, the launch</span></div><button class="cp">Copy</button></div><pre>Subject: ADXC launch in February: three things to agree
+
+Hi [name],
+
+I've joined ADXC to run the launch with Miro in February. Your data is the reason people will pay, so I'd like to agree three things with you by 22 January:
+
+1. The free first answer. Every new workspace gets one free answer, so they can see the data before they pay. Can we agree the cost per answer and how we fund the first [number] together?
+2. A launch quote: one or two lines on why [provider] data belongs inside AI tools.
+3. Claims: which statements about your data you'd want to approve before we use them.
+
+After launch you'll get a monthly report on the questions your data answered.
+
+Could we talk on [day]?
+
+Jacques</pre></div>
+
+<div class="draft"><div class="hd"><div><b>7 &middot; Decision memo, Thursday 14 January</b><span>Three decisions, one page</span></div><button class="cp">Copy</button></div><pre>Subject: Three decisions for Friday
+
+Hi Roy and Josh,
+
+Three decisions for tomorrow. Each has my recommendation and what happens if we wait.
+
+1. The day-90 scorecard (Josh)
+What changed from the plan: [the inputs that moved, e.g. alpha free-to-paid was X%, not 15%]
+Recommend: targets of [try / pay / repeat] at day 90.
+If we wait: the build weeks start without a target to aim at.
+
+2. Miro terms (Josh, with Miro)
+Where it stands: [surface, date, incentive: confirmed or not]
+Recommend: [confirm in writing / launch on assistants and DEPT first if the date is not fixed]
+If we wait: the rep kit and templates miss the Miroverse review window.
+
+3. Freelance budget for the demo film and template design (founders)
+Recommend: $[amount], two quotes attached.
+If we wait: the demo isn't ready for the 25 January build week.
+
+The full sheet is attached. Amber rows are still my assumptions, and each has an owner and a date.
+
+Jacques</pre></div>
+
+<div class="draft"><div class="hd"><div><b>8 &middot; Agencies and in-house teams, LinkedIn or email</b><span>For the interview mix outside DEPT</span></div><button class="cp">Copy</button></div><pre>Hi [first name],
+
+Quick one. When you have a pitch tomorrow and need a consumer stat tonight, what do you do now?
+
+I'm researching how strategists check the numbers AI tools give them, for a product launching in February. Would you give me 15 minutes? I'll share what I learn from the other conversations.
+
+Jacques</pre></div>
+</section>
+
+<!-- ================= 5. SCRIPT ================= -->
+<section id="script">
+<div class="k">5 &middot; Interviews</div>
+<h2>The script: ask about the last real time, never "would you use this?"</h2>
+<div class="grid2">
+<div class="box"><h4>The core (every interview, 20 minutes)</h4>
+<p>1. Tell me about the last time you needed a consumer stat for work. What was it for?</p>
+<p>2. What did you do to get it? How long did it take?</p>
+<p>3. How did you know it was right? Has a number ever turned out wrong?</p>
+<p>4. Who paid for it, and which budget did it come from?</p>
+<p>5. If you could change one thing about how you get data now, what would it be?</p>
+<p>6. Who else should I talk to?</p></div>
+<div class="box"><h4>Extra questions by group</h4>
+<p><b>Paid alpha:</b> What did you ask first? What made you pay instead of trusting the AI? What brought you back?</p>
+<p><b>Never paid:</b> Where did it fall short: the price, the answer, trust, or hassle?</p>
+<p><b>DEPT:</b> Where does research happen in a pitch today? Who needs data most but has no licence? What would a client need to see next to a stat?</p>
+<p><b>Agencies and in-house:</b> When did you last skip research because it was too slow or too expensive?</p></div>
+</div>
+<details open><summary>Notes template (one per interview)</summary>
+<div class="tw"><table>
+<tr><th>Field</th><th>What to write</th></tr>
+<tr><td>Who</td><td>Role, company type, group (paid / never paid / DEPT / agency / in-house)</td></tr>
+<tr><td>The last real time</td><td>The situation in their words. This is the buying moment.</td></tr>
+<tr><td>What they do now</td><td>Tool, person or workaround, and how long it takes</td></tr>
+<tr><td>Trust</td><td>How they check a number; any time a number was wrong</td></tr>
+<tr><td>Money</td><td>Who pays, which budget, what "too expensive" means to them</td></tr>
+<tr><td>Words to steal</td><td>Exact phrases worth using on the site and in the Miro kit</td></tr>
+<tr><td>Moment score</td><td>Which of the 11 moments this was, and how often it happens (weekly, monthly, rarely)</td></tr>
+<tr><td>Next</td><td>Who they referred, whether they'd join the private preview</td></tr>
+</table></div></details>
+</section>
+
+<!-- ================= 6. TRACKING ================= -->
+<section id="track">
+<div class="k">6 &middot; For engineering</div>
+<h2>Tracking spec: from connect screen to second answer</h2>
+<p>There is no tracking pixel inside Claude or Miro. So tracking sits where ADXC controls the code: the connect screen and its own server. These are the events I'd ask for in week one. Names are a proposal, and the fields depend on what the server already logs.</p>
+<div class="tw"><table>
+<tr><th>Event</th><th>When it fires</th><th>Fields</th></tr>
+<tr><td><code>connect_viewed</code></td><td>Someone opens the connect screen</td><td>src, cmp, rep (from the link), referrer, timestamp</td></tr>
+<tr><td><code>workspace_connected</code></td><td>Connection or sign-in completes</td><td>workspace_id, org_id, src, cmp, rep, connected_by (user or admin)</td></tr>
+<tr><td><code>session_started</code></td><td>An AI client opens a session with ADXC's server</td><td>workspace_id, ai_client (the client name the MCP connection reports, e.g. Miro, Claude, ChatGPT), client version</td></tr>
+<tr><td><code>answer_quoted</code></td><td>A question gets a price</td><td>workspace_id, ai_client, provider, question_category, price, free_allowance (yes/no)</td></tr>
+<tr><td><code>answer_delivered</code></td><td>An answer is paid for (or used the free allowance) and returned</td><td>as above, plus provider_cost, answer_id, paid (yes/no)</td></tr>
+<tr><td><code>answer_shared</code></td><td>An answer card is shared to a board or copied</td><td>answer_id, workspace_id, surface</td></tr>
+<tr><td><code>follow_up_taken</code></td><td>A user takes "the question behind the question"</td><td>answer_id, follow_up_id, paid</td></tr>
+</table></div>
+<div class="grid2">
+<div class="box"><h4>The tagged link</h4><p><code>[connect URL]?src=miro-email&amp;cmp=launch-feb27&amp;rep=r042</code></p><p>One <code>src</code> per channel (miro-email, miro-rep, miro-template, dept, assistant, outbound, content, paid). A <code>rep</code> code per Miro rep, so rep-level wins show up without asking Miro for data.</p></div>
+<div class="box"><h4>When there's no connect screen</h4><p>If a Miro Enterprise admin switches ADXC on for the whole company, users never see the link. Those workspaces get <code>src=admin-enabled</code>, and the channel is read from <code>ai_client</code> on the server. Miro's share is measured from the server, not the link.</p></div>
+</div>
+<h3>Derived numbers (worked out from the events, not logged)</h3>
+<ul>
+<li><b>Tried:</b> a workspace with its first <code>answer_delivered</code>, free or paid.</li>
+<li><b>Paid:</b> a workspace with its first <code>answer_delivered</code> where paid = yes.</li>
+<li><b>Repeat:</b> a paying workspace with a second paid answer within 30 days of its first. Read by weekly cohort.</li>
+<li><b>Channel:</b> <code>src</code> from the first connection; if missing, <code>ai_client</code>.</li>
+<li><b>DEPT:</b> workspaces in DEPT's org IDs, kept out of the self-serve numbers.</li>
+</ul>
+<h3>The Friday dashboard (one page)</h3>
+<div class="grid3">
+<div class="box"><h4>Funnel by source</h4><p>Connected, tried, paid and repeat for each <code>src</code>, this week and to date.</p></div>
+<div class="box"><h4>Cohorts</h4><p>Repeat rate at 14 and 30 days for each weekly cohort of first payers.</p></div>
+<div class="box"><h4>Top 20 questions</h4><p>The most-asked questions, which provider answered and which went unanswered. This is also the content calendar.</p></div>
+</div>
+<p class="src">What tracking can't see: questions where an agent never called ADXC. The monthly Fiction Index covers that blind spot by checking whether ADXC is called or named.</p>
+</section>
+
+<!-- ================= 7. RHYTHM ================= -->
+<section id="rhythm">
+<div class="k">7 &middot; Every week</div>
+<h2>The operating rhythm</h2>
+<div class="tw"><table>
+<tr><th>When</th><th>What</th><th>With</th></tr>
+<tr><td class="wk">Monday</td><td>20 minutes: last week's numbers, this week's three priorities, one decision needed.</td><td>Josh</td></tr>
+<tr><td class="wk">Wednesday</td><td>"Answer of the week" goes out (from launch). Mid-week check on anything off track.</td><td>Marketing</td></tr>
+<tr><td class="wk">Thursday</td><td>Interviews and partner calls are batched here, so the rest of the week stays clear for building.</td><td>Users, Miro, DEPT</td></tr>
+<tr><td class="wk">Friday</td><td>Dashboard read, the sheet updated, the weekly note sent by 4pm.</td><td>Founders</td></tr>
+<tr><td class="wk">Every 2 weeks</td><td>Miro review: rep wins, intros by rep, blockers, the next kit change.</td><td>Miro partner owner</td></tr>
+<tr><td class="wk">Monthly</td><td>Provider report: the questions each provider answered, the demand it met, the claims to approve.</td><td>Each provider</td></tr>
+</table></div>
+<div class="draft"><div class="hd"><div><b>Friday note template</b><span>Five lines, by 4pm</span></div><button class="cp">Copy</button></div><pre>Subject: ADXC week [T-n]: [one-line headline]
+
+Numbers: [tried] tried, [paid] paid, repeat [x]% on the [date] cohort. Against checkpoint: [on track / behind on X].
+What moved: [the one thing that made the difference this week]
+What didn't: [the biggest leak, and the fix going in next week]
+Next week: [three priorities]
+Decision needed: [one, with my recommendation, or "none"]
+
+The sheet is updated: [link]</pre></div>
+<details><summary>Fortnightly Miro review agenda (30 minutes)</summary>
+<ol><li>Numbers: intros, tries and payers from Miro, by rep where the <code>rep</code> code allows (5 min)</li>
+<li>Two rep wins, written up as short stories for the other reps (5 min)</li>
+<li>What reps are getting stuck on, and admin switch-on blockers (10 min)</li>
+<li>One change to the kit or templates for the next two weeks (5 min)</li>
+<li>Dates: anything coming up on Miro's side (5 min)</li></ol></details>
+</section>
+
+<!-- ================= 8. GATES ================= -->
+<section id="gates">
+<div class="k">8 &middot; Decision points</div>
+<h2>Gate checklists, with the rules written down in advance</h2>
+<p>Writing the rule before the data arrives stops a gate from becoming a debate about what the numbers mean.</p>
+<div class="gate"><h4>Go or no-go, Thursday 11 February</h4>
+<ul class="ck" data-k="g1">
+<li><input type="checkbox">Miro's surface, date and co-announcement signed off in writing</li>
+<li><input type="checkbox">The free first answer funded (by the providers or a capped ADXC allowance)</li>
+<li><input type="checkbox">Pricing, trust and admin pages live</li>
+<li><input type="checkbox">Tracking tested end to end: one real paid answer from each <code>src</code> shows up correctly on the dashboard</li>
+<li><input type="checkbox">At least five design partners have used it in private preview</li>
+<li><input type="checkbox">Rep briefing and joint webinar booked</li>
+</ul>
+<p><b>Rule:</b> if Miro isn't signed off, launch on the same day through Claude, ChatGPT and DEPT, with Miro as the second wave. If tracking fails the test, the launch moves a week. Launching without measurement wastes the launch.</p></div>
+<div class="gate"><h4>Paid gate, Friday 2 April</h4>
+<ul class="ck" data-k="g2">
+<li><input type="checkbox">Free-to-paid at 10% or more across all sources</li>
+<li><input type="checkbox">30-day repeat read on every workspace that paid before about 3 March (about 25 on the plan's numbers)</li>
+<li><input type="checkbox">14-day repeat read on the cohorts since, as the early signal</li>
+<li><input type="checkbox">12-month value per payer estimated from the oldest cohorts</li>
+</ul>
+<p><b>Rule:</b> go if the 30-day repeat is 30% or more and at least 8 workspaces have repeated. If fewer than 8 can be read, use the 14-day rate. If that is 20% or more, run the LinkedIn message test. If it isn't, the gate moves two weeks. Paid only ever scales when the 12-month value per payer is at least three times what it costs to win one.</p></div>
+<div class="gate"><h4>Day-90 review, around 14 May</h4>
+<ul class="ck" data-k="g3">
+<li><input type="checkbox">Scorecard: every actual against its checkpoint, with the inputs that moved</li>
+<li><input type="checkbox">Repeat rate by cohort, and which return loop worked</li>
+<li><input type="checkbox">Cost per paying workspace by channel, including time</li>
+<li><input type="checkbox">DEPT: active strategists, pitches that used an answer, spend drawn down</li>
+<li><input type="checkbox">The next 90 days: what to double, what to drop</li>
+</ul></div>
+</section>
+
+<!-- ================= 9. OPEN ================= -->
+<section id="open">
+<div class="k">9 &middot; Unknowns</div>
+<h2>What I don't know yet, and who does</h2>
+<div class="tw"><table>
+<tr><th>Unknown</th><th>Why it matters</th><th>Who knows</th></tr>
+<tr><td>Alpha free-to-paid and repeat rates</td><td>Every target downstream depends on them</td><td>Josh, the alpha data</td></tr>
+<tr><td>Provider cost per answer</td><td>Sets the cost of the free first answer and the margin on every answer</td><td>Josh, the providers</td></tr>
+<tr><td>Miro's segment size, rep count and incentive</td><td>Miro supplies 60% of tries on the planning values</td><td>Miro's partner owner</td></tr>
+<tr><td>Enterprise admin switch-on rate</td><td>Caps how many enterprise intros can ever convert</td><td>Miro's CSMs</td></tr>
+<tr><td>DEPT committed spend and drawdown schedule</td><td>The biggest revenue line; tracked apart from self-serve</td><td>Josh</td></tr>
+<tr><td>What the server logs today</td><td>Decides how much of the tracking spec is new work</td><td>Engineering</td></tr>
+<tr><td>Who builds what in January</td><td>The plan assumes I build with AI tools plus a small freelance budget</td><td>Founders</td></tr>
+</table></div>
+</section>
+</main></div>
+<footer>Prepared by Jacques Groenewald as part of an application to ADXC. Not affiliated with or approved by ADXC. Planning values are assumptions built from public information and our conversations.</footer>
+
+<script>
+// copy buttons
+document.querySelectorAll('button.cp').forEach(b=>b.addEventListener('click',()=>{const t=b.closest('.draft').querySelector('pre').innerText;navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1600)})}));
+// checklists saved locally
+const KEY='adxc-kit-ck';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function count(){const all=document.querySelectorAll('ul.ck[data-k^="w"] input');let d=0;all.forEach(i=>{if(i.checked)d++});document.getElementById('pc').textContent=d;document.getElementById('pt').textContent=all.length}
+document.querySelectorAll('ul.ck').forEach(ul=>{ul.querySelectorAll('input').forEach((i,n)=>{const id=ul.dataset.k+'-'+n;i.checked=!!st[id];i.closest('li').classList.toggle('done',i.checked);i.addEventListener('change',()=>{st[id]=i.checked;localStorage.setItem(KEY,JSON.stringify(st));i.closest('li').classList.toggle('done',i.checked);count()})})});count();
+// nav highlight + mobile jump
+const links=[...document.querySelectorAll('#nav a')],j=document.getElementById('jump');
+links.forEach(a=>{const o=document.createElement('option');o.value=a.getAttribute('href');o.textContent=a.innerText.replace('\n',': ');j.appendChild(o)});
+j.addEventListener('change',()=>{if(j.value)location.hash=j.value});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section').forEach(s=>io.observe(s));
+</script>
+</body></html>
