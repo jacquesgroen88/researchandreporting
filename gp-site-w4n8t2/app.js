@@ -1,0 +1,101 @@
+/* Good & Proper concept site: shared behaviour for both variations */
+(function () {
+  var WA = '27722297122';
+  var MIN = 80;
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  // mobile nav
+  var tog = document.querySelector('.nav-toggle');
+  if (tog) tog.addEventListener('click', function () {
+    var open = root.classList.toggle('nav-open');
+    tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // WhatsApp links get a prefilled message
+  function waLink(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+  document.querySelectorAll('[data-wa]').forEach(function (a) {
+    a.href = waLink(a.getAttribute('data-wa') || 'Hi Good & Proper, I would like a proposal for an event.');
+    a.target = '_blank'; a.rel = 'noopener';
+  });
+
+  // proposal forms
+  document.querySelectorAll('form.proposal').forEach(function (f) {
+    var guests = f.querySelector('[name=guests]');
+    var note = f.querySelector('.fit-note');
+    var date = f.querySelector('[name=date]');
+    if (date) {
+      var t = new Date(); t.setDate(t.getDate() + 1);
+      date.min = t.toISOString().slice(0, 10);
+    }
+    function checkGuests() {
+      if (!guests || !note) return true;
+      var n = parseInt(guests.value, 10);
+      var small = n > 0 && n < MIN;
+      note.hidden = !small;
+      return !small;
+    }
+    if (guests) guests.addEventListener('input', checkGuests);
+    f.querySelectorAll('.chip-pick input').forEach(function (r) {
+      r.addEventListener('change', function () {
+        f.querySelectorAll('.chip-pick').forEach(function (c) { c.classList.toggle('on', c.querySelector('input').checked); });
+      });
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      if (!checkGuests()) { guests.focus(); return; }
+      var d = {};
+      new FormData(f).forEach(function (v, k) { d[k] = v; });
+      try { sessionStorage.setItem('gpEnquiry', JSON.stringify(d)); } catch (err) {}
+      location.href = f.getAttribute('action');
+    });
+  });
+
+  // thank-you page personalisation
+  var ty = document.querySelector('[data-thanks]');
+  if (ty) {
+    var d = null;
+    try { d = JSON.parse(sessionStorage.getItem('gpEnquiry') || 'null'); } catch (err) {}
+    if (d && d.name) {
+      var first = String(d.name).trim().split(/\s+/)[0];
+      var h = document.querySelector('[data-thanks-name]');
+      if (h) h.textContent = 'Thank you, ' + first + '.';
+      var s = document.querySelector('[data-thanks-sum]');
+      if (s) {
+        var bits = [];
+        if (d.guests) bits.push(d.guests + ' guests');
+        if (d.date) bits.push(new Date(d.date + 'T12:00:00').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+        if (d.type) bits.push(d.type.toLowerCase());
+        if (bits.length) { s.textContent = 'Your enquiry: ' + bits.join(', ') + '.'; s.hidden = false; }
+      }
+      var w = document.querySelector('[data-thanks-wa]');
+      if (w) w.href = waLink('Hi Good & Proper, it is ' + d.name + '. I just sent an enquiry for ' + (d.guests || '') + ' guests on ' + (d.date || '') + '.');
+    }
+  }
+
+  // cuisine filter
+  var fb = document.querySelectorAll('.filters button');
+  fb.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-f');
+      fb.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('[data-cat]').forEach(function (c) {
+        c.hidden = !(k === 'all' || c.getAttribute('data-cat').split(' ').indexOf(k) > -1);
+      });
+    });
+  });
+
+  // sticky mobile bar appears after the hero
+  var bar = document.querySelector('.mobile-cta');
+  var hero = document.querySelector('[data-hero]');
+  if (bar && hero) {
+    var onScroll = function () { bar.classList.toggle('show', window.scrollY > hero.offsetHeight * 0.6); };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+  var hdr = document.querySelector('.site-header');
+  if (hdr) {
+    var s2 = function () { hdr.classList.toggle('scrolled', window.scrollY > 10); };
+    window.addEventListener('scroll', s2, { passive: true }); s2();
+  }
+})();
