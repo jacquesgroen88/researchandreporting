@@ -41,8 +41,32 @@
         f.querySelectorAll('.chip-pick').forEach(function (c) { c.classList.toggle('on', c.querySelector('input').checked); });
       });
     });
+    // two-step version: date and guests first, contact details second
+    var two = f.classList.contains('two');
+    function stepOneOk() {
+      var bad = [date, guests].filter(function (i) { return i && !i.checkValidity(); })[0];
+      if (bad) { bad.reportValidity(); return false; }
+      if (!checkGuests()) { guests.focus(); return false; }
+      return true;
+    }
+    function goTwo() {
+      if (!stepOneOk()) return;
+      f.classList.add('on-two');
+      var p = f.querySelector('.picked');
+      p.querySelector('b').textContent = guests.value + ' guests, ' + new Date(date.value + 'T12:00:00').toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+      p.hidden = false;
+      f.querySelector('.s2-title').focus({ preventScroll: true });
+      var r = f.getBoundingClientRect();
+      if (r.top < 90 || r.bottom > window.innerHeight) window.scrollTo({ top: window.scrollY + r.top - 100, behavior: 'smooth' });
+    }
+    if (two) {
+      f.querySelector('.next').addEventListener('click', goTwo);
+      f.querySelector('.change').addEventListener('click', function () { f.classList.remove('on-two'); date.focus(); });
+      [date, guests].forEach(function (i) { i.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); goTwo(); } }); });
+    }
     f.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (two && !f.classList.contains('on-two')) { goTwo(); return; }
       if (!f.reportValidity()) return;
       if (!checkGuests()) { guests.focus(); return; }
       var d = {};
