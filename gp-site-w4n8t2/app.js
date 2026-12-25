@@ -19,6 +19,49 @@
     a.target = '_blank'; a.rel = 'noopener';
   });
 
+  // version E: tap the food you want, and it travels with the enquiry (also to the proposal page)
+  var LK = 'gpLineup';
+  var picks = [].slice.call(document.querySelectorAll('input[name=lineup]'));
+  var hasLineup = document.body.classList.contains('v-e');
+  function lineup() {
+    if (!hasLineup) return [];
+    if (picks.length) return picks.filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
+    try { return JSON.parse(sessionStorage.getItem(LK) || '[]'); } catch (err) { return []; }
+  }
+  function paintLineup() {
+    var l = lineup();
+    picks.forEach(function (i) { i.closest('.pick').classList.toggle('on', i.checked); i.parentNode.querySelector('.pick-state').textContent = i.checked ? 'Added' : 'Add'; });
+    var list = document.querySelector('.ticket-list'), empty = document.querySelector('.ticket-empty');
+    if (list) {
+      list.textContent = '';
+      l.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; list.appendChild(li); });
+      list.hidden = !l.length; empty.hidden = !!l.length;
+    }
+    document.querySelectorAll('form.proposal:not(#f-lineup)').forEach(function (f) {
+      var p = f.querySelector('.lineup-line');
+      if (!p) { p = document.createElement('p'); p.className = 'lineup-line'; f.insertBefore(p, f.querySelector('.form-alt')); }
+      p.textContent = 'Your lineup: ' + l.join(', '); p.hidden = !l.length;
+    });
+  }
+  if (hasLineup) {
+    if (picks.length) {
+      var saved = []; try { saved = JSON.parse(sessionStorage.getItem(LK) || '[]'); } catch (err) {}
+      picks.forEach(function (i) {
+        i.checked = saved.indexOf(i.value) > -1;
+        i.addEventListener('change', function () { try { sessionStorage.setItem(LK, JSON.stringify(lineup())); } catch (err) {} paintLineup(); });
+      });
+    }
+    paintLineup();
+  }
+
+  // version E: event types switch the photo beside them
+  var evs = document.querySelectorAll('.ev-item');
+  evs.forEach(function (it) {
+    it.querySelector('button').addEventListener('click', function () {
+      evs.forEach(function (x) { var on = x === it; x.classList.toggle('on', on); x.querySelector('button').setAttribute('aria-expanded', on ? 'true' : 'false'); });
+    });
+  });
+
   // proposal forms
   document.querySelectorAll('form.proposal').forEach(function (f) {
     var guests = f.querySelector('[name=guests]');
@@ -71,6 +114,7 @@
       if (!checkGuests()) { guests.focus(); return; }
       var d = {};
       new FormData(f).forEach(function (v, k) { d[k] = v; });
+      if (hasLineup) d.lineup = lineup().join(', ');
       try { sessionStorage.setItem('gpEnquiry', JSON.stringify(d)); } catch (err) {}
       location.href = f.getAttribute('action');
     });
@@ -91,10 +135,10 @@
         if (d.guests) bits.push(d.guests + ' guests');
         if (d.date) bits.push(new Date(d.date + 'T12:00:00').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
         if (d.type) bits.push(d.type.toLowerCase());
-        if (bits.length) { s.textContent = 'Your enquiry: ' + bits.join(', ') + '.'; s.hidden = false; }
+        if (bits.length) { s.textContent = 'Your enquiry: ' + bits.join(', ') + '.' + (d.lineup ? ' You asked for: ' + d.lineup + '.' : ''); s.hidden = false; }
       }
       var w = document.querySelector('[data-thanks-wa]');
-      if (w) w.href = waLink('Hi Good & Proper, it is ' + d.name + '. I just sent an enquiry for ' + (d.guests || '') + ' guests on ' + (d.date || '') + '.');
+      if (w) w.href = waLink('Hi Good & Proper, it is ' + d.name + '. I just sent an enquiry for ' + (d.guests || '') + ' guests on ' + (d.date || '') + '.' + (d.lineup ? ' We would love: ' + d.lineup + '.' : ''));
     }
   }
 
