@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>JCE homepage: before and after the skill</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#050505;color:#fff;font:500 15px/1.4 system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:10px 16px;background:#16181d;border-bottom:1px solid #2b2f37}
+.seg{display:flex;background:#0a0b0e;border-radius:99px;padding:4px}
+button{font:inherit;color:#b9bec8;background:none;border:0;border-radius:99px;padding:9px 18px;min-height:40px;cursor:pointer;touch-action:manipulation;transition:transform 150ms cubic-bezier(.23,1,.32,1)}
+button:active{transform:scale(.97)}button[aria-pressed=true]{background:#2563eb;color:#fff}button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.r{display:flex;gap:8px}.r button{border:1px solid #3a3f49;color:#fff}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+.pane{position:absolute;inset:0;visibility:hidden}.pane.on{visibility:visible}
+iframe{border:0;display:block;width:100%;height:100%;transform-origin:0 0;background:#0a0a0a}
+.tag{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fff;color:#111;border-radius:99px;padding:6px 16px;font-weight:700}
+.split .pane{visibility:visible;width:calc(50% - 2px)}.split #pa{left:calc(50% + 2px);right:0}.split .tag{display:block}
+aside{position:absolute;right:16px;top:16px;z-index:5;width:min(400px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#fff;color:#16181d;border-radius:18px;padding:20px 22px;box-shadow:0 24px 70px #000a}
+aside[hidden]{display:none}aside h1{font-size:19px;margin:0 0 10px}aside ol{margin:0;padding-left:20px}aside li{margin:0 0 9px}
+@media(max-width:760px){#s{display:none}header{justify-content:center}button{padding:9px 14px}}
+</style></head><body>
+<header><div class="seg"><button id="b" aria-pressed="false">Before</button><button id="a" aria-pressed="true">After</button><button id="s" aria-pressed="false">Side by side</button></div>
+<div class="r"><button id="re">Replay intro</button><button id="n" aria-expanded="false">What to look for</button></div></header>
+<main id="m"><div class="pane" id="pb"><iframe title="Before the skill" src="/jce-home-preview-ab1c7abd6b/"></iframe><span class="tag">Before</span></div><div class="pane on" id="pa"><iframe title="After the skill" src="/jce-home-after-emil-7dcec85db6/"></iframe><span class="tag">After</span></div>
+<aside id="k" hidden><h1>What to look for</h1><ol><li><b>Opening.</b> Press Replay intro on each. Watch the headline, the phone, then its two cards.</li><li><b>Phone chat.</b> Watch how each message appears, and what happens when the visit is booked.</li><li><b>Buttons.</b> Press and hold one.</li><li><b>Case studies.</b> Open one, then close it. Try closing it quickly.</li><li><b>Client video and your photo.</b> Scroll down to them slowly.</li><li><b>Free audit steps.</b> Watch the dots as the line reaches them.</li><li><b>On a phone.</b> Tap things and see if any colour stays stuck.</li></ol></aside></main>
+<script>
+const $=i=>document.getElementById(i),F={b:$('pb').firstChild,a:$('pa').firstChild};let mode='a',lead='a',lock=0;
+const y=f=>f.contentWindow.scrollY,go=(f,v)=>{const w=f.contentWindow;if(w.__lenis){w.__lenis.resize&&w.__lenis.resize();w.__lenis.scrollTo(v,{immediate:true,force:true})}else w.scrollTo({top:v,behavior:'instant'})};
+function fit(){for(const f of Object.values(F)){if(mode==='s'){const p=f.parentNode,k=p.clientWidth/1440;f.style.width='1440px';f.style.height=p.clientHeight/k+'px';f.style.transform='scale('+k+')'}else f.removeAttribute('style')}}
+function set(m){const from=mode==='s'?lead:mode,v=y(F[from]);mode=m;$('m').classList.toggle('split',m==='s');$('pb').classList.toggle('on',m==='b');$('pa').classList.toggle('on',m==='a');for(const i of['b','a','s'])$(i).setAttribute('aria-pressed',i===m);fit();requestAnimationFrame(()=>{for(const k in F)if(k!==from)go(F[k],v)})}
+for(const i of['b','a','s'])$(i).onclick=()=>set(i);
+$('re').onclick=()=>{for(const k in F)if(mode==='s'||k===mode){go(F[k],0);F[k].contentWindow.location.reload()}};
+$('n').onclick=e=>{const k=$('k');k.hidden=!k.hidden;e.currentTarget.setAttribute('aria-expanded',!k.hidden)};
+for(const k in F){const f=F[k],on=()=>{const w=f.contentWindow;if('scrollRestoration'in w.history)w.history.scrollRestoration='manual';for(const e of['wheel','pointerdown','touchstart','keydown','pointermove'])w.addEventListener(e,()=>lead=k,{passive:true,capture:true});w.addEventListener('scroll',()=>{if(mode==='s'&&lead===k)go(F[k==='a'?'b':'a'],w.scrollY)},{passive:true})};f.addEventListener('load',on);if(f.contentWindow.location.href!=='about:blank'&&f.contentDocument.readyState==='complete')on()}
+addEventListener('resize',fit);
+</script></body></html>
